@@ -320,9 +320,22 @@ def get_profile_name(profile_id, tokenuser=None):
     return profil_name
 
 def get_dl_tag(tag):
+    """
+    Retourne le répertoire de l'agent tagué (sous /var/lib/pulse2/medulla_agent) :
+      - dl_tag de saas_organisations pour une entité gérée par Medulla ;
+      - sinon itsm-<tag> pour une entité gérée dans l'ITSM (GLPI / ITSM-NG),
+        généré par generate_medulla_agent.sh sans inscription en base.
+    """
     dl_tag = AdminDatabase().get_dl_tag(tag)
+    if dl_tag:
+        return dl_tag
 
-    return dl_tag
+    t = (tag or "").strip()
+    if t and re.fullmatch(r"[A-Za-z0-9._-]{1,100}", t):
+        itsm_dir = f"itsm-{t}"
+        if os.path.isdir(os.path.join("/var/lib/pulse2/medulla_agent", itsm_dir)):
+            return itsm_dir
+    return None
 
 def get_dl_tag_by_entity_id(entity_id):
     """
