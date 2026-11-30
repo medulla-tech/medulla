@@ -143,7 +143,7 @@ if (typeof window.storeOpenDeploy === 'undefined') {
             + '<div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">';
         options.forEach(function (o) {
             html += '<a href="' + window.storeDeployUrl(o.uuid, o.os) + '" class="btn btn-default" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 24px;min-width:104px;">'
-                + '<img src="modules/store/graph/img/os/' + o.os + '.svg" width="24" height="24" style="opacity:.7;"/>'
+                + '<img src="img/os/' + o.os + '.svg" width="24" height="24" style="opacity:.7;"/>'
                 + '<span style="font-weight:600;">' + esc(o.label) + '</span></a>';
         });
         html += '</div></div>';
