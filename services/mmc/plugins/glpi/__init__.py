@@ -203,8 +203,9 @@ class RpcProxy(RpcProxyI):
         return xmlrpcCleanup(Glpi().get_phone_inventories_for_dashboard(entities))
 
     def _has_inventory_machine_access(self, uuid):
-        return ComputerLocationManager().doesUserHaveAccessToMachine(
-            self.currentContext, uuid
+        uuids = uuid if isinstance(uuid, list) else [uuid]
+        return ComputerLocationManager().doesUserHaveAccessToMachines(
+            self.currentContext, uuids
         )
 
     def getLastMachineInventoryFull(self, uuid):
