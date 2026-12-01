@@ -35,7 +35,7 @@ BASE_PATH = Path(__file__).parent.parent
 ALL_MODULES = [
     'admin', 'base', 'dashboard', 'dyngroup', 'glpi',
     'guacamole', 'imaging', 'inventory', 'kiosk', 'mastering',
-    'medulla_server', 'mobile', 'msc', 'pkgs', 'ppolicy', 'report',
+    'medulla_server', 'mobile', 'msc', 'pkgs', 'report',
     'services', 'store', 'support', 'updates', 'urbackup', 'xmppmaster'
 ]
 

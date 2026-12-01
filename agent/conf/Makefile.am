@@ -21,7 +21,7 @@
 #   Jean Parpaillon <jparpaillon@mandriva.com>
 #
 mmcconfdir = $(sysconfdir)/mmc
-nobase_dist_mmcconf_DATA = plugins/ppolicy.ini plugins/dashboard.ini plugins/report.ini \
+nobase_dist_mmcconf_DATA = plugins/dashboard.ini plugins/report.ini \
 	agent/keys/cacert.pem agent/keys/localcert.pem plugins/report/indicators.xml \
 	plugins/report/indicators_inventory.xml \
 	plugins/report/templates/default.xml plugins/report/img/mandriva.png \

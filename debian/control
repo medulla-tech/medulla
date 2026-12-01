@@ -21,7 +21,6 @@ Depends: ${misc:Depends},
          mmc-web-kiosk, python3-mmc-kiosk,
          mmc-web-urbackup, python3-mmc-urbackup,
          mmc-web-dashboard, python3-mmc-dashboard,
-         mmc-web-ppolicy, python3-mmc-ppolicy,
          mmc-web-services, python3-mmc-services,
          mmc-web-support, python3-mmc-support,
          mmc-web-xmppmaster, python3-mmc-xmppmaster,
@@ -520,11 +519,12 @@ Description: Management Console base plugin
 
 Package: python3-mmc-ppolicy
 Architecture: all
-Section: python
-Depends: ${misc:Depends}, ${python:Depends}, python3-mmc-base (= ${source:Version})
-Suggests: mmc-check-password
-Description: Management Console password policy plugin
- Contains password policy plugin to enforce minimum password security in MMC.
+Section: oldlibs
+Depends: ${misc:Depends}
+Description: Management Console password policy plugin (transitional package)
+ The password policy module was removed from Medulla.
+ .
+ This is an empty transitional package. It can safely be removed.
 
 Package: python3-mmc-dashboard
 Architecture: all
@@ -568,9 +568,12 @@ Description: MMC web interface to interact with a MMC agent
 
 Package: mmc-web-ppolicy
 Architecture: all
-Depends: ${misc:Depends}, mmc-web-base (= ${source:Version})
-Description: Password policy module for MMC
- Module to enforce minimum password security in MMC.
+Section: oldlibs
+Depends: ${misc:Depends}
+Description: Password policy module for MMC (transitional package)
+ The password policy module was removed from Medulla.
+ .
+ This is an empty transitional package. It can safely be removed.
 
 Package: mmc-web-dashboard
 Architecture: all

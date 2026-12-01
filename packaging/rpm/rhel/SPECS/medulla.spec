@@ -641,6 +641,8 @@ Requires:       python3-netifaces
 
 Obsoletes:      python3-mmc-backuppc < %version-%release
 Obsoletes:      mmc-web-backuppc < %version-%release
+Obsoletes:      python3-mmc-ppolicy < %version-%release
+Obsoletes:      mmc-web-ppolicy < %version-%release
 
 Provides:       /usr/sbin/pulse2-debug
 
@@ -1122,35 +1124,6 @@ sed -i 's!%%(basedn)s!%%(baseDN)s!g' %{_sysconfdir}/mmc/plugins/base.ini
 
 #--------------------------------------------------------------------
 
-%package -n python3-mmc-ppolicy
-Summary:    Console password policy plugin
-Group:      System/Servers
-%if "%_vendor" == "Mageia"
-Requires:       python3-base
-%else
-Requires:       python3.11
-%endif
-Requires:   python3-mmc-core
-
-Obsoletes:  python-mmc-ppolicy < 4.7.0
-Provides:   python-mmc-ppolicy = %version-%release
-
-%description -n python3-mmc-ppolicy
-Contains the password policy python classes to handle
-password policies in LDAP.
-
-%files -n python3-mmc-ppolicy
-%defattr(-,root,root,0755)
-%attr(0755,root,root) %dir %{_sysconfdir}/mmc/plugins
-%attr(0640,root,root) %config(noreplace) %{_sysconfdir}/mmc/plugins/ppolicy.ini
-%dir %{python3_sitelib}/mmc
-%dir %{python3_sitelib}/mmc/plugins
-%{python3_sitelib}/mmc/plugins/ppolicy
-%{_docdir}/pulse2/contrib/ppolicy
-%{_docdir}/pulse2/contrib/scripts/mmc-check-expired-passwords-example
-
-#--------------------------------------------------------------------
-
 %package -n python3-mmc-dashboard
 Summary:    Console dashboard plugin
 Group:      System/Servers
@@ -1232,20 +1205,6 @@ Services module for the MMC web interface
 
 %files -n mmc-web-services
 %{_datadir}/mmc/modules/services
-
-#--------------------------------------------------------------------
-
-%package -n	mmc-web-ppolicy
-Summary:	Password policies plugin
-Group:		System/Servers
-Requires:	mmc-web-base
-
-%description -n mmc-web-ppolicy
-Contains the password policy web interface
-
-%files -n mmc-web-ppolicy
-%defattr(-,root,root,0755)
-%{_datadir}/mmc/modules/ppolicy
 
 #--------------------------------------------------------------------
 
