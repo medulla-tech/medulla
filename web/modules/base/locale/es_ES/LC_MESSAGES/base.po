@@ -972,16 +972,6 @@ msgstr "Eliminación fallida: "
 msgid "Relay Rules"
 msgstr "Normas de relevo"
 
-#: modules/admin/admin/ajaxRelaysList.php:75
-#: modules/admin/admin/ajaxRelaysList.php:76
-msgid "Ban"
-msgstr "Ban"
-
-#: modules/admin/admin/ajaxRelaysList.php:78
-#: modules/admin/admin/ajaxRelaysList.php:79
-msgid "Unban"
-msgstr "Unban"
-
 #: modules/admin/admin/ajaxRulesDetail.php:32
 msgid "Edit rule"
 msgstr "Editar regla"
