@@ -36,7 +36,7 @@ ALL_MODULES = [
     'admin', 'base', 'dashboard', 'dyngroup', 'glpi',
     'guacamole', 'imaging', 'inventory', 'kiosk', 'mastering',
     'medulla_server', 'mobile', 'msc', 'pkgs',
-    'services', 'store', 'support', 'updates', 'urbackup', 'xmppmaster'
+    'store','support', 'updates', 'urbackup', 'xmppmaster'
 ]
 
 # Supported languages

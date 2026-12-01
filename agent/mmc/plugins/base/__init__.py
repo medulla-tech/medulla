@@ -13,6 +13,7 @@ import base64
 import copy
 import crypt
 import hashlib
+import inspect
 import logging
 import os
 import random
@@ -32,7 +33,6 @@ import ldap
 import ldif
 from twisted.internet import defer
 
-from mmc.agent import PluginManager
 from mmc.core.audit import AuditFactory as AF
 from mmc.core.version import getMedullaRevision, getMedullaVersion
 from mmc.plugins.base.audit import AA, AT, PLUGIN_NAME
@@ -72,7 +72,7 @@ _digest = hashlib.sha1
 import datetime
 import gc
 
-from memory_profiler import *
+from memory_profiler import memory_usage
 
 from mmc.core.tasks import TaskManager
 
@@ -908,10 +908,6 @@ def isCommunityVersion():
 
 
 ###log view accessor
-def isLogViewEnabled():
-    return LogView().isLogViewEnabled()
-
-
 def getLdapLog(filter=""):
     return LogView().getLog(filter)
 
@@ -3282,10 +3278,6 @@ class LogView:
                 "slapd-syslog": r"^(?P<b>[A-z]{3}) *(?P<d>[0-9]+) (?P<H>[0-9]{2}):(?P<M>[0-9]{2}):(?P<S>[0-9]{2}) .* conn=(?P<conn>[0-9]+)\ (?P<opfd>op|fd)=(?P<opfdnum>[0-9]+) (?P<op>[A-Za-z]+) (?P<extra>.*)$",
                 "fds-accesslog": r"^\[(?P<d>[0-9]{2})/(?P<b>[A-z]{3})/(?P<y>[0-9]{4}):(?P<H>[0-9]{2}):(?P<M>[0-9]{2}):(?P<S>[0-9]{2}) .*\] conn=(?P<conn>[0-9]+)\ (?P<opfd>op|fd)=(?P<opfdnum>[0-9]+) (?P<op>[A-Za-z]+)(?P<extra> .*|)$",
             }
-
-    def isLogViewEnabled(self):
-        # Disable logview module if the plugin services is enabled
-        return "services" not in PluginManager().getEnabledPluginNames()
 
     def revReadlines(self, arg, bufsize=8192):
         """

@@ -21,7 +21,6 @@ Depends: ${misc:Depends},
          mmc-web-kiosk, python3-mmc-kiosk,
          mmc-web-urbackup, python3-mmc-urbackup,
          mmc-web-dashboard, python3-mmc-dashboard,
-         mmc-web-services, python3-mmc-services,
          mmc-web-support, python3-mmc-support,
          mmc-web-xmppmaster, python3-mmc-xmppmaster,
          mmc-web-updates, python3-mmc-updates,
@@ -479,10 +478,12 @@ Description: Management Console dashboard plugin
 
 Package: python3-mmc-services
 Architecture: all
-Section: python
-Depends: ${misc:Depends}, ${python:Depends}, python3-mmc-base (= ${source:Version}), python3-systemd-dbus (>= 0.1), systemd
-Description: Management Console systemd services plugin
- Handles system services through systemd.
+Section: oldlibs
+Depends: ${misc:Depends}
+Description: Management Console systemd services plugin (transitional package)
+ The services module was removed from Medulla.
+ .
+ This is an empty transitional package. It can safely be removed.
 
 Package: python3-mmc-database
 Architecture: all
@@ -535,9 +536,12 @@ Description: Admin module for MMC
 
 Package: mmc-web-services
 Architecture: all
-Depends: ${misc:Depends}, mmc-web-base (= ${source:Version})
-Description: Systemd module for MMC
- Systemd service management module for MMC.
+Section: oldlibs
+Depends: ${misc:Depends}
+Description: Systemd module for MMC (transitional package)
+ The services module was removed from Medulla.
+ .
+ This is an empty transitional package. It can safely be removed.
 
 Package: mmc-web-report
 Architecture: all

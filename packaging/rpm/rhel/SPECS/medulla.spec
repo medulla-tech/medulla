@@ -639,10 +639,12 @@ Requires:       python3-netifaces
 
 Obsoletes:      python3-mmc-backuppc < %version-%release
 Obsoletes:      mmc-web-backuppc < %version-%release
-Obsoletes:      python3-mmc-ppolicy < %version-%release
-Obsoletes:      mmc-web-ppolicy < %version-%release
+Obsoletes:      python3-mmc-services < %version-%release
+Obsoletes:      mmc-web-services < %version-%release
 Obsoletes:      python3-mmc-report < %version-%release
 Obsoletes:      mmc-web-report < %version-%release
+Obsoletes:      python3-mmc-ppolicy < %version-%release
+Obsoletes:      mmc-web-ppolicy < %version-%release
 
 Provides:       /usr/sbin/pulse2-debug
 
@@ -1157,53 +1159,6 @@ Dashboard module for the MMC web interface
 
 %files -n mmc-web-dashboard
 %{_datadir}/mmc/modules/dashboard
-
-#--------------------------------------------------------------------
-
-%package -n python3-mmc-services
-Summary:    Console services plugin
-Group:      System/Servers
-%if "%_vendor" == "Mageia"
-Requires:   python3-base
-%else
-Requires:   python3.11
-%endif
-Requires:   python3-mmc-base >= %{version}
-Requires:   python3-systemd-dbus
-Requires:   python3-dbus
-
-Obsoletes:  python-mmc-services < 4.7.0
-Provides:   python-mmc-services = %version-%release
-
-%description -n python3-mmc-services
-Console services plugin
-
-%files -n python3-mmc-services
-%attr(0640,root,root) %config(noreplace) %{_sysconfdir}/mmc/plugins/services.ini
-%{python3_sitelib}/mmc/plugins/services
-
-%post -n python3-mmc-services
-%if "%_vendor" == "Mageia"
-sed -i 's!named,!!' %{_sysconfdir}/mmc/plugins/services.ini
-%endif
-# remove ldap from the services list if present
-sed -i '/base = ldap/d' %{_sysconfdir}/mmc/plugins/services.ini
-# add blacklist option if not present
-grep -q '^blacklist' %{_sysconfdir}/mmc/plugins/services.ini
-[ $? -eq 1 ] && sed -i '/journalctl_path/ ablacklist = ldap,slapd,named' %{_sysconfdir}/mmc/plugins/services.ini || :
-
-#--------------------------------------------------------------------
-
-%package -n     mmc-web-services
-Summary:        Services module for the MMC web interface
-Group:          System/Servers
-Requires:       mmc-web-base >= %{version}
-
-%description -n mmc-web-services
-Services module for the MMC web interface
-
-%files -n mmc-web-services
-%{_datadir}/mmc/modules/services
 
 #--------------------------------------------------------------------
 

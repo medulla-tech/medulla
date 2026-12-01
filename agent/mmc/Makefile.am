@@ -22,8 +22,7 @@
 #
 pythonmodules = core core.audit core.signals core.tasks \
 				support support.apirest support.apirest.glpi client database \
-				plugins plugins.base plugins.dashboard \
-				plugins.services
+				plugins plugins.base plugins.dashboard
 
 all-local: site.py
 

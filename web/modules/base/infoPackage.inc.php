@@ -118,7 +118,6 @@ if (has_audit_working()) {
 // Deprecated module
 
 if(in_array("xmppmaster", $_SESSION["modulesList"])) {
-    //  if (isLogViewEnabled()) {
     $submod = new SubModule("logview");
     $submod->setDescription(_("History"));
     //$submod = new ExpertSubModule("logview", _("History"));
