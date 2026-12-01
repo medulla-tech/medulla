@@ -156,7 +156,7 @@ def with_xmpp_context(func):
     """
 
     def wrapper(self, *args, **kwargs):
-        ctx = Contexte_XmlRpc_Glpi(self)  # prépare le contexte une fois
+        ctx = Contexte_XmlRpc_Glpi(self)  # prépare le contexte une fois  # pylint: disable=undefined-variable
         return func(self, ctx, *args, **kwargs)
 
     return wrapper
