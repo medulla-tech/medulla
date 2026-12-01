@@ -415,26 +415,6 @@ progress::-moz-progress-bar {
   height: 85%;
 }
 
-#fileshowremote {
-  width: 50%;
-  height: 100%;
-  overflow: auto;
-}
-
-#fileshowlocal {
-  width: 100%;
-  height: 100%;
-  overflow: auto;
-}
-
-#directoryremote {
-  width: 50%;
-  height: 100%;
-  overflow: auto;
-  padding-bottom: 15px;
-  float: left;
-}
-
 .piedbrowser {
   vertical-align: bottom;
   height: 5%;
@@ -468,70 +448,6 @@ ul.rightfile.li {
 
 .marge {
   margin-bottom: 20px;
-}
-
-.Localdestination {
-  padding: 0px 0px 5px 22px;
-  margin: 0 0px 0 0px;
-  background: url('modules/xmppmaster/graph/img/browserdownload.png');
-  background-repeat: no-repeat;
-  background-position: left top;
-  line-height: 18px;
-  text-decoration: none;
-  color: var(--color-text-white);
-  opacity: 1;
-  font-weight: bold;
-  font-size: 15px;
-}
-
-.Localdestination:hover {
-  font-weight: bold;
-  font-size: 15px;
-  cursor: pointer;
-}
-
-.xmpp-delete-btn {
-  padding: 3px 0px 5px 20px;
-  margin: 0 0px 0 0px;
-  background-image: url("modules/xmppmaster/graph/img/button_cancel.png");
-  background-repeat: no-repeat;
-  background-position: left top;
-  line-height: 18px;
-  text-decoration: none;
-  color: var(--color-text-white);
-  font-weight: bold;
-  font-size: 15px;
-}
-
-.xmpp-delete-btn:hover {
-  font-weight: bold;
-  font-size: 15px;
-  cursor: pointer;
-}
-
-.pop {
-  padding: 3px 0px 5px 20px;
-  margin: 0 0px 0 0px;
-  background-image: url("modules/xmppmaster/graph/img/rewind.png");
-  background-repeat: no-repeat;
-  background-position: left top;
-  line-height: 18px;
-  text-decoration: none;
-  color: var(--color-text-white);
-  font-weight: bold;
-  font-size: 15px;
-}
-
-.pop:hover {
-  font-weight: bold;
-  font-size: 15px;
-  cursor: pointer;
-}
-
-.ombremultiple {
-  background-color: var(--gray-100);
-  padding: 5px;
-  box-shadow: 2px 2px 2px gray, -1px -1px 2px white;
 }
 
 .ombretable1 {
@@ -714,96 +630,9 @@ ul.rightfile.li {
   cursor: grabbing;
 }
 
-/* File browser remote styles */
-.fb-remote-path {
-  font-weight: bold;
-  font-size: 15px;
-}
-
-.fb-download-icon {
-  padding-left: 20px;
-  float: right;
-}
-
-.fb-file-info {
-  position: relative;
-  top: -4px;
-}
-
-/* File size display (aligned right) */
-.file-size {
-  float: right;
-  position: relative;
-  top: 7px;
-}
-
-/* ---------------------------------------- */
-/* File browser text styles */
-.fb-caption {
-  caption-side: top;
-  text-align: left;
-  font-weight: bold;
-  font-size: 17px;
-}
-
-.fb-label {
-  width: 10%;
-  font-size: 15px;
-  font-weight: bold;
-}
-
-.fb-text {
-  font-size: 14px;
-  font-weight: bold;
-}
-
-.fb-text-lg {
-  font-size: 15px;
-  font-weight: bold;
-}
-
-.fb-text-xl {
-  font-size: 17px;
-  font-weight: bold;
-}
-
-.fb-table {
-  width: 100%;
-  height: 100%;
-  padding: 0px;
-  border-spacing: 5px 5px;
-  border-collapse: separate;
-}
-
-.fb-cell-left {
-  vertical-align: top;
-  height: 600px;
-  font-weight: bold;
-  font-size: 15px;
-}
-
-.fb-cell-tree {
-  width: 40%;
-  vertical-align: top;
-  height: 100%;
-}
-
-.fb-cell-files {
-  width: 60%;
-  vertical-align: middle;
-}
-
 .fb-dialog-span {
   float: left;
   margin: 12px 12px 20px 0;
-}
-
-.fb-notification-span {
-  float: left;
-  padding: 12px 12px 20px 0;
-  background-color: var(--color-info-light);
-  width: 95%;
-  height: 100%;
 }
 
 /* File browser textarea */
@@ -812,22 +641,4 @@ ul.rightfile.li {
   height: 150px;
   margin: auto;
   display: block;
-}
-
-/* Error message */
-.text-error-header {
-  color: var(--color-error);
-}
-
-/* File browser list items */
-.fb-list-item {
-  border-bottom: dashed 1px gray;
-  position: relative;
-  padding: 2px;
-}
-
-.fb-delete-btn {
-  position: absolute;
-  left: 100%;
-  height: 20px;
 }

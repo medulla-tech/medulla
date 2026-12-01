@@ -299,24 +299,15 @@ msgid "Config file"
 msgstr "Archivo de configuración"
 
 #: modules/xmppmaster/xmppmaster/ajaxlistconffile.php:113
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsingne.php:210
-#: modules/xmppmaster/xmppmaster/ajaxxmpprefreshfilesremotene.php:60
 #: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php:88
 #: modules/xmppmaster/xmppmaster/ajaxFilterfileconf.php:66
-#: modules/xmppmaster/xmppmaster/ajaxxmpprefreshfilesremote.php:60
-#: modules/xmppmaster/xmppmaster/ajax_refresh_files_remote.php:65
 #, php-format
 msgid "Sorry, the remote machine [%s] takes too much time to answer."
 msgstr "Lo sentimos, la máquina remota [%s] tarda demasiado en responder."
 
 #: modules/xmppmaster/xmppmaster/ajaxlistconffile.php:115
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsingne.php:212
-#: modules/xmppmaster/xmppmaster/ajaxxmpprefreshfilesremotene.php:62
 #: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php:90
 #: modules/xmppmaster/xmppmaster/ajaxFilterfileconf.php:68
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:292
-#: modules/xmppmaster/xmppmaster/ajaxxmpprefreshfilesremote.php:62
-#: modules/xmppmaster/xmppmaster/ajax_refresh_files_remote.php:68
 #, php-format
 msgid "Error : %s"
 msgstr "Error : %s"
@@ -822,35 +813,6 @@ msgstr "Ordenadores en línea"
 msgid "Offline computers"
 msgstr "Ordenadores sin conexión"
 
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsingne.php:162
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:252
-msgid "File manager"
-msgstr "Gestor de archivos"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsingne.php:447
-msgid "Copy remote folder"
-msgstr "Copiar carpeta remota"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsingne.php:451
-msgid "to local folder"
-msgstr "a la carpeta local"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsingne.php:477
-msgid "The folder copy has been requested successfully"
-msgstr "La copia de la carpeta se ha solicitado correctamente"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsingne.php:501
-msgid "Copy remote file"
-msgstr "Copiar archivo remoto"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsingne.php:507
-msgid "to local File"
-msgstr "al archivo local"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsingne.php:531
-msgid "The file copy has been requested successfully"
-msgstr "La copia del fichero se ha solicitado correctamente"
-
 #: modules/xmppmaster/xmppmaster/ajaxXmppMachinesList.php:39
 #: modules/xmppmaster/xmppmaster/ajaxXmppMachinesList.php:40
 msgid "xmppconsole"
@@ -1021,9 +983,7 @@ msgstr "Detalles de la máquina"
 
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:309
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:796
-#: modules/xmppmaster/xmppmaster/ajaxxmppplugindownload.php:42
 #: modules/xmppmaster/xmppmaster/monitoring/detail.php:32
-#: modules/xmppmaster/xmppmaster/ajaxxmppplugindownloadexpert.php:44
 msgid "Machine"
 msgstr "Máquina"
 
@@ -1200,11 +1160,6 @@ msgstr "Archivo"
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:786
 msgid "Set"
 msgstr "Establecer"
-
-#: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:791
-#: modules/xmppmaster/xmppmaster/ajaxxmppplugindownload.php:43
-msgid "Download File"
-msgstr "Descargar archivo"
 
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:796
 msgid "Restart"
@@ -1725,108 +1680,9 @@ msgstr "Despliegues iniciados en elementos fuera de línea (últimos 3 meses)"
 msgid "Computer Name"
 msgstr "Nombre del equipo"
 
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:290
-#, php-format
-msgid "Sorry, the remote machine [%s] takes too long to answer."
-msgstr "Lo sentimos, la máquina remota [%s] tarda demasiado en responder."
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:341
-msgid "Downloads basket"
-msgstr "Cesta de descargas"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:345
-msgid "Folders"
-msgstr "Carpetas"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:348
-msgid "Remove last folder"
-msgstr "Eliminar la última carpeta"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:349
-msgid "Remove all folders"
-msgstr "Eliminar todas las carpetas"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:354
-msgid "Files"
-msgstr "Archivos"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:357
-msgid "Remove last file"
-msgstr "Eliminar el último archivo"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:358
-msgid "Remove all files"
-msgstr "Eliminar todos los archivos"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:363
-msgid "Downloads basket to"
-msgstr "Cesta de descargas a"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:366
-msgid "Download list selection"
-msgstr "Descargar selección de listas"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:383
-msgid "Local folder"
-msgstr "Carpeta local"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:408
-msgid "Remote tree view"
-msgstr "Vista remota del árbol"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:411
-msgid "root:"
-msgstr "raíz:"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:414
-msgid "Current path: "
-msgstr "Trayectoria actual: "
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:446
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:455
-msgid "Summary download"
-msgstr "Descarga resumida"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:543
-msgid "Computer view"
-msgstr "Vista del ordenador"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:553
 #: modules/xmppmaster/includes/html.inc.php:86
 msgid "Refresh"
 msgstr "Actualizar"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:563
-msgid "History download"
-msgstr "Descarga de historia"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:773
-msgid "Download from"
-msgstr "Descargar desde"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:775
-msgid "Folders list"
-msgstr "Lista de carpetas"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:783
-msgid "Files list"
-msgstr "Lista de archivos"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:791
-msgid "To local folder"
-msgstr "A la carpeta local"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:808
-msgid "Confirm"
-msgstr "Confirmar"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:820
-msgid "The list (folder & files) copy has been requested successfully"
-msgstr "La copia de la lista (carpetas y archivos) se ha solicitado correctamente"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:828
-msgid "Cancel"
-msgstr "Cancelar"
 
 #: modules/xmppmaster/xmppmaster/ActionQuickconsole.php:80
 #, php-format
@@ -1856,15 +1712,6 @@ msgstr "Sin restricción de intervalos de despliegue"
 #: modules/xmppmaster/xmppmaster/auditmypastdeploysteam.php:34
 msgid "My past tasks"
 msgstr "Mis tareas anteriores"
-
-#: modules/xmppmaster/xmppmaster/ajaxxmppplugindownload.php:44
-msgid "From"
-msgstr "En"
-
-#: modules/xmppmaster/xmppmaster/ajaxxmppplugindownload.php:46
-#: modules/xmppmaster/xmppmaster/ajaxxmppplugindownloadexpert.php:48
-msgid "To"
-msgstr "A"
 
 #: modules/xmppmaster/xmppmaster/localSidebarxmpp.php:27
 msgid "My tasks"
@@ -1946,10 +1793,6 @@ msgstr "Nombre de host"
 #: modules/xmppmaster/xmppmaster/monitoring/detail.php:36
 msgid "Date"
 msgstr "Fecha"
-
-#: modules/xmppmaster/xmppmaster/ajaxxmppplugindownloadexpert.php:45
-msgid "Download files and folders"
-msgstr "Descargar archivos y carpetas"
 
 #: modules/xmppmaster/xmppmaster/rescheduleconvergence.php:8
 msgid "Convergence has been successfully rescheduled."
@@ -2083,14 +1926,6 @@ msgstr "Control rápido"
 #: modules/xmppmaster/infoPackage.inc.php:198
 msgid "Custom quick action"
 msgstr "Acción rápida personalizada"
-
-#: modules/xmppmaster/infoPackage.inc.php:203
-msgid "ajax refresh files remote"
-msgstr "ajax refresh files remote"
-
-#: modules/xmppmaster/infoPackage.inc.php:208
-msgid "ajax refresh files local"
-msgstr "ajax refresh files local"
 
 #: modules/xmppmaster/infoPackage.inc.php:252
 msgid "action deploy quick"

@@ -502,17 +502,6 @@ fi
 %files -n python3-mmc-xmppmaster
 %{_sysconfdir}/mmc/plugins/xmppmaster.ini
 %{_sysconfdir}/mmc/plugins/inventoryconf.ini
-%{_sysconfdir}/mmc/plugins/resultinventory.ini
-%{_sysconfdir}/mmc/plugins/assessor_agent.ini
-%{_sysconfdir}/mmc/plugins/loadautoupdate.ini
-%{_sysconfdir}/mmc/plugins/loadlogsrotation.ini
-%{_sysconfdir}/mmc/plugins/loadpluginlistversion.ini
-%{_sysconfdir}/mmc/plugins/loadpluginschedulerlistversion.ini
-%{_sysconfdir}/mmc/plugins/loadshowregistration.ini
-%{_sysconfdir}/mmc/plugins/registeryagent.ini
-%{_sysconfdir}/mmc/plugins/loadreconf.ini
-%{_sysconfdir}/mmc/plugins/wakeonlangroup.ini
-%{_sysconfdir}/mmc/plugins/wakeonlan.ini
 %python3_sitelib/mmc/plugins/xmppmaster
 %python3_sitelib/pulse2/database/xmppmaster
 

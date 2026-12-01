@@ -21,8 +21,6 @@
 #   Jean Parpaillon <jparpaillon@mandriva.com>
 #
 
-xmpp_baseplugindir = $(localstatedir)/lib/pulse2/xmpp_baseplugin
-
 
 pythonmodules = plugins plugins.dyngroup plugins.dyngroup.querymanager \
 	plugins.glpi plugins.glpi.querymanager plugins.guacamole plugins.imaging \
@@ -34,8 +32,7 @@ pythonmodules = plugins plugins.dyngroup plugins.dyngroup.querymanager \
 	plugins.support plugins.kiosk plugins.admin plugins.updates plugins.urbackup\
 	plugins.mastering plugins.mobile plugins.security plugins.store plugins.reflex \
 	plugins.xmppmaster plugins.xmppmaster.master plugins.xmppmaster.master.lib \
-	plugins.xmppmaster.master.pluginsmaster plugins.xmppmaster.master.script \
-	plugins.xmppmaster.master.script.perl plugins.xmppmaster.querymanager
+	plugins.xmppmaster.querymanager
 
 # Expands Python modules list with found *.py files in each module given in pythonmodules
 modpythondir = $(pythondir)/$(notdir $(realpath $(srcdir)))
