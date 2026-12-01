@@ -21,11 +21,8 @@
 #   Jean Parpaillon <jparpaillon@mandriva.com>
 #
 mmcconfdir = $(sysconfdir)/mmc
-nobase_dist_mmcconf_DATA = plugins/dashboard.ini plugins/report.ini \
-	agent/keys/cacert.pem agent/keys/localcert.pem plugins/report/indicators.xml \
-	plugins/report/indicators_inventory.xml \
-	plugins/report/templates/default.xml plugins/report/img/mandriva.png \
-	plugins/report/img/pulse.png plugins/report/css/style.css plugins/report/css/graph.css
+nobase_dist_mmcconf_DATA = plugins/dashboard.ini \
+	agent/keys/cacert.pem agent/keys/localcert.pem
 nobase_nodist_mmcconf_DATA = agent/config.ini plugins/base.ini plugins/services.ini
 
 EXTRA_DIST = agent/config.ini.in plugins/base.ini.in plugins/services.ini.in

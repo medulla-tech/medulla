@@ -493,10 +493,12 @@ Description: Management Console database common files
 
 Package: python3-mmc-report
 Architecture: all
-Section: python
-Depends: ${misc:Depends}, ${python:Depends}, python3-mmc-base (= ${source:Version}), python3-mmc-database (= ${source:Version}), python3-pygal, python3-weasyprint, python3-xlwt
-Description: Generate reports within MMC framework
- Module to generate reports for other modules.
+Section: oldlibs
+Depends: ${misc:Depends}
+Description: Generate reports within MMC framework (transitional package)
+ The report module was removed from Medulla.
+ .
+ This is an empty transitional package. It can safely be removed.
 
 Package: mmc-agent
 Architecture: all
@@ -539,9 +541,12 @@ Description: Systemd module for MMC
 
 Package: mmc-web-report
 Architecture: all
-Depends: ${misc:Depends}, mmc-web-base (= ${source:Version})
-Description: Generate reports within MMC framework
- Module to generate reports for other modules.
+Section: oldlibs
+Depends: ${misc:Depends}
+Description: Generate reports within MMC framework (transitional package)
+ The report module was removed from Medulla.
+ .
+ This is an empty transitional package. It can safely be removed.
 
 Package: mmc-web-xmppmaster
 Architecture: all

@@ -14,11 +14,9 @@
 
 %if "%_vendor" == "Mageia"
 %define webappsdir /httpd/conf/webapps.d
-%define with_report 1
 %else
 %define webappsdir /httpd/conf.d
 %define _webappconfdir %_sysconfdir/httpd/conf.d
-%define with_report 1
 %endif
 
 
@@ -643,6 +641,8 @@ Obsoletes:      python3-mmc-backuppc < %version-%release
 Obsoletes:      mmc-web-backuppc < %version-%release
 Obsoletes:      python3-mmc-ppolicy < %version-%release
 Obsoletes:      mmc-web-ppolicy < %version-%release
+Obsoletes:      python3-mmc-report < %version-%release
+Obsoletes:      mmc-web-report < %version-%release
 
 Provides:       /usr/sbin/pulse2-debug
 
@@ -1120,7 +1120,6 @@ sed -i 's!%%(basedn)s!%%(baseDN)s!g' %{_sysconfdir}/mmc/plugins/base.ini
 %{_docdir}/pulse2/contrib/base
 %{_docdir}/pulse2/contrib/scripts/usertoken-example
 %{_docdir}/pulse2/contrib/scripts/mmc-check-users-primary-group
-%exclude %{python3_sitelib}/mmc/plugins/report
 
 #--------------------------------------------------------------------
 
@@ -1279,47 +1278,6 @@ Contains common tools needed by some plugins of mmc-agent package.
 %dir %{_libdir}/mmc/backup-tools
 %{_libdir}/mmc/backup-tools/cdlist
 %{_libdir}/mmc/backup-tools/backup.sh
-
-#--------------------------------------------------------------------
-
-%if %with_report
-%package -n python3-mmc-report
-Summary:    Console report plugin
-Group:      System/Servers
-%if "%_vendor" == "Mageia"
-Requires:   python3-base
-%else
-Requires:   python3.11
-%endif
-Requires:   python3-mmc-base >= %{version}
-Requires:   python3-psutil >= 0.6.1
-Requires:   python3-xlwt
-Requires:   python3-weasyprint
-
-Obsoletes:  python-mmc-report < 4.7.0
-Provides:   python-mmc-report = %version-%release
-
-%description -n python3-mmc-report
-Console report plugin
-
-%files -n python3-mmc-report
-%attr(0640,root,root) %config(noreplace) %{_sysconfdir}/mmc/plugins/report.ini
-%{_sysconfdir}/mmc/plugins/report
-%{python3_sitelib}/mmc/plugins/report
-%{_docdir}/pulse2/contrib/report
-
-#--------------------------------------------------------------------
-
-%package -n     mmc-web-report
-Summary:        Report module for the MMC web interface
-Group:          System/Servers
-Requires:       mmc-web-base >= %{version}
-
-%description -n mmc-web-report
-Report module for the MMC web interface
-
-%files -n mmc-web-report
-%{_datadir}/mmc/modules/report
 
 #--------------------------------------------------------------------
 
@@ -1519,7 +1477,6 @@ Allow the use of SQL databases within MMC framework.
 
 %files -n python3-mmc-database
 %{python3_sitelib}/mmc/database
-%endif
 
 #--------------------------------------------------------------------
 
