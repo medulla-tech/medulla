@@ -84,9 +84,6 @@ $submod->addPage($page);
 $page = new Page("shareqa", _T('Share QA', 'xmppmaster'));
 $submod->addPage($page);
 
-$page = new Page("filesmanagers", _T('XMPP files managers', 'xmppmaster'));
-$submod->addPage($page);
-
 #topology
 $page = new Page("topology", _T('XMPP topology Machine', 'xmppmaster'));
 $submod->addPage($page);
@@ -174,46 +171,6 @@ $submod->addPage($page);
 
 $page = new Page("actioncustomquickactiongrp", _T("Custom quick action", "xmppmaster"));
 $page->setFile("modules/xmppmaster/xmppmaster/actioncustomquickactiongrp.php");
-$page->setOptions(array("AJAX" => true, "visible" => false));
-$submod->addPage($page);
-
-$page = new Page("ajax_refresh_files_remote", _T("ajax refresh files remote", "xmppmaster"));
-$page->setFile("modules/xmppmaster/xmppmaster/ajax_refresh_files_remote.php.php");
-$page->setOptions(array("AJAX" => true, "visible" => false));
-$submod->addPage($page);
-
-$page = new Page("ajax_refresh_files_local", _T("ajax refresh files local", "xmppmaster"));
-$page->setFile("modules/xmppmaster/xmppmaster/ajax_refresh_files_local.php");
-$page->setOptions(array("AJAX" => true, "visible" => false));
-$submod->addPage($page);
-
-$page = new Page("xmppplugindownloadexpert");
-$page->setFile("modules/xmppmaster/xmppmaster/ajaxxmppplugindownloadexpert.php");
-$page->setOptions(array("AJAX" => true, "visible" => false));
-$submod->addPage($page);
-
-$page = new Page("xmpprefreshfilesremote");
-$page->setFile("modules/xmppmaster/xmppmaster/ajaxxmpprefreshfilesremote.php");
-$page->setOptions(array("AJAX" => true, "visible" => false));
-$submod->addPage($page);
-
-$page = new Page("xmpprefreshfilesremotene");
-$page->setFile("modules/xmppmaster/xmppmaster/ajaxxmpprefreshfilesremotene.php");
-$page->setOptions(array("AJAX" => true, "visible" => false));
-$submod->addPage($page);
-
-$page = new Page("xmppplugindownload");
-$page->setFile("modules/xmppmaster/xmppmaster/ajaxxmppplugindownload.php");
-$page->setOptions(array("AJAX" => true, "visible" => false));
-$submod->addPage($page);
-
-$page = new Page("xmpprefreshfileslocal");
-$page->setFile("modules/xmppmaster/xmppmaster/ajaxxmpprefreshfileslocal.php");
-$page->setOptions(array("AJAX" => true, "visible" => false));
-$submod->addPage($page);
-
-$page = new Page("xmpprefreshfileslocalne");
-$page->setFile("modules/xmppmaster/xmppmaster/ajaxxmpprefreshfileslocalne.php");
 $page->setOptions(array("AJAX" => true, "visible" => false));
 $submod->addPage($page);
 

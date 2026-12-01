@@ -5,7 +5,6 @@
 
 import sys
 import os
-import zlib
 import base64
 import json
 from .lib.utils import *
@@ -75,18 +74,6 @@ def callvncchangepermsbymaster(to, askpermission):
 ##################### call synchronous iq##########################
 
 
-def callremotefile(jidmachine, currentdir="", timeout=40):
-    strctfilestrcompress = ObjectXmpp().iqsendpulse(
-        jidmachine, {"action": "remotefile", "data": currentdir}, timeout
-    )
-    try:
-        strctfilestr = zlib.decompress(base64.b64decode(strctfilestrcompress))
-        return strctfilestr
-    except Exception as e:
-        logger.error("%s" % (traceback.format_exc()))
-    return strctfilestrcompress
-
-
 def calllistremotefileedit(jidmachine):
     return ObjectXmpp().iqsendpulse(
         jidmachine, {"action": "listremotefileedit", "data": ""}, 10
@@ -113,10 +100,6 @@ def callremoteXmppMonitoring(jidmachine, subject, timeout=15):
         {"action": "remotexmppmonitoring", "data": subject, "timeout": timeout},
         timeout,
     )
-
-
-def calllocalfile(currentdir=""):
-    return ObjectXmpp().xmppbrowsingpath.listfileindir(currentdir)
 
 
 def callInstallKey(jidAM, jidARS):
@@ -265,10 +248,6 @@ class MUCBot(slixmpp.ClientXMPP):
         sleekxmpp.ClientXMPP.__init__(self, conf.jidagent, conf.passwordconnection)
 
         self.manage_scheduler = manage_scheduler(self)
-        self.xmppbrowsingpath = xmppbrowsing(
-            defaultdir=self.config.defaultdir, rootfilesystem=self.config.rootfilesystem
-        )
-
         # Delete old messages
         logger.debug("Delete old offline ejabberd messages")
         deletion_command = "ejabberdctl --no-timeout delete_old_messages 1"

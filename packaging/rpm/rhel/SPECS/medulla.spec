@@ -526,20 +526,6 @@ Provides:   python-mmc-xmppmaster = %version-%release
 %description -n python3-mmc-xmppmaster
 This package contains the xmppmaster plugin for the MMC agent.
 
-%pre -n     python3-mmc-xmppmaster
-if ! getent passwd | grep -q "^pulsetransfert:"; then
-    echo -n "Adding user pulsetransfert..."
-    adduser --system \
-        -d /var/lib/pulse2/file-transfer \
-        -s /usr/sbin/nologin \
-        pulsetransfert
-    echo "..done"
-else
-    echo "User pulsetransfert already exists. Updating shell to nologin..."
-    usermod -s /usr/sbin/nologin pulsetransfert
-    echo "..done"
-fi
-
 %files -n python3-mmc-xmppmaster
 %{_sysconfdir}/mmc/plugins/xmppmaster.ini
 %{_sysconfdir}/mmc/plugins/inventoryconf.ini
@@ -704,7 +690,6 @@ This package contains Pulse 2 common files like documentation.
 %_docdir/pulse2/contrib/
 %_datadir/mmc/conf/apache/pulse.conf
 %config(noreplace) %_sysconfdir/httpd/conf.d/pulse.conf
-%_var/lib/pulse2/file-transfer
 #FIXME: Move on the correct package later
 # Does not belong to here, lefover file.
 %exclude %_sysconfdir/mmc/pulse2/atftpd/pcre.conf
@@ -1040,7 +1025,6 @@ Requires:   python3-mmc-base
 Requires:   logrotate
 Requires(pre): python3-mmc-base
 Requires:   python3-mmc-base
-Requires:   ajax-php-file-manager
 Requires:   python3-memory-profiler
 Requires:   python3.11-pyyaml
 Requires:   python3.11-incremental
@@ -1628,7 +1612,6 @@ cp %{SOURCE4} %buildroot%_prefix/lib/systemd/system
 mkdir -p %buildroot%_sysconfdir/httpd/conf.d/
 cp -fv %buildroot%_datadir/mmc/conf/apache/pulse.conf %buildroot%_sysconfdir/httpd/conf.d/
 
-mkdir -p %buildroot%_var/lib/pulse2/file-transfer
 
 cp services/contrib/glpi-92.sql %buildroot%_datadir/doc/pulse2/contrib/
 cp services/contrib/glpi-94.sql %buildroot%_datadir/doc/pulse2/contrib/

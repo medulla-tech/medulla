@@ -1935,10 +1935,6 @@ msgstr ""
 msgid "Current tasks (last 24 hours)"
 msgstr ""
 
-#: modules/xmppmaster/xmppmaster/filebrowser.php:62
-msgid "File viewer"
-msgstr ""
-
 #: modules/xmppmaster/xmppmaster/removeqa.php:35
 #, php-format
 msgid "Delete this Quick Action :%s"

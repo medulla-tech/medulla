@@ -66,14 +66,6 @@ class xmppMasterConfig(PluginConfig, XmppMasterDatabaseConfig):
         self.jidchatroomcommand = "command@%s" % self.get("chatroom", "server")
         self.passwordconnexionmuc = self.get("chatroom", "password")
 
-        #######configuration browserfile#######
-        self.defaultdir = os.path.join("/", "var", "lib", "pulse2", "file-transfer")
-        self.rootfilesystem = os.path.join("/", "var", "lib", "pulse2", "file-transfer")
-        if self.has_option("browserfile", "defaultdir"):
-            self.defaultdir = self.get("browserfile", "defaultdir")
-        if self.has_option("bowserfile", "rootfilesystem"):
-            self.rootfilesystem = self.get("browserfile", "rootfilesystem")
-
         # This will be used to configure the machine table from GLPI
         # the reg_key_ to show are defined  reg_key_1 reg_key_2
         # regarding the reg_key_1 et reg_key_2 defined in the inventory section
