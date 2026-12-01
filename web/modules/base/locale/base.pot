@@ -758,13 +758,6 @@ msgstr ""
 msgid "Quick action"
 msgstr ""
 
-#: modules/glpi/glpi/ajaxMachinesList.php:449
-#: modules/glpi/glpi/ajaxMachinesListglpi.php:301
-#: modules/medulla_server/includes/menu_actionaudit.php:74
-#: modules/base/includes/computers_list.inc.php:383
-msgid "Backup status"
-msgstr ""
-
 #: modules/glpi/glpi/ajaxMachinesList.php:459
 #: modules/glpi/glpi/ajaxMachinesListglpi.php:311
 #: modules/medulla_server/includes/menu_actionaudit.php:75
@@ -2495,9 +2488,6 @@ msgstr ""
 msgid "All Logs"
 msgstr ""
 
-msgid "Backup Logs"
-msgstr ""
-
 msgid "Quick Action Logs"
 msgstr ""
 
@@ -2511,13 +2501,7 @@ msgid "Mobile Logs"
 msgstr ""
 
 #: logview/*.php (criteria)
-msgid "Backup configuration"
-msgstr ""
-
 msgid "Backup Image creation"
-msgstr ""
-
-msgid "BackupPC"
 msgstr ""
 
 msgid "Chat"
@@ -2544,16 +2528,10 @@ msgstr ""
 msgid "Files"
 msgstr ""
 
-msgid "Full backup requested"
-msgstr ""
-
 msgid "Image Deletion"
 msgstr ""
 
 msgid "Image Deployment"
-msgstr ""
-
-msgid "Incremental backup requested"
 msgstr ""
 
 msgid "Install"
@@ -2661,19 +2639,7 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
-msgid "Restore"
-msgstr ""
-
-msgid "Restore requested"
-msgstr ""
-
 msgid "Reverse SSH"
-msgstr ""
-
-msgid "Reverse SSH start"
-msgstr ""
-
-msgid "Reverse SSH stop"
 msgstr ""
 
 msgid "Shutdown sent"

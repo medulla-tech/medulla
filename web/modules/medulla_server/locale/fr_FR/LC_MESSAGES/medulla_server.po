@@ -60,11 +60,6 @@ msgstr "Non"
 msgid "Inventory"
 msgstr "Inventaire"
 
-#: modules/medulla_server/includes/menu_actionaudit.php:74
-#: modules/medulla_server/includes/menu_action.php:62
-msgid "Backup status"
-msgstr "Statut de la sauvegarde"
-
 #: modules/medulla_server/includes/menu_actionaudit.php:75
 #: modules/medulla_server/includes/menu_action.php:63
 msgid "Urbackup"

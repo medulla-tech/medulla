@@ -135,10 +135,6 @@ if(in_array("xmppmaster", $_SESSION["modulesList"])) {
     $page->setFile("modules/base/logview/logsinventory.php");
     $submod->addPage($page);
 
-    $page = new Page("logsbackup", _T("Backup Logs", "base"));
-    $page->setFile("modules/base/logview/logsbackup.php");
-    $submod->addPage($page);
-
     $page = new Page("logsdeployment", _T("Deployment Logs", "base"));
     $page->setFile("modules/base/logview/logsdeployment.php");
     $submod->addPage($page);

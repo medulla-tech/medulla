@@ -106,13 +106,12 @@ Description: Pulse 2 common imaging database files.
 
 Package: python3-pulse2-common-database-backuppc
 Architecture: all
-Section: python
-Depends: ${misc:Depends}, ${python:Depends}, pulse2-common(= ${binary:Version}), python3-pulse2-common-database (= ${binary:Version})
-Description: Pulse 2 common backuppc database files.
- Pulse 2 is Open Source computer system management for medium and large
- organizations.
+Section: oldlibs
+Depends: ${misc:Depends}
+Description: Pulse 2 common backuppc database files (transitional package)
+ The BackupPC module was removed from Medulla and replaced by UrBackup.
  .
- This package contains Pulse 2 common BackupPC database files.
+ This is an empty transitional package. It can safely be removed.
 
 Package: python3-pulse2-common-database
 Architecture: all
@@ -223,14 +222,12 @@ Description: Pulse 2 imaging plugin for MMC agent
 
 Package: python3-mmc-backuppc
 Architecture: all
-Section: python
-Pre-Depends: backuppc
-Depends: ${misc:Depends}, ${python:Depends}, pulse2-common(= ${binary:Version}), python3-pulse2-common-database-backuppc (= ${binary:Version}), python3-pyquery
-Description: Pulse 2 BackupPC plugin for MMC agent
- Pulse 2 is Open Source computer system management for medium and large
- organizations.
+Section: oldlibs
+Depends: ${misc:Depends}
+Description: Pulse 2 BackupPC plugin for MMC agent (transitional package)
+ The BackupPC module was removed from Medulla and replaced by UrBackup.
  .
- This package contains the BackupPC plugin for MMC agent.
+ This is an empty transitional package. It can safely be removed.
 
 Package: python3-mmc-urbackup
 Replaces: python3-pulse2-common-database-urbackup
@@ -347,12 +344,12 @@ Description: Pulse 2 imaging plugin for MMC web interface
 
 Package: mmc-web-backuppc
 Architecture: all
-Depends: ${misc:Depends}, pulse2-common(= ${binary:Version}), mmc-web-base (>= 3.1.1-1)
-Description: Pulse 2 BackupPC plugin for MMC web interface
- Pulse 2 is Open Source computer system management for medium and large
- organizations.
+Section: oldlibs
+Depends: ${misc:Depends}
+Description: Pulse 2 BackupPC plugin for MMC web interface (transitional package)
+ The BackupPC module was removed from Medulla and replaced by UrBackup.
  .
- This package contains the BackupPC plugin for the MMC web interface.
+ This is an empty transitional package. It can safely be removed.
 
 Package: mmc-web-urbackup
 Architecture: all

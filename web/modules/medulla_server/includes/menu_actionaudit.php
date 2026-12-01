@@ -71,7 +71,6 @@ $paramArray = array(
 
 $inventAction = new ActionItem(_T("Inventory", "pulse2"), "invtabs", "inventory", "inventory", "base", "computers");
 //$extticketAction = new ActionItem(_("extTicket issue"), "extticketcreate", "extticket", "computer", "base", "computers");
-$backupAction = new ActionItem(_("Backup status"), "hostStatus", "backuppc", "backuppc", "backuppc", "backuppc");
 $urbackupAction = new ActionItem(_("Urbackup"), "checkMachine", "urbackup", "urbackup", "urbackup", "urbackup");
 $imgAction = new ActionItem(_T("Imaging management", "pulse2"), "imgtabs", "imaging", "computer", "base", "computers");
 $DeployQuickxmpp = new ActionPopupItem(_("Quick action"), "deployquick", "quick", "computer", "xmppmaster", "xmppmaster");
@@ -89,9 +88,9 @@ if ($presencemachinexmpp != 1) {
 }
 
 if (isExpertMode()) {
-    $actions = array($inventAction, $backupAction, $vncClientAction, $mscAction, $imgAction,$inventconsole, $editconfiguration, $DeployQuickxmpp);
+    $actions = array($inventAction, $vncClientAction, $mscAction, $imgAction,$inventconsole, $editconfiguration, $DeployQuickxmpp);
 } else {
-    $actions = array($inventAction, $backupAction, $urbackupAction, $vncClientAction, $mscAction, $imgAction, $DeployQuickxmpp);
+    $actions = array($inventAction, $urbackupAction, $vncClientAction, $mscAction, $imgAction, $DeployQuickxmpp);
 }
 
 
@@ -109,7 +108,6 @@ function modIsActive($action)
         "inv" => "inventory",
         "vnc" => "msc",
         "msc" => "msc",
-        "hos" => "backuppc",
         "cre" => "extticket",
         "console" => "xmppmaster",
         "xmpp" => "xmppmaster",

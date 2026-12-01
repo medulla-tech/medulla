@@ -707,13 +707,6 @@ msgstr "problema extTicket"
 msgid "Quick action"
 msgstr "Acción rápida"
 
-#: modules/glpi/glpi/ajaxMachinesList.php:449
-#: modules/glpi/glpi/ajaxMachinesListglpi.php:301
-#: modules/medulla_server/includes/menu_actionaudit.php:74
-#: modules/base/includes/computers_list.inc.php:383
-msgid "Backup status"
-msgstr "Estado de la copia de seguridad"
-
 #: modules/glpi/glpi/ajaxMachinesList.php:459
 #: modules/glpi/glpi/ajaxMachinesListglpi.php:311
 #: modules/medulla_server/includes/menu_actionaudit.php:75
@@ -2367,9 +2360,6 @@ msgstr "Todos los registros"
 msgid "Inventory Logs"
 msgstr "Registros de Inventario"
 
-msgid "Backup Logs"
-msgstr "Registros de Backup"
-
 msgid "Deployment Logs"
 msgstr "Registros de Despliegue"
 
@@ -2395,14 +2385,8 @@ msgid "Mobile Logs"
 msgstr "Registros de Mobile"
 
 #: logview/*.php (criteria)
-msgid "Backup configuration"
-msgstr "Configuración de respaldo"
-
 msgid "Backup Image creation"
 msgstr "Creación de imagen de respaldo"
-
-msgid "BackupPC"
-msgstr "BackupPC"
 
 msgid "Chat"
 msgstr "Chat"
@@ -2428,17 +2412,11 @@ msgstr "Despliegue transferencia"
 msgid "Files"
 msgstr "Archivos"
 
-msgid "Full backup requested"
-msgstr "Respaldo completo solicitado"
-
 msgid "Image Deletion"
 msgstr "Eliminación de imagen"
 
 msgid "Image Deployment"
 msgstr "Despliegue de imagen"
-
-msgid "Incremental backup requested"
-msgstr "Respaldo incremental solicitado"
 
 msgid "Install"
 msgstr "Instalación"
@@ -2545,20 +2523,8 @@ msgstr "Servicio de escritorio remoto"
 msgid "Remove"
 msgstr "Eliminar"
 
-msgid "Restore"
-msgstr "Restauración"
-
-msgid "Restore requested"
-msgstr "Restauración solicitada"
-
 msgid "Reverse SSH"
 msgstr "Reverse SSH"
-
-msgid "Reverse SSH start"
-msgstr "Inicio Reverse SSH"
-
-msgid "Reverse SSH stop"
-msgstr "Parada Reverse SSH"
 
 msgid "Shutdown sent"
 msgstr "Apagado enviado"

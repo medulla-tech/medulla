@@ -607,10 +607,6 @@ msgstr "Question extTicket"
 msgid "Quick action"
 msgstr "Actions Rapides"
 
-#: modules/base/includes/computers_list.inc.php:383
-msgid "Backup status"
-msgstr "Statut de la sauvegarde"
-
 #: modules/medulla_server/includes/menu_action.php:63
 msgid "Urbackup"
 msgstr "Urbackup"
@@ -2120,9 +2116,6 @@ msgstr "Tous les journaux"
 msgid "Inventory Logs"
 msgstr "Journal de l'Inventaire"
 
-msgid "Backup Logs"
-msgstr "Journal des Sauvegardes"
-
 msgid "Deployment Logs"
 msgstr "Journal des Déploiements"
 
@@ -2148,14 +2141,8 @@ msgid "Mobile Logs"
 msgstr "Journal du Mobile"
 
 #: logview/*.php (criteria)
-msgid "Backup configuration"
-msgstr "Backup configuration"
-
 msgid "Backup Image creation"
 msgstr "Backup création d'image"
-
-msgid "BackupPC"
-msgstr "BackupPC"
 
 msgid "Chat"
 msgstr "Chat"
@@ -2181,17 +2168,11 @@ msgstr "Déploiement transfert"
 msgid "Files"
 msgstr "Fichiers"
 
-msgid "Full backup requested"
-msgstr "Backup complet demandé"
-
 msgid "Image Deletion"
 msgstr "Suppression d'image"
 
 msgid "Image Deployment"
 msgstr "Déploiement d'image"
-
-msgid "Incremental backup requested"
-msgstr "Backup incrémental demandé"
 
 msgid "Install"
 msgstr "Installation"
@@ -2298,20 +2279,8 @@ msgstr "Remote desktop service"
 msgid "Remove"
 msgstr "Retirer"
 
-msgid "Restore"
-msgstr "Restauration"
-
-msgid "Restore requested"
-msgstr "Restauration demandée"
-
 msgid "Reverse SSH"
 msgstr "Reverse SSH"
-
-msgid "Reverse SSH start"
-msgstr "Reverse SSH démarrage"
-
-msgid "Reverse SSH stop"
-msgstr "Reverse SSH arrêt"
 
 msgid "Shutdown sent"
 msgstr "Extinction envoyée"

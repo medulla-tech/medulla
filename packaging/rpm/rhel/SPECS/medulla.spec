@@ -140,45 +140,6 @@ ease massive software deployment.
 
 #--------------------------------------------------------------------
 
-%package -n python3-mmc-backuppc
-Summary:    Backuppc plugin for the MMC agent
-Group:      System/Servers
-Requires:   pulse2-common = %version-%release
-Requires:   p7zip
-Requires:   python3-pyquery
-
-Obsoletes:  python-mmc-backuppc < 4.7.0
-Provides:   python-mmc-backuppc = %version-%release
-
-%description -n python3-mmc-backuppc
-This package contains the backuppc plugin for the MMC agent.
-
-%files -n python3-mmc-backuppc
-%defattr(-,root,root,0755)
-%attr(0640,root,root) %config(noreplace) %{_sysconfdir}/mmc/plugins/backuppc.ini
-%python3_sitelib/mmc/plugins/backuppc
-%python3_sitelib/pulse2/database/backuppc
-%_sbindir/pulse2-backup-servers
-%_bindir/pulse2-backup-handler
-%_sbindir/pulse2-connect-machine-backuppc
-%_sbindir/pulse2-disconnect-machine-backuppc
-
-##--------------------------------------------------------------------
-
-%package -n     mmc-web-backuppc
-Summary:        Backuppc plugin for the MMC web interface
-Group:          System/Servers
-Requires:       pulse2-common = %version-%release
-Requires:       mmc-web-base >= %mmc_version
-
-%description -n mmc-web-backuppc
-This package contains the backuppc plugin for the MMC web interface.
-
-%files -n mmc-web-backuppc
-%{_datadir}/mmc/modules/backuppc
-
-#--------------------------------------------------------------------
-
 %package -n python3-mmc-glpi
 Summary:    GLPI plugin for the MMC agent
 Group:      System/Servers
@@ -677,6 +638,9 @@ Requires:       bind-utils
 Requires:       python3-psutil >= 0.6.1
 Requires:       python3-netaddr
 Requires:       python3-netifaces
+
+Obsoletes:      python3-mmc-backuppc < %version-%release
+Obsoletes:      mmc-web-backuppc < %version-%release
 
 Provides:       /usr/sbin/pulse2-debug
 
