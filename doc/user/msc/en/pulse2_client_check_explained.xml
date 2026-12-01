@@ -116,9 +116,6 @@ IP Address mismatch ! Wanted "192.168.0.0", found "192.168.0.1 172.20.0.1"
               <listitem>
                 <para>the script will give up as soon as one IP address searched do not matches,</para>
               </listitem>
-              <listitem>
-                <para>the check can be activated by setting "<emphasis role="bold">client_check = IP=ipaddr</emphasis>" in scheduler.ini.</para>
-              </listitem>
             </itemizedlist>
           </listitem>
         </varlistentry>
@@ -136,9 +133,6 @@ MAC Address mismatch ! Wanted "00:00:00:00:00:00", found "00:11:22:33:44:55 ff:e
               <listitem>
                 <para>the script will give up as soon as one MAC address searched do not matches,</para>
               </listitem>
-              <listitem>
-                <para>the check can be activated by setting "<emphasis role="bold">client_check = MAC=macaddr</emphasis>" in scheduler.ini.</para>
-              </listitem>
             </itemizedlist>
           </listitem>
         </varlistentry>
@@ -153,9 +147,6 @@ Hostname mismatch ! Wanted "WRONGHOSTNAME", found "WINDOWSXP"
 1</screen>
             <para>Please note that :</para>
             <itemizedlist>
-              <listitem>
-                <para>the check can be activated by setting "<emphasis role="bold">client_check = HOSTNAME=name</emphasis>" in scheduler.ini.</para>
-              </listitem>
             </itemizedlist>
           </listitem>
         </varlistentry>
@@ -176,7 +167,6 @@ Hostname mismatch ! Wanted "WRONGHOSTNAME", found "WINDOWSXP"
       <para>Please note that :</para>
       <itemizedlist>
         <listitem>
-          <para>the check can be activated by setting "<emphasis role="bold">announce_check = (comma-separated actions) </emphasis>" in scheduler.ini. Actions can be any of "transfert, execute, delete, inventory, reboot, halt, download", the scheduler will then use them if applicable; for example with announce_check = execute,delete :</para>
           <itemizedlist>
             <listitem>
               <para>in "upload" phase, "pulse2-client-check" will be run without additional arg,</para>
@@ -208,9 +198,6 @@ IP=172.20.0.1</screen>
             <para>Please note that :</para>
             <itemizedlist>
               <listitem>
-                <para>the check can be activated by setting "<emphasis role="bold">server_check = IP=ipaddr</emphasis>" in scheduler.ini,</para>
-              </listitem>
-              <listitem>
                 <para>the check will be performed by the server: success if at least one of the IP addresses matches, or failed.</para>
               </listitem>
             </itemizedlist>
@@ -226,9 +213,6 @@ MAC=ff:ee:dd:cc:bb:aa</screen>
             <para>Please note that :</para>
             <itemizedlist>
               <listitem>
-                <para>the check can be activated by setting "<emphasis role="bold">server_check = MAC</emphasis>=macaddr" in scheduler.ini.</para>
-              </listitem>
-              <listitem>
                 <para>the check will be performed by the server: success if at least one of the MAC addresses matches, or failed.</para>
               </listitem>
             </itemizedlist>
@@ -242,9 +226,6 @@ MAC=ff:ee:dd:cc:bb:aa</screen>
 HOSTNAME=WINDOWSXP</screen>
             <para>Please note that :</para>
             <itemizedlist>
-              <listitem>
-                <para>the check can be activated by setting "<emphasis role="bold">server_check = HOSTNAME=name</emphasis>" in scheduler.ini.</para>
-              </listitem>
               <listitem>
                 <para>the check will be performed by the server: success if the hostname matches, or failed.</para>
               </listitem>

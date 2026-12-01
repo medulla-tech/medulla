@@ -79,7 +79,7 @@ def action(xmppobject, action, sessionid, data, message, ret, objsessiondata):
                 )
             except urllib.error.URLError:
                 logger.error(
-                    "The inventory server is not reachable. Please check pulse2-inventory-server service"
+                    "The inventory server endpoint is not reachable. Please verify that its configured endpoint is available."
                 )
                 return
 
