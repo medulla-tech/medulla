@@ -132,3 +132,16 @@
 .mmc-form-table input#regex:disabled:hover {
     border-color: #ddd;
 }
+
+/* ---- Relay ban management ---- */
+
+.relay-ban-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    border-radius: 3px;
+    background: var(--severity-critical);
+    color: var(--color-text-white);
+}

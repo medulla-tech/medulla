@@ -68,6 +68,8 @@ APIVERSION = "4:1:3"
 
 logger = logging.getLogger()
 
+JID_MACHINE_RE = re.compile(r"[A-Za-z0-9._-]+@[A-Za-z0-9._-]+(/[^\s/@]+)?")
+
 
 # #############################################################
 # PLUGIN GENERAL FUNCTIONS
@@ -2118,13 +2120,8 @@ def get_minimal_relays_list(mode):
     return XmppMasterDatabase().get_minimal_relays_list(mode)
 
 
-def get_machines_for_ban(jid_ars, start=0, end=-1, filter=""):
-    result = XmppMasterDatabase().get_machines_for_ban(jid_ars, start, end, filter)
-    return result
-
-
-def get_machines_to_unban(jid_ars, start=0, end=-1, filter=""):
-    result = XmppMasterDatabase().get_machines_to_unban(jid_ars, start, end, filter)
+def get_machines_ban_state(jid_ars, start=0, end=-1, filter=""):
+    result = XmppMasterDatabase().get_machines_ban_state(jid_ars, start, end, filter)
     return result
 
 
@@ -2134,25 +2131,75 @@ def get_idmachine_from_name(name):
 
 
 def ban_machines(subaction, jid_ars, machines):
-    sessionid = name_random(8, "banmachines")
-    boundjidbare = "master@pulse/MASTER"
-    # datasend = {
-    # "action": "banmachines",
-    # "from": ObjectXmpp().boundjid.bare,
-    # "sessionid": sessionid,
-    # "data": {"subaction": subaction, "jid_ars": jid_ars, "jid_machines": machines},
-    # "base64": False,
-    # }
-    datasend = {
-        "action": "banmachines",
-        "from": boundjidbare,
-        "sessionid": sessionid,
-        "data": {"subaction": subaction, "jid_ars": jid_ars, "jid_machines": machines},
-        "base64": False,
-    }
-    callXmppPlugin("banmachines", datasend)
+    """
+    Ban or unban machines of a relay.
 
-    return True
+    Args:
+        subaction (str): "direct_ban" or "direct_unban"
+        jid_ars (str): jid of the relay
+        machines (list): jids of the machines
+
+    Returns:
+        dict: {"jid_ars": str, "jid_machines": [jids actually processed]}
+        False if the request is refused
+    """
+    if subaction not in ("direct_ban", "direct_unban"):
+        logger.error("ban_machines: unknown subaction %s" % subaction)
+        return False
+
+    if not isinstance(machines, list) or not machines:
+        logger.error("ban_machines: no machine given for relay %s" % jid_ars)
+        return False
+
+    for jid in machines:
+        if not isinstance(jid, str) or JID_MACHINE_RE.fullmatch(jid) is None:
+            logger.error(
+                "ban_machines: request refused for relay %s, invalid jid %r"
+                % (jid_ars, jid)
+            )
+            return False
+
+    relay = (
+        XmppMasterDatabase().getMachinefromjid(jid_ars)
+        if isinstance(jid_ars, str)
+        else {}
+    )
+    if (
+        not relay
+        or relay.get("jid") != jid_ars
+        or relay.get("agenttype") != "relayserver"
+    ):
+        logger.error("ban_machines: %r is not a relay" % jid_ars)
+        return False
+
+    if subaction == "direct_ban":
+        result = XmppMasterDatabase().ban_machines(jid_ars, machines)
+    else:
+        result = XmppMasterDatabase().unban_machines(jid_ars, machines)
+
+    if not result["jid_machines"]:
+        return result
+
+    send_message_json(
+        jid_ars,
+        {
+            "action": "banmachines",
+            "sessionid": name_random(8, "banmachines"),
+            "ret": 0,
+            "base64": False,
+            "data": {
+                "subaction": subaction,
+                "jid_ars": jid_ars,
+                "jid_machines": result["jid_machines"],
+            },
+        },
+    )
+    logger.info(
+        "ban_machines: %s sent to relay %s for %s"
+        % (subaction, jid_ars, ", ".join(result["jid_machines"]))
+    )
+
+    return result
 
 
 def reload_deploy(

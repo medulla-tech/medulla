@@ -12367,7 +12367,25 @@ FROM uptime_machine_summary where entity_id in %s"""%entities
         return arsListInfos
 
     @DatabaseHelper._sessionm
-    def get_machines_for_ban(self, session, jid_ars, start=0, end=-1, filter=""):
+    def get_machines_ban_state(self, session, jid_ars, start=0, end=-1, filter=""):
+        """
+        List the machines of a relay with their ban state.
+
+        The machines attached to the relay are listed, plus the banned jids
+        of this relay which are no longer in the machines table.
+
+        Args:
+            jid_ars (str): jid of the relay
+            start (int): offset of the first returned element
+            end (int): max number of returned elements (no limit if <= 0)
+            filter (str): text searched in the hostname
+
+        Returns:
+            dict: {"total": int,
+                   "datas": [{"jid": str, "hostname": str, "banned": bool,
+                              "date": str or None, "reason": str or None,
+                              "enabled": bool}]}
+        """
         try:
             start = int(start)
         except BaseException:
@@ -12378,47 +12396,66 @@ FROM uptime_machine_summary where entity_id in %s"""%entities
         except BaseException:
             end = -1
 
-        subquery = (
-            session.query(self.Ban_machines.jid)
-            .filter(self.Ban_machines.ars_server == jid_ars)
-            .subquery()
+        machines = (
+            session.query(Machines.jid, Machines.hostname, Machines.enabled)
+            .filter(
+                and_(
+                    Machines.agenttype == "machine",
+                    Machines.groupdeploy == jid_ars,
+                )
+            )
+            .all()
         )
 
-        query = session.query(Machines.jid, Machines.hostname)
-
-        if filter != "":
-            query = query.filter(
-                and_(
-                    Machines.agenttype == "machine",
-                    Machines.groupdeploy == jid_ars,
-                    Machines.hostname.contains(filter),
-                    not_(Machines.jid.in_(subquery)),
-                )
+        bans = (
+            session.query(
+                self.Ban_machines.jid,
+                self.Ban_machines.reason,
+                self.Ban_machines.start_date,
             )
+            .filter(self.Ban_machines.ars_server == jid_ars)
+            .all()
+        )
+        banned = {element.jid: element for element in bans}
 
-        else:
-            query = query.filter(
-                and_(
-                    Machines.agenttype == "machine",
-                    Machines.groupdeploy == jid_ars,
-                    not_(Machines.jid.in_(subquery)),
-                )
+        rows = {}
+        online = set()
+        for element in machines:
+            rows[element.jid] = element.hostname
+            if element.enabled:
+                online.add(element.jid)
+        for jid in banned:
+            if jid is not None and jid not in rows:
+                rows[jid] = jid.split("@")[0].split(".")[0]
+
+        datas = []
+        search = str(filter).lower() if filter else ""
+        for jid, hostname in rows.items():
+            hostname = hostname or ""
+            if search and search not in hostname.lower():
+                continue
+            ban = banned.get(jid)
+            datas.append(
+                {
+                    "jid": jid,
+                    "hostname": hostname,
+                    "banned": ban is not None,
+                    "date": str(ban.start_date)
+                    if ban is not None and ban.start_date is not None
+                    else None,
+                    "reason": ban.reason if ban is not None else None,
+                    "enabled": jid in online,
+                }
             )
+        datas.sort(key=lambda element: (element["hostname"].lower(), element["jid"]))
 
-        count = query.count()
+        result = {"total": len(datas), "datas": []}
 
-        query = query.offset(start)
+        start = max(start, 0)
         if end > 0:
-            query = query.limit(end)
-
-        query = query.all()
-
-        result = {"total": count, "datas": []}
-
-        if query is not None:
-            for element in query:
-                result["datas"].append(
-                    {"jid": element.jid, "name": element.hostname})
+            result["datas"] = datas[start: start + end]
+        else:
+            result["datas"] = datas[start:]
 
         return result
 
@@ -12491,72 +12528,31 @@ FROM uptime_machine_summary where entity_id in %s"""%entities
             connection.close()
 
     @DatabaseHelper._sessionm
-    def get_machines_to_unban(self, session, jid_ars, start=0, end=-1, filter=""):
-        try:
-            start = int(start)
-        except BaseException:
-            start = 0
+    def ban_machines(self, session, jid_ars, machines):
+        """
+        Ban machines of a relay.
+
+        Only the jids which are machines attached to the relay and which
+        are not already banned are kept.
+
+        Args:
+            jid_ars (str): jid of the relay
+            machines (list): jids of the machines to ban
+
+        Returns:
+            dict: {"jid_ars": str, "jid_machines": [jids actually banned]}
+        """
+        result = {"jid_ars": jid_ars, "jid_machines": []}
+        if not isinstance(machines, list) or not machines:
+            return result
 
         try:
-            end = int(end)
-        except BaseException:
-            end = -1
-
-        subquery = (
-            session.query(self.Ban_machines.jid)
-            .filter(self.Ban_machines.ars_server == jid_ars)
-            .subquery()
-        )
-
-        query = session.query(Machines.jid, Machines.hostname)
-
-        if filter != "":
-            query = query.filter(
-                and_(
-                    Machines.agenttype == "machine",
-                    Machines.groupdeploy == jid_ars,
-                    Machines.hostname.contains(filter),
-                    Machines.jid.in_(subquery),
-                )
-            )
-
-        else:
-            query = query.filter(
-                and_(
-                    Machines.agenttype == "machine",
-                    Machines.groupdeploy == jid_ars,
-                    Machines.jid.in_(subquery),
-                )
-            )
-
-        count = query.count()
-
-        query = query.offset(start)
-        if end > 0:
-            query = query.limit(end)
-
-        query = query.all()
-
-        result = {"total": count, "datas": []}
-
-        if query is not None:
-            for element in query:
-                result["datas"].append(
-                    {"jid": element.jid, "name": element.hostname})
-
-        return result
-
-    @DatabaseHelper._sessionm
-    def ban_machines(self, session, jid_ars, machines, dates=[], reasons=[]):
-        if machines != "all" or isinstance(machines, list) and "all" not in machines:
-            _list = machines
-
-        else:
-            subquery = (
-                session.query(self.Ban_machines.jid)
-                .filter(self.Ban_machines.ars_server == jid_ars)
-                .subquery()
-            )
+            already_banned = [
+                element.jid
+                for element in session.query(self.Ban_machines.jid)
+                .filter(self.Ban_machines.jid.in_(machines))
+                .all()
+            ]
 
             machines_list = (
                 session.query(Machines.jid)
@@ -12564,57 +12560,74 @@ FROM uptime_machine_summary where entity_id in %s"""%entities
                     and_(
                         Machines.groupdeploy == jid_ars,
                         Machines.agenttype == "machine",
-                        not_(Machines.jid.in_(subquery)),
+                        Machines.jid.in_(machines),
                     )
                 )
                 .all()
             )
 
             _list = []
-            if machines_list is not None:
-                _list = [element.jid for element in machines_list]
+            for element in machines_list:
+                if element.jid not in already_banned and element.jid not in _list:
+                    _list.append(element.jid)
 
-        for machine in _list:
-            new_ban = self.Ban_machines()
-            new_ban.jid = machine
-            new_ban.ars_server = jid_ars
-            try:
+            for machine in _list:
+                new_ban = self.Ban_machines()
+                new_ban.jid = machine
+                new_ban.ars_server = jid_ars
                 session.add(new_ban)
-            except BaseException:
-                continue
-        try:
             session.commit()
             session.flush()
-        except BaseException:
-            pass
+            result["jid_machines"] = _list
+        except Exception as e:
+            session.rollback()
+            logging.getLogger().error(
+                "ban_machines: ban not saved for relay %s: %s" % (jid_ars, str(e))
+            )
 
-        return {"jid_ars": jid_ars, "jid_machines": _list}
+        return result
 
     @DatabaseHelper._sessionm
-    def unban_machines(self, session, jid_ars, machines, dates=[], reasons=[]):
-        if machines != "all" or isinstance(machines, list) and "all" not in machines:
-            _list = machines
+    def unban_machines(self, session, jid_ars, machines):
+        """
+        Unban machines of a relay.
 
-        else:
-            _list = machines
-        query = session.query(self.Ban_machines).filter(
-            self.Ban_machines.ars_server == jid_ars
-        )
+        Only the rows of this relay whose jid is in the given list are
+        removed.
 
-        # Before deleting, we need to select machines info to send to the relay
-        machines_list = query.all()
-        if machines_list is not None:
-            _list = [element.jid for element in machines_list]
+        Args:
+            jid_ars (str): jid of the relay
+            machines (list): jids of the machines to unban
+
+        Returns:
+            dict: {"jid_ars": str, "jid_machines": [jids actually unbanned]}
+        """
+        result = {"jid_ars": jid_ars, "jid_machines": []}
+        if not isinstance(machines, list) or not machines:
+            return result
 
         try:
-            query.delete()
-        except BaseException:
-            pass
-        finally:
+            query = session.query(self.Ban_machines).filter(
+                and_(
+                    self.Ban_machines.ars_server == jid_ars,
+                    self.Ban_machines.jid.in_(machines),
+                )
+            )
+
+            _list = [element.jid for element in query.all()]
+            if _list:
+                query.delete(synchronize_session=False)
             session.commit()
             session.flush()
+            result["jid_machines"] = _list
+        except Exception as e:
+            session.rollback()
+            logging.getLogger().error(
+                "unban_machines: unban not saved for relay %s: %s"
+                % (jid_ars, str(e))
+            )
 
-        return {"jid_ars": jid_ars, "jid_machines": _list}
+        return result
 
     # Update machine scheduling
     def __updatemachine(self, object_update_machine):

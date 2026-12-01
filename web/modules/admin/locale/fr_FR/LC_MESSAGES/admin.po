@@ -156,13 +156,23 @@ msgstr "Relais <b>à l'intérieur</b> du cluster"
 msgid "Edit"
 msgstr "Édition"
 
-#: modules/admin/admin/relaysList.php:45
-msgid "The unban command has been sent to "
-msgstr "La commande de débannissement a été envoyée à"
+#: modules/admin/admin/ban.php
+#, php-format
+msgid "Machine <strong>%s</strong> banned."
+msgstr "Machine <strong>%s</strong> bannie."
 
-#: modules/admin/admin/relaysList.php:56
-msgid "The ban command has been sent to "
-msgstr "La commande de bannissement a été envoyée à"
+#: modules/admin/admin/ban.php
+#, php-format
+msgid "Machine <strong>%s</strong> unbanned."
+msgstr "Machine <strong>%s</strong> débannie."
+
+#: modules/admin/admin/ban.php
+msgid "No change: the machine is already in this state."
+msgstr "Aucun changement : la machine est déjà dans cet état."
+
+#: modules/admin/admin/ban.php
+msgid "Request refused."
+msgstr "Demande refusée."
 
 #: modules/admin/admin/relaysList.php:60
 msgid "XMPP Relays list"
@@ -295,9 +305,10 @@ msgstr ""
 "Echec de suppression de l'entité <strong>%s</strong>. Retour du serveur "
 "invalide."
 
-#: modules/admin/admin/ban.php:31
-msgid "Ban machines on relay"
-msgstr "Bannir les machines du relais"
+#: modules/admin/admin/ban.php
+#, php-format
+msgid "Ban management on relay %s"
+msgstr "Bannissement sur le relais %s"
 
 #: modules/admin/admin/editRelayRule.php:41
 msgid "Rule edited to relay "
@@ -355,17 +366,17 @@ msgstr "Description"
 msgid "Associated relays"
 msgstr "Relais associés"
 
-#: modules/admin/admin/ajaxban.php:62 modules/admin/admin/ajaxban.php:87
-msgid "Selection"
-msgstr "Sélection"
+#: modules/admin/admin/ajaxban.php
+msgid "Machine"
+msgstr "Machine"
 
-#: modules/admin/admin/ajaxban.php:65 modules/admin/admin/ajaxban.php:88
-msgid "Name"
-msgstr "Nom"
+#: modules/admin/admin/ajaxban.php
+msgid "Banned"
+msgstr "Bannie"
 
-#: modules/admin/infoPackage.inc.php:183
-msgid "Unban Machines"
-msgstr "Débannir les machines"
+#: modules/admin/admin/ajaxban.php
+msgid "Banned since"
+msgstr "Bannie depuis"
 
 #: modules/admin/admin/editUser.php:41
 msgid "The password and its confirmation cannot be empty."
@@ -703,9 +714,31 @@ msgstr "Journaux serveur"
 msgid "Create OIDC Client"
 msgstr "Créer le client OIDC"
 
-#: modules/admin/admin/unban.php:33
-msgid "Unban machines on relay"
-msgstr "Débannir les machines du relais"
+#: modules/admin/admin/ajaxban.php
+#, php-format
+msgid "Ban machine <strong>%s</strong>?"
+msgstr "Bannir la machine <strong>%s</strong> ?"
+
+#: modules/admin/admin/ajaxban.php
+#, php-format
+msgid "Unban machine <strong>%s</strong>?"
+msgstr "Débannir la machine <strong>%s</strong> ?"
+
+#: modules/admin/admin/ajaxban.php
+msgid "The machine will no longer be able to connect to Medulla."
+msgstr "La machine ne pourra plus se connecter à Medulla."
+
+#: modules/admin/admin/ajaxban.php
+msgid "The machine will be able to register with the relay again."
+msgstr "La machine pourra de nouveau s'enregistrer auprès du relais."
+
+#: modules/admin/admin/ajaxban.php
+msgid "No machine on this relay"
+msgstr "Aucune machine sur ce relais"
+
+#: modules/admin/admin/ajaxban.php
+msgid "No machine matches the search"
+msgstr "Aucune machine ne correspond à la recherche"
 
 #: modules/admin/admin/moveRelayRule.php:37
 msgid " on relay "
@@ -829,11 +862,11 @@ msgstr "Liste de packages"
 msgid "Relay Rules"
 msgstr "Règles des relais"
 
-#: modules/admin/admin/ajaxRelaysList.php:76
+#: modules/admin/admin/ajaxban.php
 msgid "Ban"
 msgstr "Bannir"
 
-#: modules/admin/admin/ajaxRelaysList.php:79
+#: modules/admin/admin/ajaxban.php
 msgid "Unban"
 msgstr "Débannir"
 
@@ -929,9 +962,9 @@ msgstr "Édition d'un provider"
 msgid "Add Provider"
 msgstr "Ajouter un provider"
 
-#: modules/admin/infoPackage.inc.php:173
-msgid "Ban Machines"
-msgstr "Bannir les machines"
+#: modules/admin/admin/ajaxRelaysList.php modules/admin/infoPackage.inc.php
+msgid "Ban management"
+msgstr "Bannissement"
 
 #: modules/admin/admin/ajaxListUsersofEntity.php:107
 msgid "Enabled"

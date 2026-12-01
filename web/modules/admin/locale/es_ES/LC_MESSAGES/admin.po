@@ -165,13 +165,23 @@ msgstr "Relés <b>dentro</b> del clúster"
 msgid "Edit"
 msgstr "Editar"
 
-#: modules/admin/admin/relaysList.php:45
-msgid "The unban command has been sent to "
-msgstr "La orden de desbloqueo se ha enviado a "
+#: modules/admin/admin/ban.php
+#, php-format
+msgid "Machine <strong>%s</strong> banned."
+msgstr "Máquina <strong>%s</strong> bloqueada."
 
-#: modules/admin/admin/relaysList.php:56
-msgid "The ban command has been sent to "
-msgstr "La orden de prohibición ha sido enviada a "
+#: modules/admin/admin/ban.php
+#, php-format
+msgid "Machine <strong>%s</strong> unbanned."
+msgstr "Máquina <strong>%s</strong> desbloqueada."
+
+#: modules/admin/admin/ban.php
+msgid "No change: the machine is already in this state."
+msgstr "Sin cambios: la máquina ya está en ese estado."
+
+#: modules/admin/admin/ban.php
+msgid "Request refused."
+msgstr "Solicitud rechazada."
 
 #: modules/admin/admin/relaysList.php:60
 msgid "XMPP Relays list"
@@ -302,9 +312,10 @@ msgstr "Respuesta inesperada al borrar la entidad <strong>%s</strong>."
 msgid "Failed to delete entity <strong>%s</strong>. Invalid server response."
 msgstr "Error al eliminar la entidad <strong>%s</strong>. Respuesta del servidor no válida."
 
-#: modules/admin/admin/ban.php:31
-msgid "Ban machines on relay"
-msgstr "Prohibir las máquinas de repetición"
+#: modules/admin/admin/ban.php
+#, php-format
+msgid "Ban management on relay %s"
+msgstr "Bloqueo en el relé %s"
 
 #: modules/admin/admin/editRelayRule.php:41
 msgid "Rule edited to relay "
@@ -378,20 +389,17 @@ msgstr "Descripción"
 msgid "Associated relays"
 msgstr "Relés asociados"
 
-#: modules/admin/admin/ajaxunban.php:62 modules/admin/admin/ajaxunban.php:87
-#: modules/admin/admin/ajaxban.php:62 modules/admin/admin/ajaxban.php:87
-msgid "Selection"
-msgstr "Selección"
+#: modules/admin/admin/ajaxban.php
+msgid "Machine"
+msgstr "Máquina"
 
-#: modules/admin/admin/ajaxunban.php:65 modules/admin/admin/ajaxunban.php:88
-#: modules/admin/admin/ajaxban.php:65 modules/admin/admin/ajaxban.php:88
-msgid "Name"
-msgstr "Nombre"
+#: modules/admin/admin/ajaxban.php
+msgid "Banned"
+msgstr "Bloqueada"
 
-#: modules/admin/admin/ajaxunban.php:80 modules/admin/infoPackage.inc.php:178
-#: modules/admin/infoPackage.inc.php:183
-msgid "Unban Machines"
-msgstr "Máquinas Unban"
+#: modules/admin/admin/ajaxban.php
+msgid "Banned since"
+msgstr "Bloqueada desde"
 
 #: modules/admin/admin/editUser.php:41
 msgid "The password and its confirmation cannot be empty."
@@ -717,9 +725,31 @@ msgstr "Registros del servidor"
 msgid "Create OIDC Client"
 msgstr "Crear cliente OIDC"
 
-#: modules/admin/admin/unban.php:33
-msgid "Unban machines on relay"
-msgstr "Máquinas no prohibidas en relé"
+#: modules/admin/admin/ajaxban.php
+#, php-format
+msgid "Ban machine <strong>%s</strong>?"
+msgstr "¿Bloquear la máquina <strong>%s</strong>?"
+
+#: modules/admin/admin/ajaxban.php
+#, php-format
+msgid "Unban machine <strong>%s</strong>?"
+msgstr "¿Desbloquear la máquina <strong>%s</strong>?"
+
+#: modules/admin/admin/ajaxban.php
+msgid "The machine will no longer be able to connect to Medulla."
+msgstr "La máquina ya no podrá conectarse a Medulla."
+
+#: modules/admin/admin/ajaxban.php
+msgid "The machine will be able to register with the relay again."
+msgstr "La máquina podrá volver a registrarse en el relé."
+
+#: modules/admin/admin/ajaxban.php
+msgid "No machine on this relay"
+msgstr "Ninguna máquina en este relé"
+
+#: modules/admin/admin/ajaxban.php
+msgid "No machine matches the search"
+msgstr "Ninguna máquina coincide con la búsqueda"
 
 #: modules/admin/admin/moveRelayRule.php:37
 msgid " on relay "
@@ -864,15 +894,13 @@ msgstr "Lista de paquetes"
 msgid "Relay Rules"
 msgstr "Normas de relevo"
 
-#: modules/admin/admin/ajaxRelaysList.php:75
-#: modules/admin/admin/ajaxRelaysList.php:76
+#: modules/admin/admin/ajaxban.php
 msgid "Ban"
-msgstr "Ban"
+msgstr "Bloquear"
 
-#: modules/admin/admin/ajaxRelaysList.php:78
-#: modules/admin/admin/ajaxRelaysList.php:79
+#: modules/admin/admin/ajaxban.php
 msgid "Unban"
-msgstr "Unban"
+msgstr "Desbloquear"
 
 #: modules/admin/admin/ajaxRelaysList.php:153
 msgid "Relays Xmpp"
@@ -971,10 +999,9 @@ msgstr "Editar proveedor"
 msgid "Add Provider"
 msgstr "Añadir proveedor"
 
-#: modules/admin/admin/ajaxban.php:80 modules/admin/infoPackage.inc.php:168
-#: modules/admin/infoPackage.inc.php:173
-msgid "Ban Machines"
-msgstr "Prohibir máquinas"
+#: modules/admin/admin/ajaxRelaysList.php modules/admin/infoPackage.inc.php
+msgid "Ban management"
+msgstr "Bloqueo"
 
 #: modules/admin/admin/ajaxListUsersofEntity.php:107
 msgid "Enabled"
