@@ -20,4 +20,9 @@
 # Author(s):
 #   Jean Parpaillon <jparpaillon@mandriva.com>
 #
-SUBDIRS = init.d bin contrib mmc pulse2 conf
+SUBDIRS = bin contrib mmc pulse2 conf
+
+EXTRA_DIST = \
+	systemd/mmc-agent.service \
+	systemd/pulse2-package-server.service \
+	systemd/pulse2-register-pxe.service

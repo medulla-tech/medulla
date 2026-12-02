@@ -22,25 +22,12 @@
 #
 pulseconfdir = $(sysconfdir)/mmc/pulse2
 
-certpaths = \
-	package-server/keys inventory-server/keys
+certpaths = package-server/keys
 certca = $(patsubst %,%/cacert.pem,$(certpaths))
 certpriv = $(patsubst %,%/privkey.pem,$(certpaths))
 
 nobase_pulseconf_DATA = \
-	package-server/package-server.ini inventory-server/inventory-server.ini \
-	inventory-server/xml-fix/00_Replace_bad_characters.py \
-	inventory-server/xml-fix/01_Dell_consistency.py \
-	inventory-server/xml-fix/02_ATI_consistency.py \
-	inventory-server/xml-fix/03_ASUS_consistency.py \
-	inventory-server/xml-fix/04_Adobe_consistency.py \
-	inventory-server/xml-fix/05_HP_consistency.py \
-	inventory-server/xml-fix/06_Laptop_type.py \
-	inventory-server/xml-fix/07_Virtual_machine_type.py \
-	inventory-server/xml-fix/08_Microsoft_consistency.py \
-	inventory-server/xml-fix/98_remove_macaddresspxe_and_mc.py\
-	inventory-server/xml-fix/99_Strip_leading_trailing_spaces.py \
-	inventory-server/OcsNGMap.xml \
+	package-server/package-server.ini \
 	atftpd/pcre.conf \
 	uuid-resolver/uuid-resolver.ini \
 	$(certca) $(certpriv)

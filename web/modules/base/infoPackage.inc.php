@@ -376,21 +376,8 @@ if (hasComputerManagerWorking()) {
         $page->setFile("modules/inventory/inventory/entityList.php");
         $submod->addPage($page);
 
-        $page = new Page("entityRules", _T('Entity rules', 'inventory'));
-        $page->setFile("modules/inventory/inventory/entityRules.php");
-        $submod->addPage($page);
-
         $page = new Page("addEntity", _T('Add entity', 'inventory'));
         $page->setFile("modules/inventory/inventory/addEntity.php");
-        $submod->addPage($page);
-
-        $page = new Page("addEntityRule", _T('Add entity rule', 'inventory'));
-        $page->setFile("modules/inventory/inventory/addEntityRule.php");
-        $submod->addPage($page);
-
-        $page = new Page("deleteEntityRule", _T("Delete entity rule", "inventory"));
-        $page->setFile("modules/inventory/inventory/deleteEntityRule.php");
-        $page->setOptions(array("visible" => false, "noHeader" => true));
         $submod->addPage($page);
 
         $page = new Page("EditEntity", _T('Edit Entity', 'inventory'));

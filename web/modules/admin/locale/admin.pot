@@ -169,12 +169,22 @@ msgstr ""
 msgid "Edit"
 msgstr ""
 
-#: modules/admin/admin/relaysList.php:45
-msgid "The unban command has been sent to "
+#: modules/admin/admin/ban.php
+#, php-format
+msgid "Machine <strong>%s</strong> banned."
 msgstr ""
 
-#: modules/admin/admin/relaysList.php:56
-msgid "The ban command has been sent to "
+#: modules/admin/admin/ban.php
+#, php-format
+msgid "Machine <strong>%s</strong> unbanned."
+msgstr ""
+
+#: modules/admin/admin/ban.php
+msgid "No change: the machine is already in this state."
+msgstr ""
+
+#: modules/admin/admin/ban.php
+msgid "Request refused."
 msgstr ""
 
 #: modules/admin/admin/relaysList.php:60
@@ -312,8 +322,9 @@ msgstr ""
 msgid "Failed to delete entity <strong>%s</strong>. Invalid server response."
 msgstr ""
 
-#: modules/admin/admin/ban.php:31
-msgid "Ban machines on relay"
+#: modules/admin/admin/ban.php
+#, php-format
+msgid "Ban management on relay %s"
 msgstr ""
 
 #: modules/admin/admin/editRelayRule.php:41
@@ -388,19 +399,16 @@ msgstr ""
 msgid "Associated relays"
 msgstr ""
 
-#: modules/admin/admin/ajaxunban.php:62 modules/admin/admin/ajaxunban.php:87
-#: modules/admin/admin/ajaxban.php:62 modules/admin/admin/ajaxban.php:87
-msgid "Selection"
+#: modules/admin/admin/ajaxban.php
+msgid "Machine"
 msgstr ""
 
-#: modules/admin/admin/ajaxunban.php:65 modules/admin/admin/ajaxunban.php:88
-#: modules/admin/admin/ajaxban.php:65 modules/admin/admin/ajaxban.php:88
-msgid "Name"
+#: modules/admin/admin/ajaxban.php
+msgid "Banned"
 msgstr ""
 
-#: modules/admin/admin/ajaxunban.php:80 modules/admin/infoPackage.inc.php:178
-#: modules/admin/infoPackage.inc.php:183
-msgid "Unban Machines"
+#: modules/admin/admin/ajaxban.php
+msgid "Banned since"
 msgstr ""
 
 #: modules/admin/admin/editUser.php:41
@@ -716,8 +724,30 @@ msgstr ""
 msgid "Manage Providers"
 msgstr ""
 
-#: modules/admin/admin/unban.php:33
-msgid "Unban machines on relay"
+#: modules/admin/admin/ajaxban.php
+#, php-format
+msgid "Ban machine <strong>%s</strong>?"
+msgstr ""
+
+#: modules/admin/admin/ajaxban.php
+#, php-format
+msgid "Unban machine <strong>%s</strong>?"
+msgstr ""
+
+#: modules/admin/admin/ajaxban.php
+msgid "The machine will no longer be able to connect to Medulla."
+msgstr ""
+
+#: modules/admin/admin/ajaxban.php
+msgid "The machine will be able to register with the relay again."
+msgstr ""
+
+#: modules/admin/admin/ajaxban.php
+msgid "No machine on this relay"
+msgstr ""
+
+#: modules/admin/admin/ajaxban.php
+msgid "No machine matches the search"
 msgstr ""
 
 #: modules/admin/admin/moveRelayRule.php:37
@@ -863,13 +893,11 @@ msgstr ""
 msgid "Relay Rules"
 msgstr ""
 
-#: modules/admin/admin/ajaxRelaysList.php:75
-#: modules/admin/admin/ajaxRelaysList.php:76
+#: modules/admin/admin/ajaxban.php
 msgid "Ban"
 msgstr ""
 
-#: modules/admin/admin/ajaxRelaysList.php:78
-#: modules/admin/admin/ajaxRelaysList.php:79
+#: modules/admin/admin/ajaxban.php
 msgid "Unban"
 msgstr ""
 
@@ -970,9 +998,8 @@ msgstr ""
 msgid "Add Provider"
 msgstr ""
 
-#: modules/admin/admin/ajaxban.php:80 modules/admin/infoPackage.inc.php:168
-#: modules/admin/infoPackage.inc.php:173
-msgid "Ban Machines"
+#: modules/admin/admin/ajaxRelaysList.php modules/admin/infoPackage.inc.php
+msgid "Ban management"
 msgstr ""
 
 #: modules/admin/admin/ajaxListUsersofEntity.php:107

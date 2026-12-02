@@ -999,14 +999,9 @@ function xmlrpc_get_count_agent_for_dashboard()
     return xmlCall("xmppmaster.get_count_agent_for_dashboard", []);
 }
 
-function xmlrpc_get_machines_for_ban($jid_ars, $start = 0, $end = -1, $filter = "")
+function xmlrpc_get_machines_ban_state($jid_ars, $start = 0, $end = -1, $filter = "")
 {
-    return xmlCall("xmppmaster.get_machines_for_ban", [$jid_ars, $start, $end, $filter]);
-}
-
-function xmlrpc_get_machines_to_unban($jid_ars, $start = 0, $end = -1, $filter = "")
-{
-    return xmlCall("xmppmaster.get_machines_to_unban", [$jid_ars, $start, $end, $filter]);
+    return xmlCall("xmppmaster.get_machines_ban_state", [$jid_ars, $start, $end, $filter]);
 }
 
 function xmlrpc_ban_machines($subaction, $jid_ars, $machines)

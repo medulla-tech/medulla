@@ -23,85 +23,91 @@
  */
 
 require_once("modules/xmppmaster/includes/xmlrpc.php");
-require_once("modules/xmppmaster/includes/html.inc.php");
-?>
 
-<style>
-#popup{
-  min-height: 400px;
-  overflow: scroll;
+global $conf;
+
+$jid_ars = isset($_GET['jid']) && is_string($_GET['jid']) ? $_GET['jid'] : '';
+$hostname = isset($_GET['hostname']) && is_string($_GET['hostname']) ? $_GET['hostname'] : '';
+$filter = isset($_GET['filter']) && is_string($_GET['filter']) ? $_GET['filter'] : '';
+$start = isset($_GET['start']) ? max(0, (int)$_GET['start']) : 0;
+$maxperpage = isset($_GET['maxperpage']) ? (int)$_GET['maxperpage'] : 0;
+if ($maxperpage <= 0) {
+    $maxperpage = (int)$conf["global"]["maxperpage"];
 }
 
-</style>
+$machines = xmlrpc_get_machines_ban_state($jid_ars, $start, $maxperpage, $filter);
+$total = is_array($machines) && !empty($machines['total']) ? (int)$machines['total'] : 0;
+$datas = is_array($machines) && !empty($machines['datas']) && is_array($machines['datas']) ? $machines['datas'] : [];
 
-<?php global $maxperpage;
+if ($total == 0 || empty($datas)) {
+    EmptyStateBox::show(
+        $filter === ''
+            ? _T("No machine on this relay", "admin")
+            : _T("No machine matches the search", "admin")
+    );
+    return;
+}
 
-$start = (isset($_GET['start'])) ? $_GET['start'] : 0;
-$end = (isset($_GET['maxperpage'])) ? $_GET['maxperpage'] : $maxperpage;
-$filter = (isset($_GET['filter'])) ? $_GET['filter'] : "";
-
-$machines_list = xmlrpc_get_machines_for_ban($_GET['jid'], $start, $end, $filter);
-
-$checks = [];
 $names = [];
-$startDates = [];
-$jids = [];
+$presences = [];
+$states = [];
+$dates = [];
+$actions = [];
+$params = [];
 
-// Used for default date and min-date
-$today = date("Y-m-d");
+foreach ($datas as $machine) {
+    $jid = !empty($machine['jid']) ? (string)$machine['jid'] : '';
+    $name = !empty($machine['hostname']) ? (string)$machine['hostname'] : $jid;
+    $banned = !empty($machine['banned']);
+    $safeName = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
 
-foreach($machines_list['datas'] as $key=>$machine){
-  $checks[] = '<input type="checkbox" name="selected_machine[]" value="'.$machine['jid'].'"/>';
-  $reasons[] = '<input type="text" name="reason[]" value="" disabled/>';
-  //$startDates[] = '<input type="date" name="start_date[]" min="'.$today.'" value="'.$today.'" disabled/><input type="time" name="start_time[]" min="'.$today.'" value="'.$today.'" disabled/>';
-  $jids[] = $machine['jid'];
-  $names[] = $machine['name'];
+    $names[] = '<span title="' . htmlspecialchars($jid, ENT_QUOTES, 'UTF-8') . '">' . $safeName . '</span>';
+    $presences[] = !empty($machine['enabled']) ? "machineNamepresente" : "machineName";
+    $states[] = $banned ? '<span class="relay-ban-badge">' . _T("Banned", "admin") . '</span>' : '';
+    $dates[] = ($banned && !empty($machine['date'])) ? htmlspecialchars((string)$machine['date'], ENT_QUOTES, 'UTF-8') : '';
+
+    $params[] = [
+        'jid' => $jid_ars,
+        'hostname' => $hostname,
+        'machine' => $jid,
+        'machine_name' => $name,
+        'subaction' => $banned ? 'unban' : 'ban',
+    ];
+
+    if ($banned) {
+        $confirm = sprintf(_T("Unban machine <strong>%s</strong>?", "admin"), $safeName)
+            . '<br>' . _T("The machine will be able to register with the relay again.", "admin");
+    } else {
+        $confirm = sprintf(_T("Ban machine <strong>%s</strong>?", "admin"), $safeName)
+            . '<br>' . _T("The machine will no longer be able to connect to Medulla.", "admin");
+    }
+
+    $actions[] = new ActionConfirmItem(
+        $banned ? _T("Unban", "admin") : _T("Ban", "admin"),
+        "ban",
+        $banned ? "unban" : "ban",
+        "",
+        "admin",
+        "admin",
+        $confirm,
+        null,
+        300,
+        false,
+        'POST'
+    );
 }
 
-if($machines_list['total'] > 0){
-  $n = new OptimizedListInfos( $checks, _T("Selection", "admin"));
-  $n->disableFirstColumnActionLink();
-  $n->setParamInfo($machines_list['datas']);
-  $n->addExtraInfo($names, _T("Name", "admin"));
-  //$n->addExtraInfo($startDates, _T("From Date", "admin"));
-  //$n->addExtraInfo($reasons, _T("Reason", "admin"));
-  $n->setItemCount($machines_list['total']);
-  $n->setNavBar(new AjaxNavBar($machines_list['total'], $filter));
+$n = new OptimizedListInfos($names, _T("Machine", "admin"));
+$n->disableFirstColumnActionLink();
+$n->setMainActionClasses($presences);
+$n->addExtraInfoRaw($states, _T("Status", "admin"));
+$n->addExtraInfoRaw($dates, _T("Banned since", "admin"));
+$n->setItemCount($total);
+$n->setNavBar(new AjaxNavBar($total, $filter, "updateSearchParamformRunning"));
+$n->addActionItemArray($actions);
+$n->setParamInfo($params);
+$n->start = 0;
+$n->end = $total;
 
-
-  $n->start = 0;
-  $n->end = $machines_list['total'];
-
-  echo '<form action="'.urlStrRedirect("admin/admin/relaysList").'" method="POST">';
-  echo '<input type="checkbox" name="ban_all" id="ban_all">Ban All machines from this relay';
-  $n->display();
-  echo '<input type="hidden" name="jid_ars" value="'.$_GET['jid'].'">';
-  echo '<input type="submit" name="ban" value="'._T('Ban Machines', 'admin').'" />';
-  echo '</form>';
-}
-else{
-  echo '<table class="listinfos" cellspacing="0" cellpadding="5" border="1">';
-  echo '<thead>';
-  echo '<tr>';
-  echo '<td>'._T("Selection", "admin").'</td>';
-  echo '<td>'._T("Name", "admin").'</td>';
-  echo '</tr>';
-  echo '</thead>';
-  echo '</table>';
-}
+$n->display();
 ?>
-
-<script>
-jQuery("input[type='checkbox']").on('click', function(){
-  jQuery(this).parent().siblings().children('input').each(function(id, element){
-    if(jQuery(element).prop('disabled') == true)
-    {
-      jQuery(element).prop('disabled', false);
-    }
-    else{
-      jQuery(element).prop('disabled', true);
-    }
-  })
-
-})
-</script>

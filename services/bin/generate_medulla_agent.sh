@@ -61,9 +61,9 @@ fi
 for tag_name in ${agents}; do
     echo "# Processing tag: ${tag_name}"
     # Remove old files if still present
-    rm -f /var/lib/pulse2/clients/win/Medulla-Agent-windows-*.exe
-    rm -f /var/lib/pulse2/clients/lin/Medulla-Agent-linux-*.sh
-    rm -f /var/lib/pulse2/clients/mac/Medulla-Agent-mac-*.pkg
+    rm -f /var/lib/pulse2/clients/win/Medulla-Agent-windows-*-"${tag_name}".exe
+    rm -f /var/lib/pulse2/clients/lin/Medulla-Agent-linux-*-"${tag_name}".sh
+    rm -f /var/lib/pulse2/clients/mac/Medulla-Agent-mac-*-"${tag_name}".pkg
     # Get download tag
     dl_tag=$(mysql -u${DBUSER} -p${DBPASS} -h${DBHOST} -P${DBPORT} -D${DBNAME} -Bse "SELECT dl_tag FROM saas_organisations WHERE tag_name=\"${tag_name}\";")
     # Create directory if it does not exist
@@ -76,10 +76,11 @@ for tag_name in ${agents}; do
     # 2. is forced to be regenerated or 
     # 3. Medulla-Agent-windows-FULL-latest.exe is older than the last change in /var/lib/pulse2/xmpp_baseremoteagent/agentversion
     generated=0
+    gen_status=0
     if [[ "${FORCED}" == "force" ]] || [[ ! -f "${DEST}/${dl_tag}/Medulla-Agent-windows-FULL-latest.exe" ]] || [[ ! -f "${DEST}/${dl_tag}/Medulla-Agent-linux-MINIMAL-latest.sh" ]] || [[ "${DEST}/${dl_tag}/Medulla-Agent-windows-FULL-latest.exe" -ot /var/lib/pulse2/xmpp_baseremoteagent/agentversion ]]; then
         /var/lib/pulse2/clients/generate-pulse-agent.sh --inventory-tag="${tag_name}" >> "${LOGFILE}" 2>&1
-        generated=1
         gen_status=$?
+        generated=1
     fi
     # Check if generation was successful and move file to destination
     if [[ $generated -eq 1 && $gen_status -ne 0 ]]; then
@@ -97,7 +98,7 @@ for tag_name in ${agents}; do
         chmod 666 ${DEST}/${dl_tag}/Medulla-Agent-mac-arm64-latest.pkg
     fi
     # Remove generated files from temp directory
-    rm -f /var/lib/pulse2/clients/win/Medulla-Agent-windows-*.exe
-    rm -f /var/lib/pulse2/clients/lin/Medulla-Agent-linux-*.sh
-    rm -f /var/lib/pulse2/clients/mac/Medulla-Agent-mac-*.pkg
+    rm -f /var/lib/pulse2/clients/win/Medulla-Agent-windows-*-"${tag_name}".exe
+    rm -f /var/lib/pulse2/clients/lin/Medulla-Agent-linux-*-"${tag_name}".sh
+    rm -f /var/lib/pulse2/clients/mac/Medulla-Agent-mac-*-"${tag_name}".pkg
 done

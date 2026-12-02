@@ -1777,10 +1777,6 @@ msgstr "Resultados de la acción rápida"
 msgid "Current tasks (last 24 hours)"
 msgstr "Tareas en curso (últimas 24 horas)"
 
-#: modules/xmppmaster/xmppmaster/filebrowser.php:62
-msgid "File viewer"
-msgstr "Visor de archivos"
-
 #: modules/xmppmaster/xmppmaster/removeqa.php:35
 #, php-format
 msgid "Delete this Quick Action :%s"
@@ -2233,9 +2229,6 @@ msgstr "Activar el inicio rápido"
 
 msgid "Disable rescue agent"
 msgstr "Desactivar el agente de rescate"
-
-msgid "Download agent log to file-transfer folder"
-msgstr "Descargar el registro del agente en la carpeta file-transfer"
 
 msgid "List Network Connections"
 msgstr "Listar las conexiones de red"

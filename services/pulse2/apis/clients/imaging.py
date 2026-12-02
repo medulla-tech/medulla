@@ -25,7 +25,7 @@ class Imaging(Pulse2Api):
         self, computerName, MACAddress, imagingData, waitToBeInventoried=False
     ):
         """
-        Called by pulse2-imaging-server to tell the Package Server to
+        Called by an imaging client to tell the Package Server to
         register a new computer. The computer name may contain a profile
         and an entity path (self,like profile:/entityA/entityB/computer)
 
@@ -321,7 +321,7 @@ class Imaging(Pulse2Api):
     # inventory related stuff
     def injectInventory(self, MACAddress, inventory):
         """
-        Called by pulse2-imaging-server to give the Package Server a new inventory from MACAddress.
+        Called by an imaging client to send the Package Server a new inventory for MACAddress.
         """
         d = self.callRemote("injectInventory", MACAddress, inventory)
         d.addErrback(

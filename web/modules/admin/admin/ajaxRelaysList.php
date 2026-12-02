@@ -72,11 +72,8 @@ $packageemptyaction = new EmptyActionItem1(_("Packages List"), "packageslist", '
 
 $relayRulesAction = new ActionItem(_("Relay Rules"), "rules_tabs", 'config', "", "admin", "admin");
 
-$banAction = new ActionPopupItem(_("Ban"), "ban", 'ban', "", "admin", "admin");
-$banEmptyAction = new EmptyActionItem1(_("Ban"), "ban", 'bang', "", "admin", "admin");
-
-$unbanAction = new ActionPopupItem(_("Unban"), "unban", 'unban', "", "admin", "admin");
-$unbanEmptyAction = new EmptyActionItem1(_("Unban"), "unban", 'unbang', "", "admin", "admin");
+$banAction = new ActionItem(_T("Ban management", "admin"), "ban", 'ban', "", "admin", "admin");
+$banEmptyAction = new EmptyActionItem1(_T("Ban management", "admin"), "ban", 'bang', "", "admin", "admin");
 
 $raw = 0;
 $params = [];
@@ -117,7 +114,6 @@ foreach($relays['datas']['hostname'] as $key=>$array){
     $vncActions[] = $vncaction;
     $packagesAction[] = $packageaction;
     $banActions[] = $banAction;
-    $unbanActions[] = $unbanAction;
   }
   else{
     $configActions[] =$editremoteconfigurationempty;
@@ -127,7 +123,6 @@ foreach($relays['datas']['hostname'] as $key=>$array){
     $vncActions[] = $vncemptyaction;
     $packagesAction[] = $packageemptyaction;
     $banActions[] = $banEmptyAction;
-    $unbanActions[] = $unbanEmptyAction;
   }
   $relayRulesActions[] = $relayRulesAction;
 
@@ -175,7 +170,6 @@ $n->addActionItemArray($configActions);
 $n->addActionItemArray($qalistActions);
 $n->addActionItemArray($quickActions);
 $n->addActionItemArray($banActions);
-$n->addActionItemArray($unbanActions);
 $n->addActionItemArray($vncActions);
 $n->addActionItemArray($relayRulesActions);
 $n->setParamInfo($params);

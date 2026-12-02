@@ -114,7 +114,6 @@ nobase_dist_contrib_DATA = dyngroup/sql/clean-db.sql \
 	imaging/template/utilities.menu.in \
 	inventory/README \
 	inventory/lrs-to-pulse2-inventory \
-	inventory/pulse2-inventory-clean-database.README \
 	inventory/sql/schema-001.sql \
 	inventory/sql/schema-002.sql \
 	inventory/sql/schema-003.sql \
@@ -311,6 +310,7 @@ nobase_dist_contrib_DATA = dyngroup/sql/clean-db.sql \
 	xmppmaster/sql/schema-117.sql \
 	xmppmaster/sql/schema-118.sql \
 	xmppmaster/sql/schema-119.sql \
+	xmppmaster/sql/schema-120.sql \
 	kiosk/sql/schema-001.sql \
 	kiosk/sql/schema-002.sql \
 	kiosk/sql/schema-003.sql \

@@ -779,14 +779,6 @@ msgstr "Echec de suppression:"
 msgid "Relay Rules"
 msgstr "Règles des relais"
 
-#: modules/admin/admin/ajaxRelaysList.php:76
-msgid "Ban"
-msgstr "Bannir"
-
-#: modules/admin/admin/ajaxRelaysList.php:79
-msgid "Unban"
-msgstr "Débannir"
-
 #: modules/admin/admin/ajaxRulesDetail.php:32
 msgid "Edit rule"
 msgstr "Editer la règle"

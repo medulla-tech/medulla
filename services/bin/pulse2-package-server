@@ -118,7 +118,7 @@ def daemon(config):
     # Test if mmcagent has been already launched in daemon mode
     if os.path.isfile(pidfile):
         print(pidfile+" pid already exist. Maybe pulse2-package-server is already running\n")
-        print("use /etc/init.d script to stop and relaunch it")
+        print("use systemctl restart pulse2-package-server.service to restart it")
         sys.exit(0)
 
     # do the UNIX double-fork magic, see Stevens' "Advanced

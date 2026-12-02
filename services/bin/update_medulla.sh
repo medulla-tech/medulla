@@ -1530,6 +1530,39 @@ temp_updates() {
     str="[v] Grafana removed successfully."
     echo "$str"
     write_to_log "$str"
+
+    # Remove file browser
+    str="[=] Removing File Browser..."
+    echo "$str"
+    write_to_log "$str"
+    rm -rf /var/lib/pulse2/file-transfer &>/dev/null
+    if [[ $? -ne 0 ]]; then
+        str="[x] Error removing File Browser."
+        echo "$str"
+        write_to_log "$str"
+    fi
+    crudini --del /etc/samba/smb.conf file-transfert &>/dev/null
+    systemctl restart smbd &>/dev/null
+    if [[ $? -ne 0 ]]; then
+        str="[x] Error restarting Samba service."
+        echo "$str"
+        write_to_log "$str"
+    fi
+    apt remove -y ajax-php-file-manager &>/dev/null
+    if [[ $? -ne 0 ]]; then
+        str="[x] Error removing ajax-php-file-manager."
+        echo "$str"
+        write_to_log "$str"
+    fi
+    userdel -r pulsetransfert &>/dev/null
+    if [[ $? -ne 0 ]]; then
+        str="[x] Error deleting pulsetransfert user."
+        echo "$str"
+        write_to_log "$str"
+    fi
+    str="[v] File Browser removed successfully."
+    echo "$str"
+    write_to_log "$str"
 }
 
 
