@@ -21,6 +21,41 @@ START TRANSACTION;
 USE admin;
 
 -- ----------------------------------------------------------------------
+-- Schema 024 : suppression des tables _conf
+-- ----------------------------------------------------------------------
+
+DROP TABLE IF EXISTS dyngroup_conf;
+DROP TABLE IF EXISTS dyngroup_conf_version;
+DROP TABLE IF EXISTS glpi_conf;
+DROP TABLE IF EXISTS glpi_conf_version;
+DROP TABLE IF EXISTS guacamole_conf;
+DROP TABLE IF EXISTS guacamole_conf_version;
+DROP TABLE IF EXISTS imaging_conf;
+DROP TABLE IF EXISTS imaging_conf_version;
+DROP TABLE IF EXISTS kiosk_conf;
+DROP TABLE IF EXISTS kiosk_conf_version;
+DROP TABLE IF EXISTS mastering_conf;
+DROP TABLE IF EXISTS mastering_conf_version;
+DROP TABLE IF EXISTS medulla_server_conf;
+DROP TABLE IF EXISTS medulla_server_conf_version;
+DROP TABLE IF EXISTS mmc_conf;
+DROP TABLE IF EXISTS mmc_conf_version;
+DROP TABLE IF EXISTS mobile_conf;
+DROP TABLE IF EXISTS mobile_conf_version;
+DROP TABLE IF EXISTS msc_conf;
+DROP TABLE IF EXISTS msc_conf_version;
+DROP TABLE IF EXISTS pkgs_conf;
+DROP TABLE IF EXISTS pkgs_conf_version;
+DROP TABLE IF EXISTS security_conf;
+DROP TABLE IF EXISTS security_conf_version;
+DROP TABLE IF EXISTS support_conf;
+DROP TABLE IF EXISTS support_conf_version;
+DROP TABLE IF EXISTS updates_conf;
+DROP TABLE IF EXISTS updates_conf_version;
+DROP TABLE IF EXISTS urbackup_conf;
+DROP TABLE IF EXISTS urbackup_conf_version;
+DROP TABLE IF EXISTS xmpp_conf;
+DROP TABLE IF EXISTS xmpp_conf_version;
 -- Schema 024 : drop the backup pages from the ACL features
 --
 -- base#logview#logsbackup and dashboard#main#backup_dashboard point to
