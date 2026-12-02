@@ -623,6 +623,7 @@ def _sync_packages():
     errors = []
     packages_dir = config.packages_path
     synced_uuids = set()
+    synced_packages = []
 
     # 5. Download each package
     for pkg in packages_to_sync:
@@ -640,6 +641,7 @@ def _sync_packages():
                 if conf_exists and xmppdeploy_exists:
                     synced += 1
                     logger.info(f"Synced package {uuid} ({name})")
+                    synced_packages.append((uuid, name, local_path))
                 else:
                     errors.append(f"{uuid}: Package files missing after download")
             else:
@@ -669,6 +671,10 @@ def _sync_packages():
         except Exception as e:
             logger.error(f"Failed to regenerate package database: {e}")
             errors.append(f"Regeneration failed: {e}")
+
+    # 8. Convergences follow the software name and version of the package
+    for uuid, name, local_path in synced_packages:
+        _update_convergence_groups(uuid, name, local_path)
 
     return {
         'success': len(errors) == 0,
@@ -821,6 +827,25 @@ def _download_package(config, remote_pkg, local_path):
             logger.warning(f"Could not remove obsolete file {obsolete_file}: {e}")
 
     return {'success': True}
+
+def _update_convergence_groups(uuid, name, local_path):
+    """Set the convergences of a package on the software of its conf.json, then reschedule them"""
+    try:
+        from mmc.plugins.dyngroup.database import DyngroupDatabase
+        from mmc.plugins.msc import convergence_reschedule_one
+
+        with open(os.path.join(local_path, 'conf.json'), 'r', encoding='utf-8') as f:
+            conf = json.load(f)
+        queries = conf['inventory']['queries']
+        updated = DyngroupDatabase().update_convergence_groups_request(
+            uuid, queries['Qvendor'], queries['Qsoftware'], queries['Qversion'])
+        if updated:
+            logger.info(f"Package {name} now in version {conf.get('version')}: "
+                        f"{updated} convergence groups updated")
+            for command in DyngroupDatabase().get_active_convergence_commands(uuid):
+                convergence_reschedule_one(command['cmd_id'])
+    except Exception as e:
+        logger.warning(f"Could not update the convergence groups of package {uuid} ({name}): {e}")
 
 def _cleanup_unsubscribed_packages(config, subscribed_uuids, store_uuids):
     """
