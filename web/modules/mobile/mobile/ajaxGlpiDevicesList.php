@@ -145,7 +145,6 @@ foreach($datas['uuid'] as $uuid) {
         $cnstr .= "ad_ou_user : \t ". ($xmppdatas['UUID'.$uuid]['ad_ou_user'] ?? '') ."\n";
         $cnstr .= "ad_ou_machine : \t ". ($xmppdatas['UUID'.$uuid]['ad_ou_machine'] ?? '') ."\n";
         $cnstr .= "need_reconf : \t ". ($xmppdatas['UUID'.$uuid]['need_reconf'] ?? '') ."\n";
-        $cnstr .= "keysyncthing : \t ". ($xmppdatas['UUID'.$uuid]['keysyncthing'] ?? '') ."\n";
         $cnstr .= "groupdeploy : \t ". ($xmppdatas['UUID'.$uuid]['groupdeploy'] ?? '') ."\n";
         $cnstr .= "subnetxmpp : \t ". ($xmppdatas['UUID'.$uuid]['subnetxmpp'] ?? '') ."\n";
         $cnstr .= "ip_xmpp : \t ". ($xmppdatas['UUID'.$uuid]['ip_xmpp'] ?? '') ."\n";

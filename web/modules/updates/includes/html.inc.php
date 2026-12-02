@@ -475,7 +475,6 @@ function updatesDeployStateLabel($state)
             'DEPLOYMENT PENDING (REBOOT/SHUTDOWN/...)'  => _T("Deployment Pending", "updates"),
             'DEPLOYMENT DELAYED'                        => _T("Deployment Delayed", "updates"),
             'DEPLOYMENT SPOOLED'                        => _T("Deployment Spooled", "updates"),
-            'DEPLOYMENT SYNCTHING'                      => _T("Deployment Syncthing", "updates"),
             'DEPLOY TASK SCHEDULED'                     => _T("Deploy Task Scheduled", "updates"),
             'WAITING MACHINE ONLINE'                    => _T("Waiting Machine Online", "updates"),
             'RESTART DEPLOY'                            => _T("Restart Deploy", "updates"),

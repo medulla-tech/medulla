@@ -150,14 +150,6 @@ progress::-moz-progress-bar {
 
 /* Convergence icon - uses .icon-inline */
 
-/* Syncthing table */
-.syncthing-table th {
-  text-align: left;
-}
-
-.syncthing-col-cluster { width: 12%; }
-.syncthing-col-small { width: 7%; }
-
 /* Package detail table header */
 .pkg-detail-header {
   padding-left: 32px;

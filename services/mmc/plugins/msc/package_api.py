@@ -247,7 +247,7 @@ class SendPackageCommand:
 
         if self.login and isinstance(addCmd, int) and addCmd > 0:
             XmppMasterDatabase().addlogincommand(
-                self.login, addCmd, self.gid, "", "", "", "", 0, 0, 0, 0, {}
+                self.login, addCmd, self.gid, "", "", "", "", 0, 0, 0, {}
             )
 
         return addCmd

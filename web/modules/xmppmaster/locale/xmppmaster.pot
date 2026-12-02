@@ -1250,10 +1250,6 @@ msgstr ""
 msgid "End Date"
 msgstr ""
 
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:290
-msgid "Syncthing enabled"
-msgstr ""
-
 #: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:291
 msgid "Progress"
 msgstr ""
@@ -1266,42 +1262,10 @@ msgstr ""
 msgid "No"
 msgstr ""
 
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:321
-msgid "Syncthing Detail"
-msgstr ""
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:326
-msgid "Share name"
-msgstr ""
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:327
-msgid "Number of participants"
-msgstr ""
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:328
-msgid "Transfer progress"
-msgstr ""
-
 #: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:329
 #: modules/xmppmaster/xmppmaster/monitoring/ajaxalertshistory.php:28
 #: modules/xmppmaster/xmppmaster/monitoring/ajaxalerts.php:38
 msgid "Detail"
-msgstr ""
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:339
-msgid "Show Transfer"
-msgstr ""
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:339
-msgid "refresh View"
-msgstr ""
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:362
-msgid "cluster list"
-msgstr ""
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:363
-msgid "cluster nb ars"
 msgstr ""
 
 #: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:364
@@ -2007,10 +1971,6 @@ msgstr ""
 
 #: modules/xmppmaster/infoPackage.inc.php:365
 msgid "List of not launched deployments"
-msgstr ""
-
-#: modules/xmppmaster/infoPackage.inc.php:370
-msgid "Transfert syncthing list no transfered"
 msgstr ""
 
 #: modules/xmppmaster/infoPackage.inc.php:375

@@ -66,7 +66,6 @@ $presenceOptions = array(
         'ad_ou_user'            => _T("AD user OU" , 'xmppmaster'),
         'kiosk_presence'        => _T("Kiosk enabled" , 'xmppmaster'),
         'lastuser'              => _T("Last user connected" , 'xmppmaster'),
-        'keysyncthing'          => _T("Syncthing ID" , 'xmppmaster'),
         'regedit'               => _T("Registry keys"  , 'xmppmaster'),
         'glpi_description'      => _T("GLPI description"  , 'xmppmaster'),
         'glpi_owner_firstname'  => _T("Owner firstname" , 'xmppmaster'),

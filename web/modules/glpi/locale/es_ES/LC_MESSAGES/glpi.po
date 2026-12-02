@@ -263,11 +263,6 @@ msgstr "Kiosk habilitado"
 msgid "Last user connected"
 msgstr "Último usuario conectado"
 
-#: modules/glpi/glpi/ajaxMachinesList.php:235
-#: modules/glpi/glpi/machinesList.php:74
-msgid "Syncthing ID"
-msgstr "ID de sincronización"
-
 #: modules/glpi/glpi/ajaxMachinesList.php:236
 #: modules/glpi/glpi/machinesList.php:75
 msgid "Registry keys"

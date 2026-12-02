@@ -1275,10 +1275,6 @@ msgstr "Intervalle de contrainte"
 msgid "End Date"
 msgstr "Date de fin"
 
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:290
-msgid "Syncthing enabled"
-msgstr "Syncthing activé"
-
 #: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:291
 msgid "Progress"
 msgstr "Progression"
@@ -1291,43 +1287,11 @@ msgstr "Oui"
 msgid "No"
 msgstr "Non"
 
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:321
-msgid "Syncthing Detail"
-msgstr "Détails Syncthing"
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:326
-msgid "Share name"
-msgstr "Nom du partage"
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:327
-msgid "Number of participants"
-msgstr "Nombre de participants"
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:328
-msgid "Transfer progress"
-msgstr "État d'avancement du transfert"
-
 #: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:329
 #: modules/xmppmaster/xmppmaster/monitoring/ajaxalertshistory.php:28
 #: modules/xmppmaster/xmppmaster/monitoring/ajaxalerts.php:38
 msgid "Detail"
 msgstr "Détails"
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:339
-msgid "Show Transfer"
-msgstr "Voir transfert"
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:339
-msgid "refresh View"
-msgstr "Rafraîchir"
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:362
-msgid "cluster list"
-msgstr "Liste des clusters"
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:363
-msgid "cluster nb ars"
-msgstr "nb d'ars du cluster"
 
 #: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:364
 msgid "machine"
@@ -2041,10 +2005,6 @@ msgstr "Liste des ordinateurs déployés par équipe"
 #: modules/xmppmaster/infoPackage.inc.php:365
 msgid "List of not launched deployments"
 msgstr "Liste des déploiements non lancés"
-
-#: modules/xmppmaster/infoPackage.inc.php:370
-msgid "Transfert syncthing list no transfered"
-msgstr "Liste des transfert syncthing non démarrés"
 
 #: modules/xmppmaster/infoPackage.inc.php:375
 msgid "Switch Relay"
