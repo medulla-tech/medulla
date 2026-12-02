@@ -279,10 +279,6 @@ msgstr "Widget Espace"
 msgid "General Panel"
 msgstr "Widget Général"
 
-#: modules/dashboard/infoPackage.inc.php:71
-msgid "Backup Panel"
-msgstr "Widget Sauvegardes"
-
 #: modules/dashboard/infoPackage.inc.php:74
 msgid "Update Panel"
 msgstr "Widget Mises à jour"

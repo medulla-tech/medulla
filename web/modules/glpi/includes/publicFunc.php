@@ -157,7 +157,7 @@ function _glpi_baseEdit($FH, $mode) {
     }
 
     // Add line button
-    $addEntityRightBtn = new buttonTpl2('addLine',_T('Add entity right','backuppc'));
+    $addEntityRightBtn = new buttonTpl2('addLine',_T('Add entity right','glpi'));
     $addEntityRightBtn->setClass('btnPrimary');
     $f->add(
         new TrFormElement('', $addEntityRightBtn),

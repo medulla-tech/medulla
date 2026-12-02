@@ -252,7 +252,6 @@ $typemodule  =        array(
                                         _T("Imaging", "base"),
                                         _T("Inventory", "base"),
                                         _T("Packaging", "base"),
-                                        _T("Backup", "base"),
                                         _T("No filter", "base"));
 
 $typemoduleval =        array(
@@ -261,21 +260,12 @@ $typemoduleval =        array(
                                         'imaging',
                                         'inventory',
                                         'Packaging',
-                                        'backup',
                                         'None');
 
 $typecritere  =        array(
-                                        _T('Backup configuration','base'),
-                                        _T('Full backup requested','base'),
-                                        _T('Incremental backup requested','base'),
-                                        _T('Reverse SSH start','base'),
-                                        _T('Reverse SSH stop','base'),
-                                        _T('Restore requested','base'),
                                         _T('Manual','base'),
                                         _T('Planned','base'),
-                                        _T('Restore','base'),
                                         _T('User','base'),
-                                        _T('BackupPC','base'),
                                         'Agent Relay Server',
                                         _T('Deployment Transfert','base'),
                                         _T('Deployment Execution','base'),
@@ -336,17 +326,9 @@ $typecritere  =        array(
                                         _T("No criteria selected", "base"));
 
 $typecritereval  =        array(
-                                        'Backup configuration',
-                                        'Full backup requested',
-                                        'Incremental backup requested',
-                                        'Reverse SSH start',
-                                        'Reverse SSH stop',
-                                        'Restore requested',
                                         'Manual',
                                         'Planned',
-                                        'Restore',
                                         'User',
-                                        'BackupPC',
                                         'ARS',
                                         'Transfert',
                                         'Execution',

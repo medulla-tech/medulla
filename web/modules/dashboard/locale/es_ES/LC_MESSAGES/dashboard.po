@@ -285,10 +285,6 @@ msgstr "Panel espacial"
 msgid "General Panel"
 msgstr "Panel general"
 
-#: modules/dashboard/infoPackage.inc.php:71
-msgid "Backup Panel"
-msgstr "Panel de copia de seguridad"
-
 #: modules/dashboard/infoPackage.inc.php:74
 msgid "Update Panel"
 msgstr "Panel de actualización"

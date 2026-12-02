@@ -14,11 +14,9 @@
 
 %if "%_vendor" == "Mageia"
 %define webappsdir /httpd/conf/webapps.d
-%define with_report 1
 %else
 %define webappsdir /httpd/conf.d
 %define _webappconfdir %_sysconfdir/httpd/conf.d
-%define with_report 1
 %endif
 
 
@@ -135,45 +133,6 @@ ease massive software deployment.
 
 %files -n mmc-web-dyngroup
 %{_datadir}/mmc/modules/dyngroup
-
-#--------------------------------------------------------------------
-
-%package -n python3-mmc-backuppc
-Summary:    Backuppc plugin for the MMC agent
-Group:      System/Servers
-Requires:   pulse2-common = %version-%release
-Requires:   p7zip
-Requires:   python3-pyquery
-
-Obsoletes:  python-mmc-backuppc < 4.7.0
-Provides:   python-mmc-backuppc = %version-%release
-
-%description -n python3-mmc-backuppc
-This package contains the backuppc plugin for the MMC agent.
-
-%files -n python3-mmc-backuppc
-%defattr(-,root,root,0755)
-%attr(0640,root,root) %config(noreplace) %{_sysconfdir}/mmc/plugins/backuppc.ini
-%python3_sitelib/mmc/plugins/backuppc
-%python3_sitelib/pulse2/database/backuppc
-%_sbindir/pulse2-backup-servers
-%_bindir/pulse2-backup-handler
-%_sbindir/pulse2-connect-machine-backuppc
-%_sbindir/pulse2-disconnect-machine-backuppc
-
-##--------------------------------------------------------------------
-
-%package -n     mmc-web-backuppc
-Summary:        Backuppc plugin for the MMC web interface
-Group:          System/Servers
-Requires:       pulse2-common = %version-%release
-Requires:       mmc-web-base >= %mmc_version
-
-%description -n mmc-web-backuppc
-This package contains the backuppc plugin for the MMC web interface.
-
-%files -n mmc-web-backuppc
-%{_datadir}/mmc/modules/backuppc
 
 #--------------------------------------------------------------------
 
@@ -532,17 +491,6 @@ This package contains the xmppmaster plugin for the MMC agent.
 %files -n python3-mmc-xmppmaster
 %{_sysconfdir}/mmc/plugins/xmppmaster.ini
 %{_sysconfdir}/mmc/plugins/inventoryconf.ini
-%{_sysconfdir}/mmc/plugins/resultinventory.ini
-%{_sysconfdir}/mmc/plugins/assessor_agent.ini
-%{_sysconfdir}/mmc/plugins/loadautoupdate.ini
-%{_sysconfdir}/mmc/plugins/loadlogsrotation.ini
-%{_sysconfdir}/mmc/plugins/loadpluginlistversion.ini
-%{_sysconfdir}/mmc/plugins/loadpluginschedulerlistversion.ini
-%{_sysconfdir}/mmc/plugins/loadshowregistration.ini
-%{_sysconfdir}/mmc/plugins/registeryagent.ini
-%{_sysconfdir}/mmc/plugins/loadreconf.ini
-%{_sysconfdir}/mmc/plugins/wakeonlangroup.ini
-%{_sysconfdir}/mmc/plugins/wakeonlan.ini
 %python3_sitelib/mmc/plugins/xmppmaster
 %python3_sitelib/pulse2/database/xmppmaster
 
@@ -666,6 +614,15 @@ Requires:       bind-utils
 Requires:       python3-psutil >= 0.6.1
 Requires:       python3-netaddr
 Requires:       python3-netifaces
+
+Obsoletes:      python3-mmc-backuppc < %version-%release
+Obsoletes:      mmc-web-backuppc < %version-%release
+Obsoletes:      python3-mmc-services < %version-%release
+Obsoletes:      mmc-web-services < %version-%release
+Obsoletes:      python3-mmc-report < %version-%release
+Obsoletes:      mmc-web-report < %version-%release
+Obsoletes:      python3-mmc-ppolicy < %version-%release
+Obsoletes:      mmc-web-ppolicy < %version-%release
 
 Provides:       /usr/sbin/pulse2-debug
 
@@ -1114,36 +1071,6 @@ sed -i 's!%%(basedn)s!%%(baseDN)s!g' %{_sysconfdir}/mmc/plugins/base.ini
 %{_docdir}/pulse2/contrib/base
 %{_docdir}/pulse2/contrib/scripts/usertoken-example
 %{_docdir}/pulse2/contrib/scripts/mmc-check-users-primary-group
-%exclude %{python3_sitelib}/mmc/plugins/report
-
-#--------------------------------------------------------------------
-
-%package -n python3-mmc-ppolicy
-Summary:    Console password policy plugin
-Group:      System/Servers
-%if "%_vendor" == "Mageia"
-Requires:       python3-base
-%else
-Requires:       python3.11
-%endif
-Requires:   python3-mmc-core
-
-Obsoletes:  python-mmc-ppolicy < 4.7.0
-Provides:   python-mmc-ppolicy = %version-%release
-
-%description -n python3-mmc-ppolicy
-Contains the password policy python classes to handle
-password policies in LDAP.
-
-%files -n python3-mmc-ppolicy
-%defattr(-,root,root,0755)
-%attr(0755,root,root) %dir %{_sysconfdir}/mmc/plugins
-%attr(0640,root,root) %config(noreplace) %{_sysconfdir}/mmc/plugins/ppolicy.ini
-%dir %{python3_sitelib}/mmc
-%dir %{python3_sitelib}/mmc/plugins
-%{python3_sitelib}/mmc/plugins/ppolicy
-%{_docdir}/pulse2/contrib/ppolicy
-%{_docdir}/pulse2/contrib/scripts/mmc-check-expired-passwords-example
 
 #--------------------------------------------------------------------
 
@@ -1181,67 +1108,6 @@ Dashboard module for the MMC web interface
 
 %files -n mmc-web-dashboard
 %{_datadir}/mmc/modules/dashboard
-
-#--------------------------------------------------------------------
-
-%package -n python3-mmc-services
-Summary:    Console services plugin
-Group:      System/Servers
-%if "%_vendor" == "Mageia"
-Requires:   python3-base
-%else
-Requires:   python3.11
-%endif
-Requires:   python3-mmc-base >= %{version}
-Requires:   python3-systemd-dbus
-Requires:   python3-dbus
-
-Obsoletes:  python-mmc-services < 4.7.0
-Provides:   python-mmc-services = %version-%release
-
-%description -n python3-mmc-services
-Console services plugin
-
-%files -n python3-mmc-services
-%attr(0640,root,root) %config(noreplace) %{_sysconfdir}/mmc/plugins/services.ini
-%{python3_sitelib}/mmc/plugins/services
-
-%post -n python3-mmc-services
-%if "%_vendor" == "Mageia"
-sed -i 's!named,!!' %{_sysconfdir}/mmc/plugins/services.ini
-%endif
-# remove ldap from the services list if present
-sed -i '/base = ldap/d' %{_sysconfdir}/mmc/plugins/services.ini
-# add blacklist option if not present
-grep -q '^blacklist' %{_sysconfdir}/mmc/plugins/services.ini
-[ $? -eq 1 ] && sed -i '/journalctl_path/ ablacklist = ldap,slapd,named' %{_sysconfdir}/mmc/plugins/services.ini || :
-
-#--------------------------------------------------------------------
-
-%package -n     mmc-web-services
-Summary:        Services module for the MMC web interface
-Group:          System/Servers
-Requires:       mmc-web-base >= %{version}
-
-%description -n mmc-web-services
-Services module for the MMC web interface
-
-%files -n mmc-web-services
-%{_datadir}/mmc/modules/services
-
-#--------------------------------------------------------------------
-
-%package -n	mmc-web-ppolicy
-Summary:	Password policies plugin
-Group:		System/Servers
-Requires:	mmc-web-base
-
-%description -n mmc-web-ppolicy
-Contains the password policy web interface
-
-%files -n mmc-web-ppolicy
-%defattr(-,root,root,0755)
-%{_datadir}/mmc/modules/ppolicy
 
 #--------------------------------------------------------------------
 
@@ -1316,47 +1182,6 @@ Contains common tools needed by some plugins of mmc-agent package.
 %dir %{_libdir}/mmc/backup-tools
 %{_libdir}/mmc/backup-tools/cdlist
 %{_libdir}/mmc/backup-tools/backup.sh
-
-#--------------------------------------------------------------------
-
-%if %with_report
-%package -n python3-mmc-report
-Summary:    Console report plugin
-Group:      System/Servers
-%if "%_vendor" == "Mageia"
-Requires:   python3-base
-%else
-Requires:   python3.11
-%endif
-Requires:   python3-mmc-base >= %{version}
-Requires:   python3-psutil >= 0.6.1
-Requires:   python3-xlwt
-Requires:   python3-weasyprint
-
-Obsoletes:  python-mmc-report < 4.7.0
-Provides:   python-mmc-report = %version-%release
-
-%description -n python3-mmc-report
-Console report plugin
-
-%files -n python3-mmc-report
-%attr(0640,root,root) %config(noreplace) %{_sysconfdir}/mmc/plugins/report.ini
-%{_sysconfdir}/mmc/plugins/report
-%{python3_sitelib}/mmc/plugins/report
-%{_docdir}/pulse2/contrib/report
-
-#--------------------------------------------------------------------
-
-%package -n     mmc-web-report
-Summary:        Report module for the MMC web interface
-Group:          System/Servers
-Requires:       mmc-web-base >= %{version}
-
-%description -n mmc-web-report
-Report module for the MMC web interface
-
-%files -n mmc-web-report
-%{_datadir}/mmc/modules/report
 
 #--------------------------------------------------------------------
 
@@ -1556,7 +1381,6 @@ Allow the use of SQL databases within MMC framework.
 
 %files -n python3-mmc-database
 %{python3_sitelib}/mmc/database
-%endif
 
 #--------------------------------------------------------------------
 

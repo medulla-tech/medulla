@@ -50,6 +50,7 @@ nobase_dist_contrib_DATA = dyngroup/sql/clean-db.sql \
 	admin/sql/schema-021.sql \
 	admin/sql/schema-022.sql \
 	admin/sql/schema-023.sql \
+	admin/sql/schema-024.sql \
 	dyngroup/sql/schema-001.sql \
 	dyngroup/sql/schema-002.sql \
 	dyngroup/sql/schema-003.sql \
@@ -183,14 +184,6 @@ nobase_dist_contrib_DATA = dyngroup/sql/clean-db.sql \
 	package-server/tests/pserver-plist \
 	pulse2/sql/README \
 	pulse2/sql/schema-001.sql \
-	backuppc/sql/README \
-	backuppc/sql/schema-001.sql \
-	backuppc/sql/schema-002.sql \
-	backuppc/sql/schema-003.sql \
-	backuppc/sql/schema-004.sql \
-	backuppc/sql/schema-005.sql \
-	backuppc/sql/schema-006.sql \
-	backuppc/sql/schema-007.sql \
 	update/sql/README \
 	update/sql/schema-001.sql \
 	update/sql/schema-002.sql \

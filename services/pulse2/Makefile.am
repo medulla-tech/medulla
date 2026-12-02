@@ -37,7 +37,7 @@ pythonmodules = apis apis.clients database database.admin database.dyngroup \
 	package_server.user_package_api \
 	scheduler.phases scheduler.proxy scheduler.cache \
 	scheduler.tracking scheduler.api scheduler.tests \
-	database.backuppc database.urbackup\
+	database.urbackup\
 	database.pkgs database.pkgs.orm \
 	database.updates database.mastering database.mobile database.security \
 	database.store database.reflex \

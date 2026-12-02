@@ -118,7 +118,6 @@ if (has_audit_working()) {
 // Deprecated module
 
 if(in_array("xmppmaster", $_SESSION["modulesList"])) {
-    //  if (isLogViewEnabled()) {
     $submod = new SubModule("logview");
     $submod->setDescription(_("History"));
     //$submod = new ExpertSubModule("logview", _("History"));
@@ -133,10 +132,6 @@ if(in_array("xmppmaster", $_SESSION["modulesList"])) {
 
     $page = new Page("logsinventory", _T("Inventory Logs", "base"));
     $page->setFile("modules/base/logview/logsinventory.php");
-    $submod->addPage($page);
-
-    $page = new Page("logsbackup", _T("Backup Logs", "base"));
-    $page->setFile("modules/base/logview/logsbackup.php");
     $submod->addPage($page);
 
     $page = new Page("logsdeployment", _T("Deployment Logs", "base"));

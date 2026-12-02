@@ -430,11 +430,6 @@ msgstr "Prénom du propriétaire"
 msgid "Owner Real Name"
 msgstr "Nom du propriétaire"
 
-#: modules/glpi/glpi/ajaxMachinesList.php:449
-#: modules/glpi/glpi/ajaxMachinesListglpi.php:301
-msgid "Backup status"
-msgstr "Statut de la sauvegarde"
-
 #: modules/glpi/glpi/ajaxMachinesList.php:459
 #: modules/glpi/glpi/ajaxMachinesListglpi.php:311
 msgid "Urbackup"
@@ -444,16 +439,6 @@ msgstr "Urbackup"
 #: modules/glpi/glpi/ajaxMachinesListglpi.php:341
 msgid "Delete computer"
 msgstr "Supprimer un ordinateur"
-
-#: modules/glpi/glpi/createBackupStaticGroup.php:55
-#, php-format
-msgid "Machines backup configured at %s"
-msgstr "Sauvegarde des machines configurée %s"
-
-#: modules/glpi/glpi/createBackupStaticGroup.php:60
-#, php-format
-msgid "Machines backup not configured at %s"
-msgstr "Sauvegarde des machines non configurée %s"
 
 #: modules/glpi/glpi/entityRules.php:28 modules/glpi/infoPackage.inc.php:156
 msgid "Entity rules"
@@ -1127,10 +1112,6 @@ msgstr ""
 #: modules/glpi/infoPackage.inc.php:115 modules/glpi/infoPackage.inc.php:120
 msgid "Create static group from machines dashboard widget (GLPI)"
 msgstr "Créer un groupe statique de machines depuis le widget ( GLPI )"
-
-#: modules/glpi/infoPackage.inc.php:125
-msgid "Create static group from machines backup widget (GLPI)"
-msgstr "Créer un groupe statique de machine depuis le widget backup (GLPI)"
 
 #: modules/glpi/infoPackage.inc.php:130
 msgid "Entities"

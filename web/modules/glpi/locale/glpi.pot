@@ -433,11 +433,6 @@ msgstr ""
 msgid "Owner Real Name"
 msgstr ""
 
-#: modules/glpi/glpi/ajaxMachinesList.php:449
-#: modules/glpi/glpi/ajaxMachinesListglpi.php:301
-msgid "Backup status"
-msgstr ""
-
 #: modules/glpi/glpi/ajaxMachinesList.php:459
 #: modules/glpi/glpi/ajaxMachinesListglpi.php:311
 msgid "Urbackup"
@@ -446,16 +441,6 @@ msgstr ""
 #: modules/glpi/glpi/ajaxMachinesList.php:486
 #: modules/glpi/glpi/ajaxMachinesListglpi.php:341
 msgid "Delete computer"
-msgstr ""
-
-#: modules/glpi/glpi/createBackupStaticGroup.php:55
-#, php-format
-msgid "Machines backup configured at %s"
-msgstr ""
-
-#: modules/glpi/glpi/createBackupStaticGroup.php:60
-#, php-format
-msgid "Machines backup not configured at %s"
 msgstr ""
 
 #: modules/glpi/glpi/entityRules.php:28 modules/glpi/infoPackage.inc.php:156
@@ -1123,10 +1108,6 @@ msgstr ""
 
 #: modules/glpi/infoPackage.inc.php:115 modules/glpi/infoPackage.inc.php:120
 msgid "Create static group from machines dashboard widget (GLPI)"
-msgstr ""
-
-#: modules/glpi/infoPackage.inc.php:125
-msgid "Create static group from machines backup widget (GLPI)"
 msgstr ""
 
 #: modules/glpi/infoPackage.inc.php:130
