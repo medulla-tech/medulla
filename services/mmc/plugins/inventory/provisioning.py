@@ -7,7 +7,7 @@ Module to link entities to users depending on their profile.
 """
 
 import os.path
-import imp
+import importlib.util
 
 from mmc.plugins.base.provisioning import ProvisionerConfig, ProvisionerI
 from pulse2.database.inventory import Inventory
@@ -92,8 +92,10 @@ class InventoryProvisioner(ProvisionerI):
                             os.path.dirname(__file__), "provisioning_plugins"
                         )
                         try:
-                            f, p, d = imp.find_module(plugin, [searchpath])
-                            mod = imp.load_module(plugin, f, p, d)
+                            plugin_path = os.path.join(searchpath, plugin + ".py")
+                            spec = importlib.util.spec_from_file_location(plugin, plugin_path)
+                            mod = importlib.util.module_from_spec(spec)
+                            spec.loader.exec_module(mod)
                             klass = mod.PluginEntities
                             found = klass().get(authtoken)
                             if found:

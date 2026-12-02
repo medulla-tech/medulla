@@ -1,5 +1,3 @@
-#!/usr/bin/python3
-# -*- coding: utf-8; -*-
 # SPDX-FileCopyrightText: 2007-2008 Mandriva, http://www.mandriva.com/
 # SPDX-FileCopyrightText: 2018-2023 Siveo <support@siveo.net>
 # SPDX-License-Identifier: GPL-3.0-or-later
@@ -10,7 +8,7 @@
 
 import logging
 import pulse2.utils
-import imp
+import importlib.util
 import os
 
 
@@ -83,8 +81,10 @@ class IntAssignAlgoManager(pulse2.utils.Singleton):
             else:
                 searchpath = os.path.dirname(__file__)
             logging.getLogger().debug("Algo search path: %s" % searchpath)
-            f, p, d = imp.find_module(assign_algo, [searchpath])
-            mod = imp.load_module("MyAssignAlgo", f, p, d)
+            module_path = os.path.join(searchpath, assign_algo + ".py")
+            spec = importlib.util.spec_from_file_location(assign_algo, module_path)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
             ret = self.getClassInModule(mod)
         except Exception as e:
             logging.getLogger().debug(e)

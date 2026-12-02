@@ -12,7 +12,7 @@ import logging
 import glob
 import os
 import re
-import imp
+import importlib.util
 from .bool_equations import BoolRequest
 from mmc.plugins.base.computers import ComputerManager
 import traceback
@@ -64,11 +64,14 @@ class QueryManager(Singleton):
                 os.path.join("plugins/", plugin, "querymanager", "__init__.py")
             ):
                 self.logger.debug("QueryManager is trying to load plugin " + plugin)
-                f, p, d = imp.find_module(
-                    "querymanager", [os.path.join("plugins/", plugin)]
-                )
+                searchpath = os.path.join("plugins/", plugin)
+                module_path = os.path.join(searchpath, "querymanager", "__init__.py")
                 try:
-                    mod = imp.load_module(plugin + "_querymanager", f, p, d)
+                    spec = importlib.util.spec_from_file_location(
+                        plugin + "_querymanager", module_path
+                    )
+                    mod = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(mod)
                     func = getattr(mod, "activate")
                     if func():
                         ret[plugin] = mod
