@@ -12,9 +12,7 @@ import re
 import datetime
 import calendar
 import hashlib
-import time
 from configobj import ConfigObj
-from xmlrpc.client import ProtocolError
 from decimal import Decimal
 from sqlalchemy import (
     and_,
@@ -33,12 +31,10 @@ from sqlalchemy import (
     func,
     distinct,
     text,
-    inspect,
     literal,
-    case,
 )
-from sqlalchemy.orm import create_session, mapper, relationship, class_mapper
-from sqlalchemy.exc import NoSuchTableError, NoInspectionAvailable
+from sqlalchemy.orm import create_session, mapper, relationship
+from sqlalchemy.exc import NoSuchTableError
 from mmc.support.apirest.glpi import GLPIClient, GLPIClientApiV1, GLPIAPIError
 
 try:
@@ -48,7 +44,6 @@ except ImportError:
 from sqlalchemy.orm.exc import MultipleResultsFound, NoResultFound
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.ext.automap import automap_base
-from mmc.support.mmctools import shlaunch
 import base64
 import json
 import requests
@@ -71,7 +66,6 @@ from mmc.plugins.glpi.database_utils import (
     fromUUID,
     toUUID,
     setUUID,
-    to_int,
     normalize_entity,
     normalize_entity_list
 )
@@ -131,7 +125,7 @@ def decrypt_glpi11_token(encrypted_token: str) -> str:
     except Exception as e:
         logging.getLogger().debug(f"Échec déchiffrement token GLPI 11: {e}")
         return encrypted_token
-from distutils.version import LooseVersion, StrictVersion
+from packaging.version import Version
 #from mmc.plugins.xmppmaster.config import xmppMasterConfig
 
 from pulse2.database.xmppmaster import XmppMasterDatabase
@@ -140,7 +134,6 @@ from mmc.agent import PluginManager
 import traceback
 import sys
 from collections import OrderedDict
-import decimal
 from typing import Iterable
 
 logger = logging.getLogger()
@@ -187,9 +180,9 @@ class Glpi110(DyngroupDatabaseHelper):
                 .values()
             )[0].replace(" ", "")
 
-        if LooseVersion(self._glpi_version) >= LooseVersion("11.0") and LooseVersion(
+        if Version(self._glpi_version) >= Version("11.0") and Version(
             self._glpi_version
-        ) <= LooseVersion("11.0.99"):
+        ) <= Version("11.0.99"):
             logging.getLogger().debug("GLPI version %s found !" % self._glpi_version)
             return True
         else:
@@ -1695,7 +1688,7 @@ class Glpi110(DyngroupDatabaseHelper):
                             return None
 
             if displayList:
-                r = re.compile("reg_key_.*")
+                r = re.compile(r"reg_key_.*")
                 regs = list(filter(r.search, self.config.summary))
                 if "os" in self.config.summary:
                     join_query = join_query.outerjoin(self.os)
@@ -1835,7 +1828,7 @@ class Glpi110(DyngroupDatabaseHelper):
                             self.manufacturers.c.name.like(
                                 "%" + filt["hostname"] + "%")
                         )
-                    r = re.compile("reg_key_.*")
+                    r = re.compile(r"reg_key_.*")
                     regs = list(filter(r.search, self.config.summary))
                     try:
                         if regs[0]:
@@ -2106,7 +2099,7 @@ class Glpi110(DyngroupDatabaseHelper):
             # in case the glpi database is in latin1, don't forget dyngroup is in utf8
             # => need to convert what comes from the dyngroup database
             query[3] = self.encode(query[3])
-            r1 = re.compile("\*")
+            r1 = re.compile(r"\*")
             like = False
             if type(query[3]) == list:
                 q3 = []

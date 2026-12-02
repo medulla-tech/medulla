@@ -1647,7 +1647,7 @@ class Glpi100(DyngroupDatabaseHelper):
                             return None
 
             if displayList:
-                r = re.compile("reg_key_.*")
+                r = re.compile(r"reg_key_.*")
                 regs = list(filter(r.search, self.config.summary))
                 if "os" in self.config.summary:
                     join_query = join_query.outerjoin(self.os)
@@ -1787,7 +1787,7 @@ class Glpi100(DyngroupDatabaseHelper):
                             self.manufacturers.c.name.like(
                                 "%" + filt["hostname"] + "%")
                         )
-                    r = re.compile("reg_key_.*")
+                    r = re.compile(r"reg_key_.*")
                     regs = list(filter(r.search, self.config.summary))
                     try:
                         if regs[0]:
@@ -2058,7 +2058,7 @@ class Glpi100(DyngroupDatabaseHelper):
             # in case the glpi database is in latin1, don't forget dyngroup is in utf8
             # => need to convert what comes from the dyngroup database
             query[3] = self.encode(query[3])
-            r1 = re.compile("\*")
+            r1 = re.compile(r"\*")
             like = False
             if type(query[3]) == list:
                 q3 = []

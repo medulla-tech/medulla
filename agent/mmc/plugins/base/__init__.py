@@ -1989,7 +1989,7 @@ class LdapUserGroupControl:
     def delGroup(self, group):
         r"""
         Remove a group
-        /!\ baseGroupsDN based on INI file
+        /!\\ baseGroupsDN based on INI file
 
         @param group: group name (not full LDAP path)
         @type group: str
