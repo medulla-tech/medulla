@@ -150,11 +150,6 @@ function autoInclude()
         exit;
     }
 
-    /* Warn user once at login if her account is expired. */
-    if (in_array("ppolicy", $_SESSION["supportModList"])) {
-        require_once("modules/ppolicy/default/warnuser.php");
-    }
-
     if (!empty($redirArray[$__module][$__submod][$__action])) {
         require($redirArray[$__module][$__submod][$__action]);
     //debug($redirArray[$__module][$__submod][$__action]);

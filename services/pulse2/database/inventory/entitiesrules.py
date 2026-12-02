@@ -5,18 +5,15 @@
 
 import logging
 import re
-from mmc.site import mmcconfdir
 from pulse2.utils import checkEntityName
 
 
 class EntitiesRules:
     """
-    Class for object that computes an inventory entity list according to a
-    computer inventory and rules.
-    It allows the inventory server to assign a computer to an entity.
+    Compute entity assignments from a configured rule file.
     """
 
-    def __init__(self, conffile=mmcconfdir + "/pulse2/inventory-server/entities-rules"):
+    def __init__(self, conffile):
         self.logger = logging.getLogger()
         self.conf = conffile
         self.rules = []

@@ -21,7 +21,7 @@
 
 # We'll symlink /usr/share/doc/<package> to the pulse2-common one
 # So we need a list of available packages
-PKG_LIST = $(shell cat debian/control  | grep Package | awk '{ print $$2 }' | grep -v '^pulse2-common$$' | grep -v '^pulse2$$' | grep -v '^pulse2-uuid-resolver$$' | grep -v '^pulse2-imaging-server$$' | tr "\n" " ")
+PKG_LIST = $(shell cat debian/control  | grep Package | awk '{ print $$2 }' | grep -v '^pulse2-common$$' | grep -v '^pulse2$$' | grep -v '^pulse2-uuid-resolver$$' | tr "\n" " ")
 
 PACKAGE=pulse2
 DESTDIR=$(CURDIR)/debian/tmp
@@ -77,18 +77,13 @@ install: build
 	dh_clean -k
 	dh_installdirs
 	$(MAKE) install DESTDIR=$(DESTDIR)
-	rm -rf $(DESTDIR)/etc/init.d
 	mkdir -p $(DESTDIR)/usr/lib/systemd/system
 	cp $(CURDIR)/services/systemd/*.service $(DESTDIR)/usr/lib/systemd/system
-	rm -fv $(DESTDIR)/usr/lib/systemd/system/pulse2-scheduler.service
-	# Autotools won't listen to me...
-	rm -f $(DESTDIR)/var/lib/pulse2/clients/win32/generate-agent-pack.sh.in
 	# Useless files
 	rm -f $(DESTDIR)/usr/share/doc/pulse2/README.win32
 	rm -f $(DESTDIR)/usr/share/mmc/modules/inventory/includes/libchart/doc/DEJAVU_LICENSE
 	mkdir -p $(DESTDIR)/etc/apache2/conf-available/
 	cp $(CURDIR)/web/conf/apache/pulse.conf $(DESTDIR)/etc/apache2/conf-available/
-	mkdir -p $(DESTDIR)/var/lib/pulse2/file-transfer
 	#(workaround) Remove schema-018.sql
 	rm -fv $(DESTDIR)/usr/share/doc/pulse2/contrib/imaging/sql/schema-018.sql
 	# Remove opencliparts files
@@ -108,7 +103,7 @@ binary-indep: build install
 	dh_fixperms -X/etc/mmc
 	dh_installchangelogs
 	dh_installdocs
-	dh_installinit
+	dh_installsystemd
 	dh_strip
 	## TODO: Add back
 	##dh_link

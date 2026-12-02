@@ -56,6 +56,32 @@ DROP TABLE IF EXISTS urbackup_conf;
 DROP TABLE IF EXISTS urbackup_conf_version;
 DROP TABLE IF EXISTS xmpp_conf;
 DROP TABLE IF EXISTS xmpp_conf_version;
+-- Schema 024 : drop the backup pages from the ACL features
+--
+-- base#logview#logsbackup and dashboard#main#backup_dashboard point to
+-- pages that no longer exist.
+-- ----------------------------------------------------------------------
+
+DELETE FROM acl_feature_definitions
+ WHERE acl_entry = 'base#logview#logsbackup';
+
+UPDATE acl_feature_definitions
+   SET description = REPLACE(description, '|Sauvegardes', '')
+ WHERE feature_key = 'history'
+   AND description LIKE '%|Sauvegardes%';
+
+DELETE FROM acl_feature_definitions
+ WHERE acl_entry = 'dashboard#main#backup_dashboard';
+
+UPDATE acl_feature_definitions
+   SET label = REPLACE(label, ', backup...', '...')
+ WHERE feature_key = 'dashboard_superadmin_widgets'
+   AND label LIKE '%, backup...%';
+
+UPDATE acl_feature_definitions
+   SET description = REPLACE(description, '|Sauvegardes', '')
+ WHERE feature_key = 'dashboard_superadmin_widgets'
+   AND description LIKE '%|Sauvegardes%';
 
 UPDATE version SET Number = 24;
 

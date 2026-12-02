@@ -519,22 +519,6 @@ msgstr "Tout sélectionner"
 msgid "Unselect all"
 msgstr "Tout désélectionner"
 
-#, php-format
-msgid "%s service restarting..."
-msgstr "Le service %s redémarre..."
-
-#, php-format
-msgid "%s service restarted successfully."
-msgstr "Le service %s a redémarré."
-
-#, php-format
-msgid "%s service failed to restart."
-msgstr "Le redémarrage du service %s a échoué."
-
-#: includes/modules.inc.php:417
-msgid "Restart the service ?"
-msgstr "Redémarrer le service ?"
-
 #: includes/bgps_view.php:64
 msgid "No job."
 msgstr "Aucune action."
@@ -606,10 +590,6 @@ msgstr "Question extTicket"
 #: modules/base/includes/computers_list.inc.php:140
 msgid "Quick action"
 msgstr "Actions Rapides"
-
-#: modules/base/includes/computers_list.inc.php:383
-msgid "Backup status"
-msgstr "Statut de la sauvegarde"
 
 #: modules/medulla_server/includes/menu_action.php:63
 msgid "Urbackup"
@@ -2033,10 +2013,6 @@ msgstr "Répertoire de l'utilisateur"
 msgid "Backup"
 msgstr "Sauvegarde"
 
-#, php-format
-msgid "%d inactive service"
-msgstr "service inactif %d"
-
 #: forgotpassword.php:24
 msgid "A password reset link has been sent."
 msgstr "Un lien vous a été envoyé pour remettre à zéro votre mot de passe."
@@ -2112,9 +2088,6 @@ msgstr "Tous les journaux"
 msgid "Inventory Logs"
 msgstr "Journal de l'Inventaire"
 
-msgid "Backup Logs"
-msgstr "Journal des Sauvegardes"
-
 msgid "Deployment Logs"
 msgstr "Journal des Déploiements"
 
@@ -2140,14 +2113,8 @@ msgid "Mobile Logs"
 msgstr "Journal du Mobile"
 
 #: logview/*.php (criteria)
-msgid "Backup configuration"
-msgstr "Backup configuration"
-
 msgid "Backup Image creation"
 msgstr "Backup création d'image"
-
-msgid "BackupPC"
-msgstr "BackupPC"
 
 msgid "Chat"
 msgstr "Chat"
@@ -2173,17 +2140,11 @@ msgstr "Déploiement transfert"
 msgid "Files"
 msgstr "Fichiers"
 
-msgid "Full backup requested"
-msgstr "Backup complet demandé"
-
 msgid "Image Deletion"
 msgstr "Suppression d'image"
 
 msgid "Image Deployment"
 msgstr "Déploiement d'image"
-
-msgid "Incremental backup requested"
-msgstr "Backup incrémental demandé"
 
 msgid "Install"
 msgstr "Installation"
@@ -2290,20 +2251,8 @@ msgstr "Remote desktop service"
 msgid "Remove"
 msgstr "Retirer"
 
-msgid "Restore"
-msgstr "Restauration"
-
-msgid "Restore requested"
-msgstr "Restauration demandée"
-
 msgid "Reverse SSH"
 msgstr "Reverse SSH"
-
-msgid "Reverse SSH start"
-msgstr "Reverse SSH démarrage"
-
-msgid "Reverse SSH stop"
-msgstr "Reverse SSH arrêt"
 
 msgid "Shutdown sent"
 msgstr "Extinction envoyée"

@@ -761,7 +761,6 @@ ul.action li a,
 /* Individual icon images */
 li.fileviewer a, li.fileviewerg a { background-image: url("../../img/actions/fileviewer.svg"); }
 li.inventory a, li.inventoryg a { background-image: url("../../img/actions/inventory.svg"); }
-li.backuppc a { background-image: url("../../img/actions/backup.svg"); }
 li.install a, li.installg a { background-image: url("../../img/actions/deploy.svg"); }
 li.imaging a, li.imagingg a { background-image: url("../../img/actions/imaging.svg"); }
 li.folder a, li.folderg a { background-image: url("../../img/actions/folderexplorer.svg"); }
@@ -844,18 +843,8 @@ li.vncclient a, li.vncclientg a { background-image: url("../../img/actions/vnc.s
 /* File browser cells                      */
 /* ---------------------------------------- */
 
-td.folder {
-  padding: 0 0 0 34px;
-  background-image: url("modules/backuppc/graph/img/folder.png");
-  background-position: 7px 7px;
-  background-repeat: no-repeat;
-}
-
 td.file {
   padding: 0 0 0 34px;
-  background-image: url("modules/backuppc/graph/img/file.png");
-  background-position: 7px 7px;
-  background-repeat: no-repeat;
 }
 
 /* ---------------------------------------- */

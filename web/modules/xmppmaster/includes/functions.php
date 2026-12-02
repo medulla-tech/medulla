@@ -35,7 +35,6 @@ function xmppmaster_qa_shipped_labels()
         _T("Disable fast startup", "xmppmaster"),
         _T("Enable fast startup", "xmppmaster"),
         _T("Disable rescue agent", "xmppmaster"),
-        _T("Download agent log to file-transfer folder", "xmppmaster"),
         _T("List Network Connections", "xmppmaster"),
         _T("Reconfigure machine agent", "xmppmaster"),
         _T("Reset Medulla Agent base", "xmppmaster"),

@@ -118,7 +118,6 @@ if (has_audit_working()) {
 // Deprecated module
 
 if(in_array("xmppmaster", $_SESSION["modulesList"])) {
-    //  if (isLogViewEnabled()) {
     $submod = new SubModule("logview");
     $submod->setDescription(_("History"));
     //$submod = new ExpertSubModule("logview", _("History"));
@@ -133,10 +132,6 @@ if(in_array("xmppmaster", $_SESSION["modulesList"])) {
 
     $page = new Page("logsinventory", _T("Inventory Logs", "base"));
     $page->setFile("modules/base/logview/logsinventory.php");
-    $submod->addPage($page);
-
-    $page = new Page("logsbackup", _T("Backup Logs", "base"));
-    $page->setFile("modules/base/logview/logsbackup.php");
     $submod->addPage($page);
 
     $page = new Page("logsdeployment", _T("Deployment Logs", "base"));
@@ -381,21 +376,8 @@ if (hasComputerManagerWorking()) {
         $page->setFile("modules/inventory/inventory/entityList.php");
         $submod->addPage($page);
 
-        $page = new Page("entityRules", _T('Entity rules', 'inventory'));
-        $page->setFile("modules/inventory/inventory/entityRules.php");
-        $submod->addPage($page);
-
         $page = new Page("addEntity", _T('Add entity', 'inventory'));
         $page->setFile("modules/inventory/inventory/addEntity.php");
-        $submod->addPage($page);
-
-        $page = new Page("addEntityRule", _T('Add entity rule', 'inventory'));
-        $page->setFile("modules/inventory/inventory/addEntityRule.php");
-        $submod->addPage($page);
-
-        $page = new Page("deleteEntityRule", _T("Delete entity rule", "inventory"));
-        $page->setFile("modules/inventory/inventory/deleteEntityRule.php");
-        $page->setOptions(array("visible" => false, "noHeader" => true));
         $submod->addPage($page);
 
         $page = new Page("EditEntity", _T('Edit Entity', 'inventory'));

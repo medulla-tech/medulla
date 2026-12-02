@@ -400,34 +400,4 @@ function list_system_locales($dir){
     return $_SESSION['__locale'];
 }
 
-/**
- * Add a button to restart a service in a popup
- * Needs the services module
- */
-function handleServicesModule($popup, $services, $mode = "restart") {
-    if (in_array("services", $_SESSION["supportModList"])) {
-        $servicesInfos = array();
-        unset($_SESSION['servicesInfos']);
-        foreach($services as $service => $name) {
-            $serviceInfo = array();
-            $serviceInfo['id'] = $service;
-            $serviceInfo['name'] = $name;
-            $serviceInfo['restart'] = urlStrRedirect('services/control/' . $mode, array("service" => $service, "output" => "json"));
-            $serviceInfo['check'] = urlStrRedirect('services/control/status', array("service" => $service, "output" => "json"));
-            $serviceInfo['msg_exec'] = sprintf(_("%s service restarting..."), $name);
-            $serviceInfo['msg_success'] = sprintf(_("%s service restarted successfully."), $name);
-            $serviceInfo['msg_fail'] = sprintf(_("%s service failed to restart."), $name);
-
-            $servicesInfos[] = $serviceInfo;
-        }
-        $_SESSION['servicesInfos'] = json_encode($servicesInfos);
-        $popup->add('<br /><p>' . ngettext("Restart the service ?", "Restart the services ?", safeCount($services)) . '&nbsp;&nbsp;<button id="restartBtn" class="btn btn-small btn-primary" onclick="restartServices()"> '. _T("Restart") .'</button></p><div id="restartStatus" style="display: none;"></div>');
-    }
-    return $popup;
-}
-
-function servicesModuleEnabled() {
-    return in_array("services", $_SESSION["supportModList"]);
-}
-
 ?>

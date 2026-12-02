@@ -22,7 +22,6 @@ SCHEMA_MASK = "schema-xxx.sql"
 
 # This logger is created only for the case when this module
 # is called as standallone.
-# (usualy is called by pulse2-setup with a passed logger)
 def myLogger():
     """Default logging instance"""
     log = logging.getLogger("DDL")

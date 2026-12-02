@@ -214,10 +214,6 @@ msgstr ""
 msgid "General Panel"
 msgstr ""
 
-#: modules/dashboard/infoPackage.inc.php:71
-msgid "Backup Panel"
-msgstr ""
-
 #: modules/dashboard/infoPackage.inc.php:74
 msgid "Update Panel"
 msgstr ""

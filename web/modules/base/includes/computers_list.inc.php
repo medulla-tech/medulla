@@ -394,10 +394,6 @@ function list_computers(
         $n->addActionItemArray($actionExtTicket);
     }
     if (in_array("xmppmaster", $_SESSION["supportModList"]) &&  $groupinfodeploy == -1) {
-        if (in_array("backuppc", $_SESSION["supportModList"])) {
-            $n->addActionItem(new ActionItem(_("Backup status"), "hostStatus", "backuppc", "backuppc", "backuppc", "backuppc"));
-        }
-
         if ($msc_vnc_show_icon) {
             $n->addActionItemArray($actionVncClient);
         };

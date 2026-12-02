@@ -35,8 +35,6 @@ from mmc.plugins.xmppmaster.master.agentmaster import (
     send_message_json,
     callvncchangepermsbymaster,
     callInstallKey,
-    callremotefile,
-    calllocalfile,
     callremotecommandshell,
     calllistremotefileedit,
     callremotefileeditaction,

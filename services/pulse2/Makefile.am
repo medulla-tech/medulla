@@ -23,7 +23,7 @@
 pythonmodules = apis apis.clients database database.admin database.dyngroup \
 	database.imaging database.inventory database.msc database.kiosk \
 	database.msc.orm database.pulse database.xmppmaster imaging \
-	imaging_server inventoryserver inventoryserver.scheduler \
+	imaging_server \
 	managers package_server package_server.assign_algo \
 	package_server.assign_algo.default \
 	package_server.assign_algo.terminal_type \
@@ -37,7 +37,7 @@ pythonmodules = apis apis.clients database database.admin database.dyngroup \
 	package_server.user_package_api \
 	scheduler.phases scheduler.proxy scheduler.cache \
 	scheduler.tracking scheduler.api scheduler.tests \
-	database.backuppc database.urbackup\
+	database.urbackup\
 	database.pkgs database.pkgs.orm \
 	database.updates database.mastering database.mobile database.security \
 	database.store database.reflex \
