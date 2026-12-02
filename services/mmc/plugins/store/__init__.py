@@ -3,17 +3,20 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 from mmc.core.version import getMedullaVersion as getVersion, getMedullaRevision as getRevision
 from mmc.support.config import PluginConfig, PluginConfigFactory
+from mmc.core.tasks import TaskManager
 from mmc.plugins.store.config import StoreConfig
 from pulse2.database.store import StoreDatabase
 import logging
 import urllib.request
 import urllib.error
 import urllib.parse
+import hashlib
 import json
 import ssl
 import os
 import subprocess
 import shutil
+import threading
 import time
 import base64
 from Cryptodome.Cipher import AES
@@ -23,6 +26,7 @@ VERSION = "1.0.0"
 APIVERSION = "1:0:0"
 USER_AGENT = "Medulla-Agent/%s" % VERSION
 logger = logging.getLogger()
+_sync_lock = threading.Lock()
 
 def getApiVersion():
     return APIVERSION
@@ -36,6 +40,17 @@ def activate():
     if not StoreDatabase().activate(config):
         logger.error("Plugin store: an error occurred during the database initialization")
         return False
+
+    # The task manager runs in the reactor thread: only start the sync thread from there
+    if config.store_api_url and config.store_api_keyAES32 and config.sync_cron:
+        try:
+            TaskManager().addTask(
+                "store.sync_packages",
+                (sync_packages_async,),
+                cron_expression=config.sync_cron,
+            )
+        except Exception as e:
+            logger.error(f"Plugin store: scheduled sync not started, invalid sync_cron '{config.sync_cron}': {e}")
     return True
 
 # ============================================
@@ -478,6 +493,16 @@ def sync_packages():
     Returns:
         dict with success status, synced count, and any errors
     """
+    # One sync at a time in the process (scheduled, "Sync Now", after subscriptions)
+    if not _sync_lock.acquire(blocking=False):
+        logger.info("Store package sync already running, skipped")
+        return {'success': True, 'synced': 0, 'message': 'Sync already running'}
+    try:
+        return _sync_packages()
+    finally:
+        _sync_lock.release()
+
+def _sync_packages():
     config = StoreConfig("store")
     logger = logging.getLogger()
 
@@ -674,6 +699,16 @@ def _fetch_packages_list(config):
     with urllib.request.urlopen(req, timeout=config.store_api_timeout, context=ssl_context) as response:
         return json.loads(response.read().decode('utf-8'))
 
+def _file_sha256(path):
+    digest = hashlib.sha256()
+    with open(path, 'rb') as f:
+        while True:
+            block = f.read(1024 * 1024)
+            if not block:
+                break
+            digest.update(block)
+    return digest.hexdigest()
+
 def _download_package(config, remote_pkg, local_path):
     """Download all files for a package from packages API"""
     logger = logging.getLogger()
@@ -687,6 +722,12 @@ def _download_package(config, remote_pkg, local_path):
     if not files:
         return {'success': False, 'error': 'No files in package'}
 
+    # File names come from the remote server: never write or delete outside local_path
+    for filename in files:
+        if (not isinstance(filename, str) or filename in ('', '.', '..')
+                or os.path.basename(filename) != filename):
+            return {'success': False, 'error': f'Invalid file name in package: {filename!r}'}
+
     base_url = config.store_api_url.rstrip('/')
 
     ssl_context = None
@@ -695,33 +736,89 @@ def _download_package(config, remote_pkg, local_path):
         ssl_context.check_hostname = False
         ssl_context.verify_mode = ssl.CERT_NONE
 
-    for filename in files:
+    def _open_remote(filename):
         file_url = f"{base_url}/packages/download?path={urllib.parse.quote(path + '/' + filename)}"
-        local_file = os.path.join(local_path, filename)
-
-        # Skip if file already exists and has content
-        if os.path.exists(local_file) and os.path.getsize(local_file) > 0:
-            # For conf.json and xmppdeploy.json, always re-download (might have changed)
-            if filename not in ('conf.json', 'xmppdeploy.json'):
-                logger.debug(f"Skipping {filename}, already exists")
-                continue
-
-        logger.debug(f"Downloading {filename} from {file_url}")
-
         headers = {'User-Agent': USER_AGENT}
         auth = _generate_auth_header(config)
         if auth:
             headers['Authorization'] = auth
         req = urllib.request.Request(file_url, headers=headers, method='GET')
+        return urllib.request.urlopen(req, timeout=config.store_api_timeout, context=ssl_context)
+
+    descriptors = ('conf.json', 'xmppdeploy.json')
+
+    # Local version, read before conf.json gets replaced
+    local_version = None
+    try:
+        with open(os.path.join(local_path, 'conf.json'), 'r', encoding='utf-8') as f:
+            local_version = json.load(f).get('version')
+    except (OSError, ValueError, AttributeError):
+        pass
+    version_changed = local_version is None or str(local_version) != str(remote_pkg.get('version'))
+
+    # Descriptors last: if an installer fails, the local version stays the old one
+    ordered = [f for f in files if f not in descriptors] + [f for f in files if f in descriptors]
+
+    # Installer checksum, when the Store provides it
+    installer = remote_pkg.get('installer')
+    installer_sha256 = remote_pkg.get('sha256')
+    if (isinstance(installer_sha256, str) and len(installer_sha256) == 64
+            and all(c in '0123456789abcdef' for c in installer_sha256.lower())):
+        installer_sha256 = installer_sha256.lower()
+    else:
+        installer_sha256 = None
+
+    for filename in ordered:
+        local_file = os.path.join(local_path, filename)
+        part_file = local_file + '.part'
+        replaced = filename not in descriptors and os.path.isfile(local_file)
+        checksum = installer_sha256 if installer and filename == installer else None
 
         try:
-            with urllib.request.urlopen(req, timeout=config.store_api_timeout, context=ssl_context) as response:
-                with open(local_file, 'wb') as f:
-                    shutil.copyfileobj(response, f)
+            if checksum:
+                if replaced and _file_sha256(local_file) == checksum:
+                    logger.debug(f"Keeping {filename}, same checksum")
+                    continue
+            elif (replaced and not version_changed and os.path.getsize(local_file) > 0
+                  and (not installer or filename == installer)):
+                logger.debug(f"Keeping {filename}, same version")
+                continue
+
+            logger.debug(f"Downloading {filename}")
+            digest = hashlib.sha256()
+            with _open_remote(filename) as response, open(part_file, 'wb') as f:
+                while True:
+                    block = response.read(1024 * 1024)
+                    if not block:
+                        break
+                    f.write(block)
+                    digest.update(block)
+
+            if checksum and digest.hexdigest() != checksum:
+                return {'success': False, 'error': f'Failed to download {filename}: checksum mismatch'}
+            os.replace(part_file, local_file)
         except urllib.error.HTTPError as e:
             return {'success': False, 'error': f'Failed to download {filename}: HTTP {e.code}'}
         except Exception as e:
             return {'success': False, 'error': f'Failed to download {filename}: {e}'}
+        finally:
+            if os.path.exists(part_file):
+                os.remove(part_file)
+
+        if replaced and (not installer or filename == installer):
+            logger.info(f"Replaced {filename} in {local_path}")
+
+    # Remove files the Store no longer lists (old installer with a versioned name)
+    expected_files = set(files) | set(descriptors)
+    with os.scandir(local_path) as entries:
+        obsolete = [e.path for e in entries
+                    if e.name not in expected_files and e.is_file(follow_symlinks=False)]
+    for obsolete_file in obsolete:
+        try:
+            os.remove(obsolete_file)
+            logger.info(f"Removed obsolete file {obsolete_file}")
+        except OSError as e:
+            logger.warning(f"Could not remove obsolete file {obsolete_file}: {e}")
 
     return {'success': True}
 
