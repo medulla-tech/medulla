@@ -43,8 +43,6 @@ Group:		System/Servers
 URL:		https://github.com/pulse-project/pulse
 Source0:        %{name}_%{real_version}.orig.tar.gz
 #TODO: Adapt for Mageia
-Source3:        pulse2-imaging-server.service
-Source4:        pulse2-register-pxe.service
 
 BuildRequires:	python3.11-devel
 BuildRequires:	gettext
@@ -392,9 +390,6 @@ This package contains the inventory plugin for the MMC agent
 %files -n python3-mmc-inventory
 %attr(0640,root,root) %config(noreplace) %{_sysconfdir}/mmc/plugins/inventory.ini
 %python3_sitelib/mmc/plugins/inventory
-%_sbindir/pulse2-inventory-clean-database
-%exclude %_sysconfdir/init.d/pulse2-register-pxe
-%_mandir/man1/pulse2-inventory-clean-database.1.*
 
 #--------------------------------------------------------------------
 
@@ -412,8 +407,16 @@ Conflicts:  python3-mmc-inventory < 4.6.1
 %description -n pulse2-register-pxe
 Pulse 2 Register PXE Service
 
+%post -n pulse2-register-pxe
+%systemd_post pulse2-register-pxe.service
+
+%preun -n pulse2-register-pxe
+%systemd_preun pulse2-register-pxe.service
+
+%postun -n pulse2-register-pxe
+%systemd_postun_with_restart pulse2-register-pxe.service
+
 %files -n pulse2-register-pxe
-%exclude %_sysconfdir/init.d/pulse2-register-pxe
 %_prefix/lib/systemd/system/pulse2-register-pxe.service
 %_sbindir/pulse2-register-pxe.py
 
@@ -684,7 +687,6 @@ Provides:       /usr/sbin/pulse2-debug
 This package contains Pulse 2 common files like documentation.
 
 %files -n pulse2-common
-%{_sbindir}/pulse2-setup
 %{_sbindir}/pulse2-load-defaults
 %{_sbindir}/pulse2-dbupdate
 %{_sbindir}/pulse2-debug
@@ -692,7 +694,6 @@ This package contains Pulse 2 common files like documentation.
 %{_sbindir}/pulse2-packageparser.py
 %{_sbindir}/pulse2-inscription_packages_in_base.py
 %{_sbindir}/pulse2-generation_package.py
-%{_sbindir}/pulse2-migration_old_package.py
 %{_sbindir}/pulse2-create-group
 %{_sbindir}/medulla-stats.sh
 %{_sbindir}/update_medulla.sh
@@ -714,34 +715,6 @@ This package contains Pulse 2 common files like documentation.
 
 #--------------------------------------------------------------------
 
-%package -n     pulse2-inventory-server
-Summary:        Pulse 2 inventory server
-Group:          System/Servers
-Requires:       pulse2-common = %version-%release
-Requires:       python3-pulse2-common = %version-%release
-Requires:       python3-pulse2-common-database-inventory = %version-%release
-Requires:       python3-mmc-base >= %mmc_version
-Requires:       python3.11-pyOpenSSL
-
-%description -n pulse2-inventory-server
-This package contains Pulse 2 inventory server. It collects computers
-inventories and insert them into the database.
-
-%post -n pulse2-inventory-server
-service pulse2-inventory-server start >/dev/null 2>&1 || :
-
-%preun -n pulse2-inventory-server
-service pulse2-inventory-server stop >/dev/null 2>&1 || :
-
-%files -n pulse2-inventory-server
-%config(noreplace) %{_sysconfdir}/mmc/pulse2/inventory-server/inventory-server.ini
-%{_sysconfdir}/mmc/pulse2/inventory-server/OcsNGMap.xml
-%{_sysconfdir}/mmc/pulse2/inventory-server/keys/
-%{_sysconfdir}/mmc/pulse2/inventory-server/xml-fix/
-%{_sbindir}/pulse2-inventory-server
-%_mandir/man1/pulse2-inventory-server.1*
-%python3_sitelib/pulse2/inventoryserver
-
 #--------------------------------------------------------------------
 
 %package -n     pulse2-package-server
@@ -761,14 +734,16 @@ This package contains the Pulse 2 package server. The package server manages
 the packages and the images repository.
 
 %post -n pulse2-package-server
-service pulse2-package-server start >/dev/null 2>&1 || :
+%systemd_post pulse2-package-server.service
 
 %preun -n pulse2-package-server
-service pulse2-package-server start >/dev/null 2>&1 || :
+%systemd_preun pulse2-package-server.service
+
+%postun -n pulse2-package-server
+%systemd_postun_with_restart pulse2-package-server.service
 
 %files -n pulse2-package-server
-%_prefix/lib/systemd/system/pulse2-imaging-server.service
-%{_sysconfdir}/init.d/pulse2-package-server
+%_prefix/lib/systemd/system/pulse2-package-server.service
 %{_bindir}/pulse2-synch-masters
 %config(noreplace) %_sysconfdir/mmc/pulse2/package-server/package-server.ini
 %{_sysconfdir}/mmc/pulse2/package-server/keys
@@ -819,6 +794,7 @@ Summary:        Pulse 2 common inventory database files
 Group:          System/Servers
 Requires:       pulse2-common = %version-%release
 Requires:       python3-pulse2-common-database = %version-%release
+Requires:       python3-mmc-base >= %mmc_version
 
 Obsoletes:  python-pulse2-common-database-inventory < 4.7.0
 Provides:   python-pulse2-common-database-inventory = %version-%release
@@ -1617,13 +1593,11 @@ mkdir -p %buildroot%{_sbindir}
 
 mkdir -p %buildroot%_var/lib/pulse2/packages
 
-rm -rf %buildroot%{_sysconfdir}/init.d/pulse2-imaging-server
-
 mkdir -p %buildroot%_prefix/lib/systemd/system
 
 #cp %{SOURCE2} %buildroot%_prefix/lib/systemd/system
-cp %{SOURCE3} %buildroot%_prefix/lib/systemd/system
-cp %{SOURCE4} %buildroot%_prefix/lib/systemd/system
+cp services/systemd/pulse2-package-server.service %buildroot%_prefix/lib/systemd/system
+cp services/systemd/pulse2-register-pxe.service %buildroot%_prefix/lib/systemd/system
 
 mkdir -p %buildroot%_sysconfdir/httpd/conf.d/
 cp -fv %buildroot%_datadir/mmc/conf/apache/pulse.conf %buildroot%_sysconfdir/httpd/conf.d/
@@ -1672,5 +1646,3 @@ cp services/systemd/mmc-agent.service %buildroot%_prefix/lib/systemd/system/
 
 # Cleanup
 find '%{buildroot}' -name '*.pyc' -o -name '*.pyo' | xargs rm -fv
-rm -fv %buildroot%_sysconfdir/init.d/pulse2-cm
-rm -fv %buildroot%_sysconfdir/init.d/pulse2-scheduler

@@ -113,7 +113,6 @@ nobase_dist_contrib_DATA = dyngroup/sql/clean-db.sql \
 	imaging/template/utilities.menu.in \
 	inventory/README \
 	inventory/lrs-to-pulse2-inventory \
-	inventory/pulse2-inventory-clean-database.README \
 	inventory/sql/schema-001.sql \
 	inventory/sql/schema-002.sql \
 	inventory/sql/schema-003.sql \
