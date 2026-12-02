@@ -591,7 +591,7 @@ Description: Generate reports within MMC framework
 
 Package: mmc-web-xmppmaster
 Architecture: all
-Depends: ${misc:Depends}, mmc-web-base (= ${source:Version}), ajax-php-file-manager
+Depends: ${misc:Depends}, mmc-web-base (= ${source:Version})
 Description: Xmpp mmc module
 
 Package: mmc-web-updates

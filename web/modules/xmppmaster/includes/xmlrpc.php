@@ -98,16 +98,6 @@ function xmlrpc_CallXmppPluginmmc($nameplugin, $array_tab_key_value)
     return xmlCall("xmppmaster.CallXmppPlugin", array($nameplugin, $array_tab_key_value));
 }
 
-function xmlrpc_createdirectoryuser($directory)
-{
-    return xmlCall("xmppmaster.createdirectoryuser", array($directory));
-}
-
-function xmlrpc_remotefilesystem($currentdir, $jidmachine)
-{
-    return xmlCall("xmppmaster.remotefile", array($currentdir, $jidmachine));
-}
-
 function xmlrpc_remotecommandshell($command, $jidmachine, $timeout)
 {
     return xmlCall("xmppmaster.remotecommandshell", array($command, $jidmachine, $timeout));
@@ -126,16 +116,6 @@ function xmlrpc_listremotefileedit($jidmachine)
 function xmlrpc_remotefileeditaction($jidmachine, $data = array())
 {
     return xmlCall("xmppmaster.remotefileeditaction", array($jidmachine, $data));
-}
-
-function xmlrpc_localfilesystem($currentdir)
-{
-    return xmlCall("xmppmaster.localfile", array($currentdir));
-}
-
-function xmlrpc_create_local_dir_transfert($pathroot, $hostname)
-{
-    return xmlCall("xmppmaster.create_local_dir_transfert", array($pathroot, $hostname));
 }
 
 function xmlrpc_getlistcommandforuserbyos($login, $os = null, $min = null, $max = null, $filt = null, $edit = null)

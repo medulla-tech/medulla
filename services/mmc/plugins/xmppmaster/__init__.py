@@ -52,8 +52,6 @@ from mmc.plugins.xmppmaster.master.agentmaster import (
     send_message_json,
     callvncchangepermsbymaster,
     callInstallKey,
-    callremotefile,
-    calllocalfile,
     callremotecommandshell,
     calllistremotefileedit,
     callremotefileeditaction,
@@ -585,14 +583,6 @@ class RpcProxy(RpcProxyI):
         return XmppMasterDatabase().updateName_Qa_custom_command(
             login, osname, namecmd, customcmd, description, old_namecmd
         )
-
-
-    def create_local_dir_transfert(self, pathroot, hostname):
-        dirmachine = os.path.join(pathroot, hostname)
-        if not os.path.exists(dirmachine):
-            os.makedirs(dirmachine)
-            os.chmod(dirmachine, 0o777)
-        return localfile(dirmachine)
 
 
     def getGuacamoleRelayServerMachineUuid(self, uuid):
@@ -1283,14 +1273,6 @@ class RpcProxy(RpcProxyI):
 
 
 #############
-def createdirectoryuser(directory):
-    if not os.path.exists(directory):
-        os.makedirs(directory)
-        os.chmod(directory, 0o777)
-        return True
-    return False
-
-
 def callInstallKeyAM(jidAM, jidARS):
     if jidARS != "" and jidAM != "":
         callInstallKey(jidAM, jidARS)
@@ -1339,14 +1321,6 @@ def callvncchangeperms(uuid, askpermission):
             "callvncchangepermsbymaster for machine %s : jid xmpp missing" % uuid
         )
         return "jid missing"
-
-
-def localfile(currentdir):
-    return calllocalfile(currentdir)
-
-
-def remotefile(currentdir, jidmachine):
-    return callremotefile(jidmachine, currentdir)
 
 
 def listremotefileedit(jidmachine):
