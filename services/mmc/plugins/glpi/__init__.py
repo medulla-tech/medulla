@@ -38,8 +38,10 @@ from mmc.core.version import getMedullaVersion as getVersion, getMedullaRevision
 from mmc.plugins.glpi.health import scheduleCheckStatus
 from configparser import ConfigParser
 
+import html
 import logging
 import os
+import re
 
 APIVERSION = "0:0:0"
 logger = logging.getLogger()
@@ -113,7 +115,122 @@ class ContextMaker(ContextMakerI):
         s.session = self.session
         return s
 
+# ----------------------------------------------------------------------
+# Group inventory export
+#
+# Reuses the parts of a machine's Inventory tab
+# (getLastMachineInventoryPart): same data and labels for every
+# GLPI / ITSM-NG backend, nothing to maintain when a tab changes.
+# ----------------------------------------------------------------------
+INVENTORY_EXPORT_PARTS = [
+    "Summary",
+    "Administrative",
+    "Processors",
+    "Memory",
+    "Harddrives",
+    "Storage",
+    "Network",
+    "NetworkCards",
+    "GraphicCards",
+    "SoundCards",
+    "Controllers",
+    "Drives",
+    "Others",
+    "Antivirus",
+    "Registry",
+]
+
+
+# Fields never exported: a CSV file circulates much more easily than a screen.
+INVENTORY_EXPORT_EXCLUDED_FIELDS = {"Windows Key"}
+
+
+def _inventoryExportValue(value):
+    """Turn a value from an inventory part into plain text."""
+    if isinstance(value, (list, tuple)):
+        # Editable fields are [field_name, field_type, value]
+        if len(value) == 3 and isinstance(value[1], str):
+            value = value[2]
+        else:
+            value = " / ".join(_inventoryExportValue(v) for v in value)
+    if value is None:
+        return ""
+    value = str(value).replace("@@WARRANTY_LINK_TEXT@@", "")
+    value = re.sub(r"<[^>]*>", "", value)  # some fields embed HTML (links, forms)
+    return html.unescape(value).strip()
+
+
+def _inventoryExportName(datas):
+    name = datas.get("cn", "")
+    if isinstance(name, (list, tuple)):
+        name = name[0] if name else ""
+    return str(name)
+
+
 class RpcProxy(RpcProxyI):
+
+    def getInventoryExportParts(self):
+        """Inventory parts that can be exported (one per inventory tab section)."""
+        return INVENTORY_EXPORT_PARTS
+
+    def getGroupInventoryExport(self, gid, parts, location=""):
+        """
+        Inventory of every machine of a group, one line per machine.
+
+        Machines are selected exactly like the group CSV export
+        (dyngroup/csv.php): getRestrictedComputersList with the current user
+        context, so group rights and entity restrictions apply.
+
+        @param gid: group id
+        @param parts: inventory parts to export (see INVENTORY_EXPORT_PARTS)
+        @param location: optional entity filter, as in the group view
+        @return: {"headers": [[part, label], ...], "rows": [[name, v1, v2...], ...]}
+                 A part with several lines (2 memory sticks, 2 disks) gives
+                 values joined with " / ".
+        """
+        ctx = self.currentContext
+        parts = [p for p in (parts or []) if p in INVENTORY_EXPORT_PARTS]
+        filt = {"gid": gid}
+        if location:
+            filt["location"] = location
+
+        machines = ComputerManager().getRestrictedComputersList(ctx, 0, -1, filt, False) or {}
+        logger.info(
+            "glpi: inventory export of group %s by %s: %d machines, parts %s"
+            % (gid, getattr(ctx, "userid", "?"), len(machines), ",".join(parts))
+        )
+
+        glpi = Glpi()
+        columns = []  # ordered list of (part, label)
+        column_index = {}
+        lines = []
+        for uuid, machine in machines.items():
+            datas = machine[1] if isinstance(machine, (list, tuple)) else machine
+            values = {}
+            for part in parts:
+                rows = glpi.getLastMachineInventoryPart(uuid, part) or []
+                for row in rows:
+                    for item in row:
+                        if not isinstance(item, (list, tuple)) or len(item) < 2:
+                            continue
+                        if str(item[0]) in INVENTORY_EXPORT_EXCLUDED_FIELDS:
+                            continue
+                        key = (part, str(item[0]))
+                        if key not in column_index:
+                            column_index[key] = len(columns)
+                            columns.append(key)
+                        values.setdefault(key, []).append(_inventoryExportValue(item[1]))
+            lines.append((_inventoryExportName(datas), values))
+
+        lines.sort(key=lambda line: line[0].lower())
+        result = {
+            "headers": [list(c) for c in columns],
+            "rows": [
+                [name] + [" / ".join(v for v in values.get(c, []) if v) for c in columns]
+                for name, values in lines
+            ],
+        }
+        return xmlrpcCleanup(result)
 
     @with_optional_xmpp_context
     def get_machines_list(self, start, end, filter, ctx=None):

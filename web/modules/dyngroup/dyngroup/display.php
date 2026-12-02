@@ -116,7 +116,12 @@ function display_group_actions($group, $paramArray)
         $actions['quick'] = $quick;
     }
 
-    $actions['csv'] = new ActionItem(_T("Csv export", "dyngroup"), "csv", "csv", "computer", "base", "computers");
+    if (in_array("glpi", $_SESSION["modulesList"])) {
+        // Custom inventory export (choose the inventory sections)
+        $csv = new ActionPopupItem(_T("Csv export", "dyngroup"), "inventory_export", "csv", "computer", "base", "computers");
+        $csv->setWidth(600);
+        $actions['csv'] = $csv;
+    }
 
     echo "<ul class='action'>";
     foreach ($actions as $action) {

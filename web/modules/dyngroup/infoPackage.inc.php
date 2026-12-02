@@ -179,8 +179,14 @@ if (!empty($submod)) {
     $page->setOptions(array("visible"=>False, "AJAX" =>True));
     $submod->addPage($page);
 
-    $page = new Page("csv",_T("Csv's export", "dyngroup"));
-    $page->setFile("modules/dyngroup/dyngroup/csv.php");
+
+    $page = new Page("inventory_export",_T("Group inventory export", "dyngroup"));
+    $page->setFile("modules/dyngroup/dyngroup/inventory_export.php");
+    $page->setOptions(array("visible"=>False, "noHeader"=>True));
+    $submod->addPage($page);
+
+    $page = new Page("inventory_export_csv",_T("Group inventory export (CSV file)", "dyngroup"));
+    $page->setFile("modules/dyngroup/dyngroup/inventory_export_csv.php");
     $page->setOptions(array("visible"=>False, "noHeader"=>True));
     $submod->addPage($page);
 
