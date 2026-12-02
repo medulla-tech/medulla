@@ -137,10 +137,6 @@ msgstr ""
 msgid "Deployment Spooled"
 msgstr ""
 
-#: modules/updates/includes/html.inc.php:474
-msgid "Deployment Syncthing"
-msgstr ""
-
 #: modules/updates/includes/html.inc.php:475
 msgid "Deploy Task Scheduled"
 msgstr ""

@@ -142,7 +142,6 @@ function start_a_command($proxy = array(), $activate = true) {
                     'max_clients_per_proxy',
                     'launchAction',
                     'spooling',
-                    'syncthing',
                     'parameterspacquage') as $param) {
                         if ( $param != "spooling"){
                             $params[$param] = $post[$param];
@@ -218,7 +217,6 @@ function start_a_command($proxy = array(), $activate = true) {
                                     $rebootrequired,
                                     $shutdownrequired,
                                     $limit_rate_ko,
-                                    0, // Syncthing param set to 0 because it is a single machine
                                     $params);
 
             header("Location: " . urlStrRedirect("xmppmaster/xmppmaster/viewlogs", array('tab' => $tab,
@@ -303,7 +301,6 @@ function start_a_command($proxy = array(), $activate = true) {
 
                 $parameterspacquage = '';
                 if(in_array("xmppmaster", $_SESSION["modulesList"])) {
-                    $syncthing = (isset($post['syncthing']) && $post['syncthing']) ? 1: 0;
                     if(isset($_POST['polarity'], $_POST['switch_polarity']) ){
                         if($_POST['switch_polarity'] == true){
                             $params['ltitle'] = $_POST['ltitle'];
@@ -320,7 +317,7 @@ function start_a_command($proxy = array(), $activate = true) {
                     }
                     $countmachine = getRestrictedComputersListLen( array('gid' => $deploy_group_id));
 
-                    xmlrpc_update_login_command($_SESSION['login'], $cmd_id, $deploy_group_id ,$countmachine, '', '', $parameterspacquage, 0, 0, 0, $syncthing, $params);
+                    xmlrpc_update_login_command($_SESSION['login'], $cmd_id, $deploy_group_id ,$countmachine, '', '', $parameterspacquage, 0, 0, 0, $params);
                     xmlrpc_update_msc_command($_SESSION['login'], $cmd_id, $limit_rate_ko, $params);
                     // We relaunch the deployment immediately after having published to be able to see it in the audit page
                     xmlrpc_convergence_reschedule($cmd_id);
@@ -390,7 +387,6 @@ function start_a_command($proxy = array(), $activate = true) {
                 exit;
             }
             if(in_array("xmppmaster", $_SESSION["modulesList"])) {
-                $syncthing = (isset($post['syncthing']) && $post['syncthing']) ? 1: 0;
                 $countmachine = getRestrictedComputersListLen( array('gid' => $gid));
                 $parameterspacquage = (quick_get('parameterspacquage')) ? quick_get('parameterspacquage') : '';
                 $rebootrequired = (quick_get('rebootrequired')) ? quick_get('rebootrequired') : 0;
@@ -411,8 +407,7 @@ function start_a_command($proxy = array(), $activate = true) {
                                         $parameterspacquage,
                                         $rebootrequired,
                                         $shutdownrequired,
-                                        $limit_rate_ko,
-                                        $syncthing);
+                                        $limit_rate_ko);
 
                 header("Location: " . urlStrRedirect("xmppmaster/xmppmaster/viewlogs", array('tab' => $tab,
                                                                                     'uuid' => $uuid,

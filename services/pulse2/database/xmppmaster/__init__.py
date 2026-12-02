@@ -57,9 +57,6 @@ from pulse2.database.xmppmaster.schema import (
     Syncthingsync,
     Organization_ad,
     Cluster_resources,
-    Syncthing_ars_cluster,
-    Syncthing_machine,
-    Syncthing_deploy_group,
     Substituteconf,
     Agentsubscription,
     Subscription,
@@ -147,7 +144,6 @@ DEPLOY_LOG_COLUMNS = {
     "grp_id": "group_uuid",
     "login": "login",
     "macadress": "macadress",
-    "syncthing": "syncthing",
 }
 DEPLOY_LOG_DATES = ("start", "startcmd", "endcmd")
 
@@ -241,10 +237,6 @@ class XmppMasterDatabase(DatabaseHelper):
     # ---------------------- function dict from dataset -------------------------
     def _return_dict_from_dataset_mysql(self, resultproxy):
         return [rowproxy._asdict() for rowproxy in resultproxy]
-
-    # =====================================================================
-    # xmppmaster FUNCTIONS deploy syncthing
-    # =====================================================================
 
     # xmppmaster FUNCTIONS FOR SUBSCRIPTION
 
@@ -416,539 +408,6 @@ class XmppMasterDatabase(DatabaseHelper):
             session.flush()
         except Exception as e:
             self.logger.error("\n%s" % (traceback.format_exc()))
-
-    @DatabaseHelper._sessionm
-    def setSyncthing_deploy_group(
-        self,
-        session,
-        namepartage,
-        directory_tmp,
-        packagename,
-        cmd,
-        grp_parent,
-        status="C",
-        dateend=None,
-        deltatime=60,
-    ):
-        try:
-            idpartage = self.search_partage_for_package(packagename)
-            if idpartage == -1:
-                # print "add partage"
-                # il faut cree le partage.
-                new_Syncthing_deploy_group = Syncthing_deploy_group()
-                new_Syncthing_deploy_group.namepartage = namepartage
-                new_Syncthing_deploy_group.directory_tmp = directory_tmp
-                new_Syncthing_deploy_group.cmd = cmd
-                new_Syncthing_deploy_group.status = status
-                new_Syncthing_deploy_group.package = packagename
-                new_Syncthing_deploy_group.grp_parent = grp_parent
-                if dateend is None:
-                    dateend = datetime.now() + timedelta(minutes=deltatime)
-                else:
-                    new_Syncthing_deploy_group.dateend = dateend + timedelta(
-                        minutes=deltatime
-                    )
-                session.add(new_Syncthing_deploy_group)
-                session.commit()
-                session.flush()
-                return new_Syncthing_deploy_group.id
-            else:
-                return idpartage
-        except Exception as e:
-            logger.error(str(e))
-            return -1
-
-    @DatabaseHelper._sessionm
-    def incr_count_transfert_terminate(self, session, iddeploy):
-        sql = """UPDATE xmppmaster.syncthing_deploy_group
-                SET
-                    nbtransfert = nbtransfert + 1
-                WHERE
-                    id = %s;""" % (
-            iddeploy
-        )
-        # print "incr_count_transfert_terminate", sql
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-
-    @DatabaseHelper._sessionm
-    def update_transfert_progress(self, session, progress, iddeploy, jidmachine):
-        """this function update this level progress"""
-        sql = """
-                UPDATE xmppmaster.syncthing_machine
-                        INNER JOIN
-                    syncthing_ars_cluster
-                      ON xmppmaster.syncthing_ars_cluster.id =
-                             xmppmaster.syncthing_machine.fk_arscluster
-                        INNER JOIN
-                    xmppmaster.syncthing_deploy_group
-                      ON xmppmaster.syncthing_deploy_group.id =
-                      xmppmaster.syncthing_ars_cluster.fk_deploy
-                SET
-                    xmppmaster.syncthing_machine.progress = IF(%s>=xmppmaster.syncthing_machine.progress,%s,xmppmaster.syncthing_machine.progress)
-                WHERE
-                    xmppmaster.syncthing_deploy_group.id = %s
-                        AND xmppmaster.syncthing_machine.jidmachine LIKE '%s';""" % (
-            progress,
-            progress,
-            iddeploy,
-            jidmachine,
-        )
-        # print "update_transfert_progress", sql
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-
-    @DatabaseHelper._sessionm
-    def get_ars_for_pausing_syncthing(self, session, nbtransfert=2):
-        sql = """SELECT
-                    xmppmaster.syncthing_deploy_group.id,
-                    xmppmaster.syncthing_ars_cluster.liststrcluster,
-                    xmppmaster.syncthing_deploy_group.directory_tmp,
-                    xmppmaster.syncthing_deploy_group.nbtransfert,
-                    xmppmaster.syncthing_ars_cluster.id
-                FROM
-                    xmppmaster.syncthing_deploy_group
-                        INNER JOIN
-                    xmppmaster.syncthing_ars_cluster
-                      ON
-                         xmppmaster.syncthing_deploy_group.id =
-                         xmppmaster.syncthing_ars_cluster.fk_deploy
-                WHERE
-                    xmppmaster.syncthing_deploy_group.nbtransfert >= %s
-                    and
-                    xmppmaster.syncthing_ars_cluster.keypartage != "pausing";""" % (
-            nbtransfert
-        )
-        # print "get_ars_for_pausing_syncthing"#, sql
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        if result is None:
-            return -1
-        else:
-            re = [y for y in [x for x in result]]
-            for arssyncthing in re:
-                self.update_ars_status(arssyncthing[4], "pausing")
-        return re
-
-    @DatabaseHelper._sessionm
-    def update_ars_status(self, session, idars, keystatus="pausing"):
-        sql = """UPDATE
-                    xmppmaster.syncthing_ars_cluster
-                SET
-                    xmppmaster.syncthing_ars_cluster.keypartage = '%s'
-                WHERE
-                    xmppmaster.syncthing_ars_cluster.id = '%s';""" % (
-            keystatus,
-            idars,
-        )
-        # print "update_ars_status", sql
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-
-    @DatabaseHelper._sessionm
-    def search_partage_for_package(self, session, packagename):
-        result = -1
-        sql = """ SELECT
-                    xmppmaster.syncthing_deploy_group.id
-                FROM
-                    xmppmaster.syncthing_deploy_group
-                WHERE
-                    xmppmaster.syncthing_deploy_group.package LIKE '%s'
-                        AND xmppmaster.syncthing_deploy_group.dateend > DATE_SUB(NOW(), INTERVAL 1 HOUR)
-                limit 1;""" % (
-            packagename
-        )
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        resultat = [x for x in result]
-        if not resultat:
-            return -1
-        else:
-            return resultat[0][0]
-
-    @DatabaseHelper._sessionm
-    def search_ars_cluster_for_package(self, session, idpartage, ars):
-        result = -1
-        sql = """SELECT
-                xmppmaster.syncthing_ars_cluster.id
-                FROM
-                    xmppmaster.syncthing_ars_cluster
-                where xmppmaster.syncthing_ars_cluster.fk_deploy = %s and
-                xmppmaster.syncthing_ars_cluster.liststrcluster like '%s'
-                LIMIT 1;""" % (
-            idpartage,
-            ars,
-        )
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        resultat = [x for x in result]
-        if len(resultat) == 0:
-            return -1
-        else:
-            return resultat[0][0]
-
-    @DatabaseHelper._sessionm
-    def search_ars_master_cluster_(self, session, idpartage, numcluster):
-        result = -1
-        sql = """SELECT DISTINCT xmppmaster.syncthing_ars_cluster.arsmastercluster
-                FROM
-                    xmppmaster.syncthing_ars_cluster
-                where
-                    xmppmaster.syncthing_ars_cluster.fk_deploy = %s
-                      and
-                    xmppmaster.syncthing_ars_cluster.numcluster = %s limit 1;""" % (
-            idpartage,
-            numcluster,
-        )
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        resultat = [x for x in result]
-        countresult = len(resultat)
-
-        if countresult == 0:
-            return ""
-        elif countresult == 1:
-            return resultat[0][0]
-        else:
-            # il y a plusieurs cluster dans le deployement.
-            # il faut donc choisir celui correspondant au cluster
-            ljidars = [x[0] for x in resultat]
-            for jidars in ljidars:
-                # print jidars
-                if self.ars_in_num_cluster(jidars, numcluster):
-                    return jidars
-        return ""
-
-    @DatabaseHelper._sessionm
-    def ars_in_num_cluster(self, session, jidars, numcluster):
-        """
-        test si jidars est dans le cluster number.
-        """
-        sql = """SELECT
-                    id_ars
-                FROM
-                    xmppmaster.has_cluster_ars
-                INNER JOIN
-                    xmppmaster.relayserver
-                        ON xmppmaster.has_cluster_ars.id_ars = xmppmaster.relayserver.id
-                where xmppmaster.relayserver.jid like '%s'
-                  and
-                  xmppmaster.has_cluster_ars.id_cluster= %s;""" % (
-            jidars,
-            numcluster,
-        )
-        # print sql
-
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        resultat = [x for x in result]
-        if resultat:
-            return True
-        else:
-            return False
-
-    @DatabaseHelper._sessionm
-    def setSyncthing_ars_cluster(
-        self,
-        session,
-        numcluster,
-        namecluster,
-        liststrcluster,
-        arsmastercluster,
-        fk_deploy,
-        type_partage="",
-        devivesyncthing="",
-        keypartage="",
-    ):
-        try:
-            # search ars elu if exist for partage
-            arsmasterclusterexist = self.search_ars_master_cluster_(
-                fk_deploy, numcluster
-            )
-            ars_cluster_id = self.search_ars_cluster_for_package(
-                fk_deploy, liststrcluster
-            )
-            if ars_cluster_id == -1:
-                new_Syncthing_ars_cluster = Syncthing_ars_cluster()
-                new_Syncthing_ars_cluster.numcluster = numcluster
-                new_Syncthing_ars_cluster.namecluster = namecluster
-                new_Syncthing_ars_cluster.liststrcluster = liststrcluster
-                if arsmasterclusterexist == "":
-                    new_Syncthing_ars_cluster.arsmastercluster = arsmastercluster
-                else:
-                    new_Syncthing_ars_cluster.arsmastercluster = arsmasterclusterexist
-                new_Syncthing_ars_cluster.keypartage = keypartage
-                new_Syncthing_ars_cluster.fk_deploy = fk_deploy
-                new_Syncthing_ars_cluster.type_partage = type_partage
-                new_Syncthing_ars_cluster.devivesyncthing = devivesyncthing
-                session.add(new_Syncthing_ars_cluster)
-                session.commit()
-                session.flush()
-                return new_Syncthing_ars_cluster.id
-            else:
-                return ars_cluster_id
-        except Exception as e:
-            logger.error(str(e))
-            return -1
-
-    @DatabaseHelper._sessionm
-    def setSyncthing_machine(
-        self,
-        session,
-        jidmachine,
-        jid_relay,
-        cluster,
-        pathpackage,
-        sessionid,
-        start,
-        startcmd,
-        endcmd,
-        command,
-        group_uuid,
-        result,
-        fk_arscluster,
-        syncthing=1,
-        state="",
-        user="",
-        type_partage="",
-        title="",
-        inventoryuuid=None,
-        login=None,
-        macadress=None,
-        comment="",
-    ):
-        try:
-            new_Syncthing_machine = Syncthing_machine()
-            new_Syncthing_machine.jidmachine = jidmachine
-            new_Syncthing_machine.cluster = cluster
-            new_Syncthing_machine.jid_relay = jid_relay
-            new_Syncthing_machine.pathpackage = pathpackage
-            new_Syncthing_machine.state = state
-            new_Syncthing_machine.sessionid = sessionid
-            new_Syncthing_machine.start = start
-            new_Syncthing_machine.startcmd = startcmd
-            new_Syncthing_machine.endcmd = endcmd
-            new_Syncthing_machine.user = user
-            new_Syncthing_machine.command = command
-            new_Syncthing_machine.group_uuid = group_uuid
-            new_Syncthing_machine.result = result
-            new_Syncthing_machine.syncthing = syncthing
-            new_Syncthing_machine.type_partage = type_partage
-            new_Syncthing_machine.title = title
-            new_Syncthing_machine.inventoryuuid = inventoryuuid
-            new_Syncthing_machine.login = login
-            new_Syncthing_machine.macadress = macadress
-            new_Syncthing_machine.comment = comment
-            new_Syncthing_machine.fk_arscluster = fk_arscluster
-            session.add(new_Syncthing_machine)
-            session.commit()
-            session.flush()
-            return new_Syncthing_machine.id
-        except Exception as e:
-            logger.error(str(e))
-            return -1
-
-    @DatabaseHelper._sessionm
-    def stat_syncthing_distributon(self, session, idgrp, idcmd, valuecount=[0, 100]):
-        setvalues = " "
-        if valuecount:
-            setvalues = "AND xmppmaster.syncthing_machine.progress in (%s)" % ",".join(
-                [str(x) for x in valuecount]
-            )
-        sql = """SELECT DISTINCT progress, COUNT(progress)
-                    FROM
-                        xmppmaster.syncthing_machine
-                    WHERE
-                        xmppmaster.syncthing_machine.group_uuid = %s
-                        AND xmppmaster.syncthing_machine.command = %s
-                        """ % (
-            idgrp,
-            idcmd,
-        )
-        sql = sql + setvalues + "\nGROUP BY progress ;"
-
-        # print sql
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        return [(x[0], x[1]) for x in result]
-
-    @DatabaseHelper._sessionm
-    def stat_syncthing_transfert(self, session, idgrp, idcmd):
-        ddistribution = self.stat_syncthing_distributon(idgrp, idcmd)
-        distibution = {"nbvalue": len(
-            ddistribution), "data_dist": ddistribution}
-
-        sql = """SELECT
-                    pathpackage,
-                    COUNT(*) AS nb,
-                    CAST((SUM(xmppmaster.syncthing_machine.progress) / COUNT(*)) AS CHAR) AS progress
-                FROM
-                    xmppmaster.syncthing_machine
-                WHERE
-                    xmppmaster.syncthing_machine.group_uuid = %s
-                        AND xmppmaster.syncthing_machine.command = %s;
-                        """ % (
-            idgrp,
-            idcmd,
-        )
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        re = [x for x in result]
-        re = re[0]
-        if re[0] is None:
-            return {
-                "package": "",
-                "nbmachine": 0,
-                "progresstransfert": 0,
-                "distibution": distibution,
-            }
-        try:
-            progress = int(float(re[2]))
-        except BaseException:
-            progress = 0
-
-        return {
-            "package": re[0],
-            "nbmachine": re[1],
-            "progresstransfert": progress,
-            "distibution": distibution,
-        }
-
-    @DatabaseHelper._sessionm
-    def getnumcluster_for_ars(self, session, jidrelay):
-        sql = (
-            """SELECT
-                    xmppmaster.has_cluster_ars.id_cluster
-                FROM
-                    xmppmaster.relayserver
-                        INNER JOIN
-                    xmppmaster.has_cluster_ars
-                      ON `has_cluster_ars`.`id_ars` = xmppmaster.relayserver.id
-                WHERE
-                    `relayserver`.`jid` LIKE '%s'
-                LIMIT 1;"""
-            % jidrelay
-        )
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        return [x for x in result][0]
-
-    @DatabaseHelper._sessionm
-    def getCluster_deploy_syncthing(self, session, iddeploy):
-        sql = (
-            """SELECT
-                    xmppmaster.syncthing_deploy_group.namepartage,
-                    xmppmaster.syncthing_deploy_group.directory_tmp,
-                    xmppmaster.syncthing_deploy_group.package,
-                    xmppmaster.syncthing_ars_cluster.namecluster,
-                    xmppmaster.syncthing_ars_cluster.arsmastercluster,
-                    xmppmaster.syncthing_ars_cluster.numcluster,
-                    xmppmaster.syncthing_machine.cluster,
-                    xmppmaster.syncthing_deploy_group.grp_parent,
-                    xmppmaster.syncthing_deploy_group.cmd,
-                    xmppmaster.syncthing_deploy_group.id
-                FROM
-                    xmppmaster.syncthing_deploy_group
-                        INNER JOIN
-                    xmppmaster.syncthing_ars_cluster ON xmppmaster.syncthing_deploy_group.id = xmppmaster.syncthing_ars_cluster.fk_deploy
-                        INNER JOIN
-                    xmppmaster.syncthing_machine ON xmppmaster.syncthing_ars_cluster.id = xmppmaster.syncthing_machine.fk_arscluster
-                WHERE
-                    xmppmaster.syncthing_deploy_group.id = %s ;"""
-            % iddeploy
-        )
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        return [y for y in [x for x in result]]
-
-    @DatabaseHelper._sessionm
-    def updateMachine_deploy_Syncthing(
-        self, session, listidmachine, statusold=2, statusnew=3
-    ):
-        if isinstance(listidmachine, (int, str)):
-            listidmachine = [listidmachine]
-        if not listidmachine:
-            return
-        listidmachine = ",".join([str(x) for x in listidmachine])
-
-        sql = """UPDATE
-                    xmppmaster.syncthing_machine
-                SET
-                    xmppmaster.syncthing_machine.syncthing = %s
-                where
-                    syncthing = %s
-                    and
-                    id in (%s);""" % (
-            statusnew,
-            statusold,
-            listidmachine,
-        )
-        # print sql
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-
-    @DatabaseHelper._sessionm
-    def getMachine_deploy_Syncthing(self, session, iddeploy, ars=None, status=None):
-        sql = (
-            """SELECT
-                    xmppmaster.syncthing_machine.sessionid,
-                    xmppmaster.syncthing_machine.jid_relay,
-                    xmppmaster.syncthing_machine.jidmachine,
-                    xmppmaster.machines.keysyncthing,
-                    xmppmaster.syncthing_machine.result,
-                    xmppmaster.syncthing_machine.id
-                FROM
-                    xmppmaster.syncthing_deploy_group
-                        INNER JOIN
-                    xmppmaster.syncthing_ars_cluster
-                            ON xmppmaster.syncthing_deploy_group.id =
-                                xmppmaster.syncthing_ars_cluster.fk_deploy
-                        INNER JOIN
-                    xmppmaster.syncthing_machine
-                            ON xmppmaster.syncthing_ars_cluster.id =
-                                xmppmaster.syncthing_machine.fk_arscluster
-                        INNER JOIN
-                    xmppmaster.machines
-                            ON xmppmaster.machines.uuid_inventorymachine =
-                                xmppmaster.syncthing_machine.inventoryuuid
-                WHERE
-                    xmppmaster.syncthing_deploy_group.id=%s """
-            % iddeploy
-        )
-        if ars is not None:
-            sql = (
-                sql
-                + """
-            and
-            xmppmaster.syncthing_machine.jid_relay like '%s' """
-                % ars
-            )
-        if status is not None:
-            sql = (
-                sql
-                + """
-            and
-            xmppmaster.syncthing_machine.syncthing = %s """
-                % status
-            )
-        sql = sql + ";"
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        return [x for x in result]
 
     # =====================================================================
     # xmppmaster FUNCTIONS synch syncthing
@@ -3325,264 +2784,6 @@ class XmppMasterDatabase(DatabaseHelper):
         return "pause"
 
     @DatabaseHelper._sessionm
-    def clean_syncthing_deploy(self, session, iddeploy, jid_relay):
-        """
-        analyse table deploy syncthing and search the shared folders which must be terminated.
-        """
-        datenow = datetime.datetime.now()
-        sql = (
-            """SELECT
-                    xmppmaster.syncthing_machine.sessionid,
-                    xmppmaster.syncthing_deploy_group.directory_tmp,
-                    xmppmaster.syncthing_machine.jidmachine
-                FROM
-                    xmppmaster.syncthing_deploy_group
-                        INNER JOIN
-                    xmppmaster.syncthing_ars_cluster
-                            ON xmppmaster.syncthing_deploy_group.id =
-                                xmppmaster.syncthing_ars_cluster.fk_deploy
-                        INNER JOIN
-                    xmppmaster.syncthing_machine
-                            ON xmppmaster.syncthing_ars_cluster.id =
-                                xmppmaster.syncthing_machine.fk_arscluster
-                        INNER JOIN
-                    xmppmaster.machines
-                            ON xmppmaster.machines.uuid_inventorymachine =
-                                xmppmaster.syncthing_machine.inventoryuuid
-                WHERE
-                    xmppmaster.syncthing_deploy_group.id=%s """
-            % iddeploy
-        )
-        if jid_relay is not None:
-            sql = (
-                sql
-                + """
-            and
-            xmppmaster.syncthing_machine.jid_relay like '%s'"""
-                % jid_relay
-            )
-        sql = sql + ";"
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        return [x for x in result]
-
-    @DatabaseHelper._sessionm
-    def deploysyncthingxmpp(self, session):
-        """
-        analyse the deploy table and creates the sharing syncthing
-        """
-        # todo: get ARS device
-        datenow = datetime.now()
-        result = (
-            session.query(Deploy)
-            .filter(and_(Deploy.startcmd <= datenow, Deploy.syncthing == 1))
-            .all()
-        )
-        id_deploylist = set()
-        # TODO: search keysyncthing in table machine.
-        session.commit()
-        session.flush()
-        if not result:
-            return list(id_deploylist)
-        list_id_ars = {}
-        list_ars = set()
-        list_cluster = set()
-        # syncthing and set stat to 2
-        self.chang_status_deploy_syncthing(datenow)
-        cluster = self.clusterlistars()
-        # keysyncthing  = getMachinefromjid(jid)
-        cluster_pris_encharge = []
-        gr_pris_en_charge = -1
-        command_pris_en_charge = -1
-
-        for t in result:
-            if t.group_uuid == "":
-                # machine doit faire partie d un grp
-                continue
-            # if command_pris_en_charge == -1:
-            # on deploy qu'une commande sur 1 group a la fois en syncthing
-            # command_pris_en_charge = t.command
-            # gr_pris_en_charge = t.group_uuid
-            # if t.command != command_pris_en_charge or \
-            # t.group_uuid != gr_pris_en_charge:
-            # continue
-            # if t.inventoryuuid.startswith("UUID"):
-            # inventoryid = int(t.inventoryuuid[4:])
-            # else:
-            # inventoryid = int(t.inventoryuuid)
-
-            e = json.loads(t.result)
-            package = os.path.basename(e["path"])
-            # We create the share if it does not exist.
-            id_deploy = self.setSyncthing_deploy_group(
-                t.title,
-                uuid.uuid4(),
-                package,
-                t.command,
-                t.group_uuid,
-                dateend=t.endcmd,
-            )
-            id_deploylist.add(id_deploy)
-            clu = self.clusternum(t.jid_relay)
-            ars_cluster_id = self.setSyncthing_ars_cluster(
-                clu["numcluster"],
-                clu["namecluster"],
-                t.jid_relay,
-                clu["choose"],
-                id_deploy,
-                type_partage="cluster",
-                devivesyncthing="",
-                keypartage="",
-            )
-            cluster = self.clusterlistars()
-            clusterdata = {}
-            for z in cluster:
-                if t.jid_relay in cluster[z]["listarscluster"]:
-                    # on trouve le cluster qui possede ars
-                    clusterdata = cluster[z]
-            self.setSyncthing_machine(
-                t.jidmachine,
-                t.jid_relay,
-                json.dumps(clusterdata),
-                package,
-                t.sessionid,
-                t.start,
-                t.startcmd,
-                t.endcmd,
-                t.command,
-                t.group_uuid,
-                t.result,
-                ars_cluster_id,
-                syncthing=t.syncthing,
-                state=t.state,
-                user=t.user,
-                type_partage="",
-                title=t.title,
-                inventoryuuid=t.inventoryuuid,
-                login=t.login,
-                macadress=t.macadress,
-                comment="%s_%s"
-                % (
-                    t.command,
-                    t.group_uuid,
-                ),
-            )
-
-        return list(id_deploylist)
-
-    @DatabaseHelper._sessionm
-    def clusternum(self, session, jidars):
-        jidars = jidars.split("/")[0]
-        sql = (
-            """SELECT
-                    relayserver.jid,
-                    xmppmaster.has_cluster_ars.id_cluster,
-                    xmppmaster.cluster_ars.name
-                FROM
-                    xmppmaster.relayserver
-                        INNER JOIN
-                    xmppmaster.has_cluster_ars ON xmppmaster.has_cluster_ars.id_ars = xmppmaster.relayserver.id
-                        INNER JOIN
-                    xmppmaster.cluster_ars ON xmppmaster.cluster_ars.id = xmppmaster.has_cluster_ars.id_cluster
-                WHERE
-                    xmppmaster.has_cluster_ars.id_cluster = (SELECT
-                            has_cluster_ars.id_cluster
-                        FROM
-                            xmppmaster.relayserver
-                                INNER JOIN
-                            xmppmaster.has_cluster_ars ON xmppmaster.has_cluster_ars.id_ars = xmppmaster.relayserver.id
-                                INNER JOIN
-                            xmppmaster.cluster_ars ON xmppmaster.cluster_ars.id = xmppmaster.has_cluster_ars.id_cluster
-                        WHERE
-                            relayserver.jid like '%s%%'
-                            AND (`relayserver`.`switchonoff` OR `relayserver`.`mandatory`)
-                            LIMIT 1);"""
-            % jidars
-        )
-        listars = session.execute(sql)
-        session.commit()
-        session.flush()
-        cluster = {"ars": [], "numcluster": -
-                   1, "namecluster": "", "choose": ""}
-        n = 0
-        for z in listars:
-            cluster["ars"].append(z[0])
-            cluster["numcluster"] = z[1]
-            cluster["namecluster"] = z[2]
-            n = n + 1
-        if n != 0:
-            nb = random.randint(0, n - 1)
-            cluster["choose"] = cluster["ars"][nb]
-        return cluster
-
-    @DatabaseHelper._sessionm
-    def clusterlistars(self, session, enabled=1):
-        sql = """SELECT
-            GROUP_CONCAT(`jid`) AS 'listarsincluster',
-            cluster_ars.name AS 'namecluster',
-            cluster_ars.id AS 'numcluster',
-            GROUP_CONCAT(`keysyncthing`) AS 'ksync'
-        FROM
-            xmppmaster.relayserver
-                INNER JOIN
-            xmppmaster.has_cluster_ars ON xmppmaster.has_cluster_ars.id_ars = xmppmaster.relayserver.id
-                INNER JOIN
-            xmppmaster.cluster_ars ON xmppmaster.cluster_ars.id = xmppmaster.has_cluster_ars.id_cluster"""
-
-        if enabled is not None:
-            sql = """%s WHERE
-            `relayserver`.`enabled` = %s
-            AND (`relayserver`.`switchonoff` OR `relayserver`.`mandatory`)           """ % (
-                sql,
-                enabled,
-            )
-
-        sql = sql + " GROUP BY xmppmaster.has_cluster_ars.id_cluster;"
-        listars = session.execute(sql)
-        session.commit()
-        session.flush()
-        cluster = {}
-        for z in listars:
-            if z[3] is None:
-                za = ""
-            else:
-                za = z[3]
-            cluster[z[2]] = {
-                "listarscluster": z[0].split(","),
-                "namecluster": z[1],
-                "numcluster": z[2],
-                "keysyncthing": za.split(","),
-            }
-        return cluster
-
-    @DatabaseHelper._sessionm
-    def chang_status_deploy_syncthing(self, session, datenow=None):
-        if datenow is None:
-            datenow = datetime.now()
-        sql = (
-            """ UPDATE `xmppmaster`.`deploy` SET `syncthing`='2'
-                WHERE `startcmd`<= "%s" and syncthing = 1;"""
-            % datenow
-        )
-        session.execute(sql)
-        session.commit()
-        session.flush()
-
-    @DatabaseHelper._sessionm
-    def change_end_deploy_syncthing(self, session, iddeploy, offsettime=60):
-        dateend = datetime.now() + timedelta(minutes=offsettime)
-        sql = """ UPDATE `xmppmaster`.`syncthing_deploy_group` SET `dateend`=%s
-                WHERE `id`= "%s";""" % (
-            dateend,
-            iddeploy,
-        )
-
-        session.execute(sql)
-        session.commit()
-        session.flush()
-
-    @DatabaseHelper._sessionm
     def update_status_deploy_end(self, session):
         """this function schedued by xmppmaster"""
         datenow = datetime.now()
@@ -3659,7 +2860,6 @@ class XmppMasterDatabase(DatabaseHelper):
             obj["rebootrequired"] = result.rebootrequired
             obj["shutdownrequired"] = result.shutdownrequired
             obj["limit_rate_ko"] = result.bandwidth
-            obj["syncthing"] = result.syncthing
             if result.params_json is not None:
                 try:
                     params_json = json.loads(result.params_json)
@@ -3709,7 +2909,6 @@ class XmppMasterDatabase(DatabaseHelper):
         endcmd=None,
         macadress=None,
         result=None,
-        syncthing=None,
     ):
         """
         parameters
@@ -3753,36 +2952,12 @@ class XmppMasterDatabase(DatabaseHelper):
             new_deploy.title = title
             if result is not None:
                 new_deploy.result = result
-            if syncthing is not None:
-                new_deploy.syncthing = syncthing
             session.add(new_deploy)
             session.commit()
             session.flush()
         except Exception as e:
             logger.error(str(e))
         return new_deploy.id
-
-    @DatabaseHelper._sessionm
-    def deploy_machine_partage_exist(self, session, jidmachine, uidpackage):
-        sql = """SELECT
-                    *
-                FROM
-                    xmppmaster.syncthing_machine
-                        INNER JOIN
-                    xmppmaster.syncthing_ars_cluster ON xmppmaster.syncthing_ars_cluster.id = xmppmaster.syncthing_machine.fk_arscluster
-                        INNER JOIN
-                    xmppmaster.syncthing_deploy_group ON xmppmaster.syncthing_deploy_group.id = xmppmaster.syncthing_ars_cluster.fk_deploy
-                WHERE
-                    xmppmaster.syncthing_machine.jidmachine LIKE '%s'
-                        AND xmppmaster.syncthing_deploy_group.package LIKE '%s'
-                LIMIT 1;""" % (
-            jidmachine,
-            uidpackage,
-        )
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        return [x for x in result][0]
 
     @DatabaseHelper._sessionm
     def addcluster_resources(
@@ -3954,7 +3129,6 @@ class XmppMasterDatabase(DatabaseHelper):
             machine["command"] = query.command
             machine["group_uuid"] = query.group_uuid
             machine["macadress"] = query.macadress
-            machine["syncthing"] = query.syncthing
         except Exception as e:
             logger.error(str(e))
 
@@ -3996,7 +3170,6 @@ class XmppMasterDatabase(DatabaseHelper):
             obj["command"] = t.command
             obj["group_uuid"] = t.group_uuid
             obj["macadress"] = t.macadress
-            obj["syncthing"] = t.syncthing
             arraylist.append(obj)
         ret["objectdeploy"] = arraylist
         return ret
@@ -4764,7 +3937,6 @@ class XmppMasterDatabase(DatabaseHelper):
         rebootrequired,
         shutdownrequired,
         bandwidth,
-        syncthing,
         params,
     ):
         """
@@ -4783,7 +3955,6 @@ class XmppMasterDatabase(DatabaseHelper):
             Reborootired (int): indicates if a restart is required (0 for False, 1 for True).
             ShutdownRequired (int): indicates if a stop is required (0 for False, 1 for True).
             Bandwidth (int): the bandwidth of the command.
-            SYNCTHING (INT): Indicates if SYNCTHING is required (0 for FALSE, 1 for True).
             Params (List or Dict): additional control parameters.
 
         Returns:
@@ -4822,7 +3993,6 @@ class XmppMasterDatabase(DatabaseHelper):
                     existing_logincommand.parameters_deploy = parameterspackage
                 existing_logincommand.rebootrequired = bool(rebootrequired)
                 existing_logincommand.shutdownrequired = bool(shutdownrequired)
-                existing_logincommand.syncthing = bool(syncthing)
                 if isinstance(params, (list, dict)) and len(params) != 0:
                     existing_logincommand.params_json = json.dumps(params)
             else:
@@ -4851,7 +4021,6 @@ class XmppMasterDatabase(DatabaseHelper):
                     ),
                     rebootrequired=bool(rebootrequired),
                     shutdownrequired=bool(shutdownrequired),
-                    syncthing=bool(syncthing),
                     params_json=(
                         json.dumps(params)
                         if isinstance(params, (list, dict)) and len(params) != 0
@@ -4882,7 +4051,6 @@ class XmppMasterDatabase(DatabaseHelper):
         rebootrequired,
         shutdownrequired,
         bandwidth,
-        syncthing,
         params,
     ):
         try:
@@ -4913,7 +4081,6 @@ class XmppMasterDatabase(DatabaseHelper):
 
             login_command.rebootrequired = bool(rebootrequired)
             login_command.shutdownrequired = bool(shutdownrequired)
-            login_command.syncthing = bool(syncthing)
 
             if isinstance(params, dict):
                 if "do_reboot" in params:
@@ -5313,51 +4480,6 @@ class XmppMasterDatabase(DatabaseHelper):
             return self.get_count(deploybyuserlen.filter(Deploy.login == login))
         else:
             return self.get_count(deploybyuserlen)
-
-    @DatabaseHelper._sessionm
-    def syncthingmachineless(self, session, grp, cmd):
-        mach = session.query(
-            Syncthing_machine.jidmachine,
-            Syncthing_machine.progress,
-            Syncthing_machine.startcmd,
-            Syncthing_machine.endcmd,
-            Syncthing_machine.cluster,
-        ).filter(
-            and_(Syncthing_machine.group_uuid == grp,
-                 Syncthing_machine.command == cmd)
-        )
-        result = mach.all()
-        session.commit()
-        session.flush()
-        ret = {"data": []}
-
-        for linemach in result:
-            listchamp = []
-            try:
-                machime = linemach.jidmachine.split("/")[1]
-            except BaseException:
-                machime = linemach.jidmachine
-            try:
-                cluster = json.loads(linemach.cluster)
-                ars = [x.split("@")[0] for x in cluster["listarscluster"]]
-                # clusterlist = ",".join(cluster["listarscluster"])
-                clusterlist = ",".join(ars)
-                nbclustermachine = str(cluster["numcluster"])
-            except BaseException:
-                clusterlist = ""
-                nbclustermachine = ""
-            listchamp.append(clusterlist)
-            listchamp.append(nbclustermachine)
-            listchamp.append(machime)
-            if linemach.progress is None:
-                progress = "000%"
-            else:
-                progress = "%03d%%" % linemach.progress
-            listchamp.append(progress)
-            listchamp.append(str(linemach.startcmd))
-            listchamp.append(str(linemach.endcmd))
-            ret["data"].append(listchamp)
-        return ret
 
     @DatabaseHelper._sessionm
     def getLogxmpp(
@@ -8821,11 +7943,6 @@ class XmppMasterDatabase(DatabaseHelper):
                 if (
                     deploysession.result is None
                     or ("wol" in jsonresult and jsonresult["wol"] == 1)
-                    or (
-                        "advanced" in jsonresult
-                        and "syncthing" in jsonresult["advanced"]
-                        and jsonresult["advanced"]["syncthing"] == 1
-                    )
                 ):
                     jsonbase = {
                         "infoslist": [jsonresult["descriptor"]["info"]],
@@ -9298,7 +8415,10 @@ class XmppMasterDatabase(DatabaseHelper):
     def search_machines_from_state(self, session, state, subdep_user=None):
         dateend = datetime.now()
         sql = """SELECT
-                    *
+                    id, title, jidmachine, jid_relay, pathpackage, state,
+                    sessionid, start, startcmd, endcmd, inventoryuuid, host,
+                    user, command, group_uuid, login, macadress, result,
+                    subdep
                 FROM
                     xmppmaster.deploy
                 WHERE
@@ -9332,8 +8452,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 "group_uuid": t[14],
                 "login": t[15],
                 "macadress": t[16],
-                "syncthing": t[17],
-                "result": t[18],
+                "result": t[17],
             }
             resultlist.append(listresult)
         return resultlist
@@ -9362,7 +8481,10 @@ class XmppMasterDatabase(DatabaseHelper):
 
         try:
             sql = """SELECT
-                        *
+                        id, title, jidmachine, jid_relay, pathpackage, state,
+                        sessionid, start, startcmd, endcmd, inventoryuuid, host,
+                        user, command, group_uuid, login, macadress, result,
+                        subdep
                     FROM
                         xmppmaster.deploy
                     WHERE
@@ -9396,8 +8518,7 @@ class XmppMasterDatabase(DatabaseHelper):
                     "group_uuid": t[14],
                     "login": t[15],
                     "macadress": t[16],
-                    "syncthing": t[17],
-                    "result": t[18],
+                    "result": t[17],
                 }
                 resultlist.append(listresult)
             return resultlist
@@ -9456,44 +8577,6 @@ class XmppMasterDatabase(DatabaseHelper):
             session.flush()
         except Exception as e:
             logger.error(str(e))
-
-    @DatabaseHelper._sessionm
-    def updatedeploytosyncthing(self, session, sessionid, syncthing=1):
-        try:
-            sql = """UPDATE `xmppmaster`.`deploy`
-                     SET `syncthing`='%s'
-                     WHERE `sessionid`='%s';""" % (
-                syncthing,
-                sessionid,
-            )
-            # print sql
-            session.execute(sql)
-            session.commit()
-            session.flush()
-        except Exception as e:
-            logger.error(str(e))
-
-    @DatabaseHelper._sessionm
-    def nbsyncthingdeploy(self, session, grp, cmd):
-        try:
-            sql = """SELECT
-                        COUNT(*) as nb
-                    FROM
-                        deploy
-                    WHERE
-                        group_uuid = %s AND command = %s
-                            AND syncthing > 1;""" % (
-                grp,
-                cmd,
-            )
-            req = session.execute(sql)
-            session.commit()
-            session.flush()
-            ret = [elt for elt in req]
-            return ret[0][0]
-        except Exception as e:
-            logger.error(str(e))
-            return 0
 
     @DatabaseHelper._sessionm
     def getPresencejiduser(self, session, userjid):  # pylint: disable=function-redefined
@@ -10422,95 +9505,6 @@ class XmppMasterDatabase(DatabaseHelper):
         }
 
         return ret
-
-    @DatabaseHelper._sessionm
-    def get_syncthing_deploy_to_clean(self, session):
-        sql = """
-    SELECT
-        distinct xmppmaster.syncthing_deploy_group.id,
-        GROUP_CONCAT(xmppmaster.syncthing_machine.jidmachine) AS jidmachines,
-        GROUP_CONCAT(xmppmaster.syncthing_machine.jid_relay) AS jidrelays,
-        xmppmaster.syncthing_ars_cluster.numcluster,
-        syncthing_deploy_group.directory_tmp
-    FROM
-        xmppmaster.syncthing_deploy_group
-            INNER JOIN
-        xmppmaster.syncthing_ars_cluster
-            ON xmppmaster.syncthing_deploy_group.id = xmppmaster.syncthing_ars_cluster.fk_deploy
-            INNER JOIN
-        xmppmaster.syncthing_machine
-            ON xmppmaster.syncthing_ars_cluster.fk_deploy = xmppmaster.syncthing_deploy_group.id
-    WHERE
-        xmppmaster.syncthing_deploy_group.dateend < NOW()
-    GROUP BY xmppmaster.syncthing_ars_cluster.numcluster; """
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        ret = [
-            {
-                "id": x[0],
-                "jidmachines": x[1],
-                "jidrelays": x[2],
-                "numcluster": x[3],
-                "directory_tmp": x[4],
-            }
-            for x in result
-        ]
-        return ret
-
-    @DatabaseHelper._sessionm
-    def get_ensemble_ars_idem_cluster(self, session, ars_id):
-        sql = (
-            """SELECT
-                    jid, nameserver, keysyncthing
-                FROM
-                    xmppmaster.has_cluster_ars
-                        INNER JOIN
-                    xmppmaster.relayserver ON xmppmaster.has_cluster_ars.id_ars = xmppmaster.relayserver.id
-                WHERE
-                    id_cluster = (SELECT
-                            id_cluster
-                        FROM
-                            xmppmaster.has_cluster_ars
-                        WHERE
-                            id_ars = %s);"""
-            % ars_id
-        )
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        return [
-            {"jid": element[0], "name": element[1], "keysyncthing": element[2]}
-            for element in result
-        ]
-
-    @DatabaseHelper._sessionm
-    def get_list_ars_from_cluster(self, session, cluster=0):
-        sql = (
-            """SELECT jid, nameserver, keysyncthing  FROM xmppmaster.has_cluster_ars
-                INNER JOIN
-                xmppmaster.relayserver
-                    ON xmppmaster.has_cluster_ars.id_ars = xmppmaster.relayserver.id
-                WHERE id_cluster = %s;"""
-            % cluster
-        )
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        return [
-            {"jid": element[0], "name": element[1], "keysyncthing": element[2]}
-            for element in result
-        ]
-
-    @DatabaseHelper._sessionm
-    def refresh_syncthing_deploy_clean(self, session, iddeploy):
-        sql = (
-            """DELETE FROM `xmppmaster`.`syncthing_deploy_group` WHERE  id= %s;"""
-            % iddeploy
-        )
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
 
     @DatabaseHelper._sessionm
     def get_log_status(self, session):

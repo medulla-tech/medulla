@@ -847,14 +847,6 @@ msgstr "Mostrar resultado"
 msgid "Trouble to get the distant plugins"
 msgstr "Problemas para conseguir los plugins distantes"
 
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:362
-msgid "cluster list"
-msgstr "lista de grupos"
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:363
-msgid "cluster nb ars"
-msgstr "grupo nb ars"
-
 #: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:364
 msgid "machine"
 msgstr "máquina"

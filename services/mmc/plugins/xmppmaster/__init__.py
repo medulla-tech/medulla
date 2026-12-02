@@ -433,10 +433,6 @@ class RpcProxy(RpcProxyI):
         )
 
 
-    def syncthingmachineless(grp, cmd):  # pylint: disable=no-self-argument
-        return XmppMasterDatabase().syncthingmachineless(grp, cmd)
-
-
     def getLogxmpp(self,
         start_date, end_date, typelog, action, module, user, how, who, why, headercolumn
     ):
@@ -644,7 +640,6 @@ class RpcProxy(RpcProxyI):
         rebootrequired,
         shutdownrequired,
         limit_rate_ko,
-        syncthing,
         params,
     ):
         return XmppMasterDatabase().addlogincommand(
@@ -658,7 +653,6 @@ class RpcProxy(RpcProxyI):
             rebootrequired,
             shutdownrequired,
             limit_rate_ko,
-            syncthing,
             params,
         )
 
@@ -674,7 +668,6 @@ class RpcProxy(RpcProxyI):
         rebootrequired,
         shutdownrequired,
         limit_rate_ko,
-        syncthing,
         params,
     ):
         return XmppMasterDatabase().update_login_command(
@@ -688,7 +681,6 @@ class RpcProxy(RpcProxyI):
             rebootrequired,
             shutdownrequired,
             limit_rate_ko,
-            syncthing,
             params,
         )
 
@@ -780,10 +772,6 @@ class RpcProxy(RpcProxyI):
 
     def getdeployment(self, command_id, filter="", start=0, limit=-1):
         return XmppMasterDatabase().getdeployment(command_id, filter, start, limit)
-
-
-    def stat_syncthing_transfert(self, group_id, command_id):
-        return XmppMasterDatabase().stat_syncthing_transfert(group_id, command_id)
 
 
     def getstatdeployfromcommandidstartdate(self, command_id, datestart):

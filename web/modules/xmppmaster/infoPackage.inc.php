@@ -301,11 +301,6 @@ $page->setFile("modules/xmppmaster/xmppmaster/ajaxstatusnotlaunched.php");
 $page->setOptions(array("visible" => false, "AJAX" => true));
 $submod->addPage($page);
 
-$page = new Page("ajaxsyncthingmachineless", _T("Transfert syncthing list no transfered", "xmppmaster"));
-$page->setFile("modules/xmppmaster/xmppmaster/ajaxsyncthingmachineless.php");
-$page->setOptions(array("visible" => false, "AJAX" => true));
-$submod->addPage($page);
-
 $page = new Page("switchrelay", _T("Switch Relay", "xmppmaster"));
 $page->setFile("modules/xmppmaster/xmppmaster/relays/switchrelay.php");
 $page->setOptions(array("visible" => false, "noHeader" => true));

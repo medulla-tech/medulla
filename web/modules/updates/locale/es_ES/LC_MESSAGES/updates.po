@@ -139,10 +139,6 @@ msgstr "Despliegue aplazado"
 msgid "Deployment Spooled"
 msgstr "Despliegue en cola"
 
-#: modules/updates/includes/html.inc.php:474
-msgid "Deployment Syncthing"
-msgstr "Despliegue por Syncthing"
-
 #: modules/updates/includes/html.inc.php:475
 msgid "Deploy Task Scheduled"
 msgstr "Despliegue programado"

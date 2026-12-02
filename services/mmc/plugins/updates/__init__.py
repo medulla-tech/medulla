@@ -957,7 +957,7 @@ class RpcProxy(RpcProxyI):
                 if ret["success"]:
                     XmppMasterDatabase().addlogincommand(login, ret["commandid"],
                                                          "", "", "", "", section_parameter,
-                                                         0, 0, 0, 0, {})
+                                                         0, 0, 0, {})
                     result["created"] += 1
                     continue
                 logger.error(f"{action}: {machine['jid']}: {ret['msg']}")

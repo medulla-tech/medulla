@@ -311,6 +311,7 @@ nobase_dist_contrib_DATA = dyngroup/sql/clean-db.sql \
 	xmppmaster/sql/schema-118.sql \
 	xmppmaster/sql/schema-119.sql \
 	xmppmaster/sql/schema-120.sql \
+	xmppmaster/sql/schema-121.sql \
 	kiosk/sql/schema-001.sql \
 	kiosk/sql/schema-002.sql \
 	kiosk/sql/schema-003.sql \

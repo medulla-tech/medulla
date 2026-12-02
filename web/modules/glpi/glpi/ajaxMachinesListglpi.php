@@ -150,14 +150,13 @@ $tooltipLabels = [
     'lastuser'       => _T("Last user connected", 'xmppmaster'),
     'ad_ou_machine'  => _T("AD machine OU", 'xmppmaster'),
     'ad_ou_user'     => _T("AD user OU", 'xmppmaster'),
-    'keysyncthing'   => _T("Syncthing ID", 'xmppmaster'),
 ];
 
 $tooltipGroups = [
     _T("Identity", "xmppmaster")  => ['jid', 'platform', 'archi'],
     _T("Network", "xmppmaster")   => ['ip_xmpp', 'ippublic', 'macaddress', 'subnetxmpp', 'gateway'],
     _T("Agent", "xmppmaster")     => ['agenttype', 'classutil', 'groupdeploy', 'need_reconf', 'kiosk_presence', 'lastuser'],
-    _T("Other", "xmppmaster")     => ['ad_ou_machine', 'ad_ou_user', 'keysyncthing'],
+    _T("Other", "xmppmaster")     => ['ad_ou_machine', 'ad_ou_user'],
 ];
 
 foreach($datas['uuid'] as $uuid) {

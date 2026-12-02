@@ -275,11 +275,6 @@ msgstr ""
 msgid "Last user connected"
 msgstr ""
 
-#: modules/glpi/glpi/ajaxMachinesList.php:235
-#: modules/glpi/glpi/machinesList.php:76
-msgid "Syncthing ID"
-msgstr ""
-
 #: modules/glpi/glpi/ajaxMachinesList.php:236
 #: modules/glpi/glpi/machinesList.php:77
 msgid "Registry keys"
