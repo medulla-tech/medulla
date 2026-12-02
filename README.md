@@ -42,7 +42,7 @@ Our team is available for any questions or demonstration requests.
 - Ubuntu
 - Zorin OS
 - macOS 26.2 or later
-- Android smartphones and tablets (via the MDM module)
+- Android 8.0 or later (smartphones and tablets, via the MDM module)
 
 **Upcoming support:** Debian 13.
 
