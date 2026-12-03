@@ -121,11 +121,7 @@ class Itsmng21(DyngroupDatabaseHelper):
         )
 
         try:
-            self._itsm_ng_version = list(
-                self.db.execute('SELECT value FROM glpi_configs WHERE name = "version"')
-                .fetchone()
-                .values()
-            )[0].replace(" ", "")
+            self._itsm_ng_version = self._first_value('SELECT value FROM glpi_configs WHERE name = "version"').replace(" ", "")
         except:
             return False
 
@@ -161,7 +157,8 @@ class Itsmng21(DyngroupDatabaseHelper):
             pool_size=self.config.dbpoolsize,
         )
         try:
-            self.db.execute('SELECT "\xe9"')
+            with self.db.connect() as conn:
+                conn.execute(text('SELECT "\xe9"'))
             setattr(Itsmng21, "decode", decode_utf8)
             setattr(Itsmng21, "encode", encode_utf8)
         except:
@@ -171,12 +168,7 @@ class Itsmng21(DyngroupDatabaseHelper):
 
         try:
             # use itsmversion as name like this there will be no confusion betweend glpi and itsm
-            self._itsm_ng_version = list(
-                self.db.execute(
-                    'SELECT value FROM glpi_configs WHERE name = "itsmversion"')
-                .fetchone()
-                .values()
-            )[0].replace(" ", "")
+            self._itsm_ng_version = self._first_value('SELECT value FROM glpi_configs WHERE name = "itsmversion"').replace(" ", "")
         except:
             return False
 

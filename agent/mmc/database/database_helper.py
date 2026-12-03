@@ -176,6 +176,12 @@ class DatabaseHelper(Singleton):
             return False
         return True
 
+    def _first_value(self, sql):
+        """Return the first column of the first row of a raw SQL query."""
+        with self.db.connect() as conn:
+            row = conn.execute(text(sql)).fetchone()
+            return list(row._mapping.values())[0]
+
     @property
     def db_version(self):
         with self.db.connect() as conn:

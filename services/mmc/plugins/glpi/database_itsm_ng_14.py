@@ -116,13 +116,7 @@ class Itsmng14(DyngroupDatabaseHelper):
         )
 
         try:
-            self._itsm_ng_version = list(
-                self.db.execute(
-                    'SELECT value FROM glpi_configs WHERE name = "itsmversion"'
-                )
-                .fetchone()
-                .values()
-            )[0].replace(" ", "")
+            self._itsm_ng_version = self._first_value('SELECT value FROM glpi_configs WHERE name = "itsmversion"').replace(" ", "")
         except (OperationalError, AttributeError):
             return False
 
@@ -164,7 +158,8 @@ class Itsmng14(DyngroupDatabaseHelper):
             pool_size=self.config.dbpoolsize,
         )
         try:
-            self.db.execute('SELECT "\xe9"')
+            with self.db.connect() as conn:
+                conn.execute(text('SELECT "\xe9"'))
             setattr(Itsmng14, "decode", decode_utf8)
             setattr(Itsmng14, "encode", encode_utf8)
         except Exception:
@@ -173,17 +168,9 @@ class Itsmng14(DyngroupDatabaseHelper):
             setattr(Itsmng14, "encode", encode_latin1)
 
         try:
-            self._itsm_ng_version = list(
-                self.db.execute("SELECT version FROM glpi_configs").fetchone().values()
-            )[0].replace(" ", "")
+            self._itsm_ng_version = self._first_value("SELECT version FROM glpi_configs").replace(" ", "")
         except OperationalError:
-            self._itsm_ng_version = list(
-                self.db.execute(
-                    'SELECT value FROM glpi_configs WHERE name = "itsmversion"'
-                )
-                .fetchone()
-                .values()
-            )[0].replace(" ", "")
+            self._itsm_ng_version = self._first_value('SELECT value FROM glpi_configs WHERE name = "itsmversion"').replace(" ", "")
 
         self.metadata = MetaData(self.db)
         self.initMappers()
@@ -855,7 +842,8 @@ class Itsmng14(DyngroupDatabaseHelper):
             int count of machines"""
 
         sql = """select count(id) as count_machines from glpi_computers;"""
-        res = self.db.execute(sql)
+        with self.db.connect() as conn:
+            res = conn.execute(text(sql)).fetchall()
         for element in res:
             result = element[0]
         return result
@@ -6709,7 +6697,8 @@ class Itsmng14(DyngroupDatabaseHelper):
         contact = []
         entity = []
         result = []
-        res = self.db.execute(sqlrequest)
+        with self.db.connect() as conn:
+            res = conn.execute(text(sqlrequest)).fetchall()
         for element in res:
             id.append(element.id)
             name.append(element.name)
@@ -6757,7 +6746,8 @@ class Itsmng14(DyngroupDatabaseHelper):
         kb = []
         numkb = []
         result = []
-        res = self.db.execute(sqlrequest)
+        with self.db.connect() as conn:
+            res = conn.execute(text(sqlrequest)).fetchall()
         for element in res:
             uuid_inventory.append(element.uuid_inventory)
             hostname.append(element.hostname)

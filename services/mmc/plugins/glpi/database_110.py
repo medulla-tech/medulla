@@ -168,17 +168,9 @@ class Glpi110(DyngroupDatabaseHelper):
         )
 
         try:
-            self._glpi_version = list(
-                self.db.execute(
-                    "SELECT version FROM glpi_configs").fetchone().values()
-            )[0].replace(" ", "")
+            self._glpi_version = self._first_value("SELECT version FROM glpi_configs").replace(" ", "")
         except OperationalError:
-            self._glpi_version = list(
-                self.db.execute(
-                    'SELECT value FROM glpi_configs WHERE name = "version"')
-                .fetchone()
-                .values()
-            )[0].replace(" ", "")
+            self._glpi_version = self._first_value('SELECT value FROM glpi_configs WHERE name = "version"').replace(" ", "")
 
         if Version(self._glpi_version) >= Version("11.0") and Version(
             self._glpi_version
@@ -214,7 +206,8 @@ class Glpi110(DyngroupDatabaseHelper):
             pool_size=self.config.dbpoolsize,
         )
         try:
-            self.db.execute('SELECT "\xe9"')
+            with self.db.connect() as conn:
+                conn.execute(text('SELECT "\xe9"'))
             setattr(Glpi110, "decode", decode_utf8)
             setattr(Glpi110, "encode", encode_utf8)
         except:
@@ -224,17 +217,9 @@ class Glpi110(DyngroupDatabaseHelper):
             setattr(Glpi110, "encode", encode_latin1)
 
         try:
-            self._glpi_version = list(
-                self.db.execute(
-                    "SELECT version FROM glpi_configs").fetchone().values()
-            )[0].replace(" ", "")
+            self._glpi_version = self._first_value("SELECT version FROM glpi_configs").replace(" ", "")
         except OperationalError:
-            self._glpi_version = list(
-                self.db.execute(
-                    'SELECT value FROM glpi_configs WHERE name = "version"')
-                .fetchone()
-                .values()
-            )[0].replace(" ", "")
+            self._glpi_version = self._first_value('SELECT value FROM glpi_configs WHERE name = "version"').replace(" ", "")
 
         self.metadata = MetaData(self.db)
         self.initMappers()
