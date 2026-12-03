@@ -13,6 +13,7 @@ from sqlalchemy import (
     MetaData,
     func,
     and_,
+    exists,
     desc,
     or_,
     distinct,
@@ -23,7 +24,7 @@ from sqlalchemy import (
 )  # cast, Date, select,
 from sqlalchemy.orm import sessionmaker, load_only
 from sqlalchemy.orm.exc import NoResultFound, MultipleResultsFound
-from sqlalchemy.exc import DBAPIError
+from sqlalchemy.exc import DBAPIError, IntegrityError
 from datetime import datetime, date, timedelta  # date,
 
 # PULSE2 modules
@@ -5514,7 +5515,7 @@ class XmppMasterDatabase(DatabaseHelper):
         nb = self.get_count(deploylog)
         if minimum and maximum:
             deploylog = deploylog.offset(int(minimum)).limit(
-                int(maximim) - int(minimum)  # pylint: disable=undefined-variable
+                int(maximum) - int(minimum)
             )
 
         result = deploylog.all()
@@ -5613,7 +5614,7 @@ class XmppMasterDatabase(DatabaseHelper):
         deploylog = deploylog.order_by(desc(Deploy.id))
 
         nb = self.get_count(deploylog)
-        if minium and maximum:  # pylint: disable=undefined-variable
+        if minimum and maximum:
             deploylog = deploylog.offset(int(minimum)).limit(
                 int(maximum) - int(minimum)
             )
@@ -8196,7 +8197,7 @@ class XmppMasterDatabase(DatabaseHelper):
     @DatabaseHelper._sessionm
     def getPresenceuuidenabled(self, session, uuid, enabled=0):
         return session.query(
-            exists().where(  # pylint: disable=undefined-variable
+            exists().where(
                 and_(
                     Machines.uuid_inventorymachine == uuid, Machines.enabled == enabled
                 )
@@ -12746,8 +12747,8 @@ FROM uptime_machine_summary where entity_id in %s"""%entities
             session.commit()
             session.flush()
             return self.__updatemachine(new_Update_machine)
-        except IntegrityError as e:  # pylint: disable=undefined-variable
-            reason = e.message
+        except IntegrityError as e:
+            reason = str(e)
             # self.logger.error("\n%s" % (traceback.format_exc()))
             if "Duplicate entry" in reason:
                 self.logger.info("%s already in table." % e.params[0])
@@ -12763,7 +12764,7 @@ FROM uptime_machine_summary where entity_id in %s"""%entities
             return None
 
     @DatabaseHelper._sessionm
-    def getUpdate_machine(self, session, status="updating", nblimiti=1000):
+    def getUpdate_machine(self, session, status="updating", nblimit=1000):
         """
         This function is used to retrieve the machines in the pending list
         for update.
@@ -12784,7 +12785,7 @@ FROM uptime_machine_summary where entity_id in %s"""%entities
                             status LIKE '%s'
                         LIMIT %s) AS dt;""" % (
             status,
-            nblimit,  # pylint: disable=undefined-variable
+            nblimit,
         )
 
         machines_jid_for_updating = []
@@ -12792,7 +12793,7 @@ FROM uptime_machine_summary where entity_id in %s"""%entities
 
         result = [x for x in borne][0]
         minid = result[0]
-        maxid = result[0]
+        maxid = result[1]
         if minid is not None:
             sql = """ SELECT
                         jid, ars
