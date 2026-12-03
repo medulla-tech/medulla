@@ -444,8 +444,8 @@ class PkgsDatabase(DatabaseHelper):
             ;
         """
         # --- Execute SQL ---
-        ret = session.execute(sql)
-        ret_count = session.execute("SELECT FOUND_ROWS();")
+        ret = session.execute(text(sql))
+        ret_count = session.execute(text("SELECT FOUND_ROWS();"))
 
         # --- Prepare result ---
         result["count"] = ret_count.first()[0]
@@ -613,9 +613,9 @@ class PkgsDatabase(DatabaseHelper):
                 offset,
             )
 
-            ret = session.execute(sql)
+            ret = session.execute(text(sql))
             sql_count = "SELECT FOUND_ROWS();"
-            ret_count = session.execute(sql_count)
+            ret_count = session.execute(text(sql_count))
             count = ret_count.first()[0]
 
         else:
@@ -861,7 +861,7 @@ class PkgsDatabase(DatabaseHelper):
                 stringfile,
                 bangtring,
             )
-            result = session.execute(sql)
+            result = session.execute(text(sql))
             session.commit()
             session.flush()
             for extension in result:
@@ -1121,7 +1121,7 @@ class PkgsDatabase(DatabaseHelper):
                 uuidpackage,
                 datadata,
             )
-            session.execute(sql)
+            session.execute(text(sql))
             session.commit()
             session.flush()
 
@@ -1153,7 +1153,7 @@ class PkgsDatabase(DatabaseHelper):
                 `syncthingsync`.`date` < DATE_SUB(NOW(), INTERVAL %d SECOND);"""
             % timeseconde
         )
-        session.execute(sql)
+        session.execute(text(sql))
         session.commit()
         session.flush()
 
@@ -1379,7 +1379,7 @@ class PkgsDatabase(DatabaseHelper):
                         WHERE
                             name LIKE 'no_sharing')
                 ORDER BY level;"""
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [x for x in result]
@@ -1464,7 +1464,7 @@ class PkgsDatabase(DatabaseHelper):
             # ─────────────────────────────────────────────
             # Exécution de la requête
             # ─────────────────────────────────────────────
-            result = session.execute(sql)
+            result = session.execute(text(sql))
             session.flush()
 
             # ─────────────────────────────────────────────
@@ -1574,7 +1574,7 @@ class PkgsDatabase(DatabaseHelper):
             # ─────────────────────────────────────────────
             # Exécution de la requête
             # ─────────────────────────────────────────────
-            result = session.execute(sql)
+            result = session.execute(text(sql))
             session.flush()
 
             # ─────────────────────────────────────────────
@@ -1639,7 +1639,7 @@ class PkgsDatabase(DatabaseHelper):
                          AND pkgs.pkgs_rules_global.pkgs_rules_algos_id = 3;"""
                 % objsearch["login"]
             )
-            result = session.execute(sql)
+            result = session.execute(text(sql))
             session.commit()
             session.flush()
             return [x for x in result]
@@ -1819,7 +1819,7 @@ class PkgsDatabase(DatabaseHelper):
                     pkgs.pkgs_shares.enabled = 1;
             """
 
-            result = session.execute(sql)
+            result = session.execute(text(sql))
             session.flush()
 
             # ─────────────────────────────────────────────
@@ -1898,7 +1898,7 @@ class PkgsDatabase(DatabaseHelper):
             logging.getLogger().debug(f"Executing nb_package_in_sharing with {params}")
 
             # Exécution SQL
-            result = session.execute(sql, params).fetchone()
+            result = session.execute(text(sql), params).fetchone()
 
             # Commit après lecture (flush suffirait, mais on garde cohérence avec ton code)
             session.flush()
@@ -1943,7 +1943,7 @@ class PkgsDatabase(DatabaseHelper):
                         uuid = '%s';"""
                 % uuid
             )
-            result = session.execute(sql)
+            result = session.execute(text(sql))
             session.commit()
             session.flush()
             ret = self._return_dict_from_dataset_mysql(result)
@@ -2000,7 +2000,7 @@ class PkgsDatabase(DatabaseHelper):
                     pkgs.packages.uuid;
             """
 
-            result = session.execute(sql, {"uuid": uuid}).mappings().first()
+            result = session.execute(text(sql), {"uuid": uuid}).mappings().first()
             session.commit()
 
             if not result:
@@ -2054,7 +2054,7 @@ class PkgsDatabase(DatabaseHelper):
                 ORDER BY pkgs.pkgs_rules_local.order;""" % (
             loginname
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         ret = []

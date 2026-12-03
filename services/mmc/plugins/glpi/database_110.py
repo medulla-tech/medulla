@@ -980,7 +980,7 @@ class Glpi110(DyngroupDatabaseHelper):
             int count of machines"""
 
         sql = """select count(id) as count_machines from glpi_computers;"""
-        res = session.execute(sql)
+        res = session.execute(text(sql))
         for element in res:
             result = element[0]
         return result
@@ -7555,7 +7555,7 @@ class Glpi110(DyngroupDatabaseHelper):
         contact = []
         entity = []
         result = []
-        res = session.execute(sqlrequest)
+        res = session.execute(text(sqlrequest))
         for element in res:
             id.append(element.id)
             name.append(element.name)
@@ -7649,7 +7649,7 @@ class Glpi110(DyngroupDatabaseHelper):
             LIMIT 1
         """
 
-        row = session.execute(sqlrequest, {"name": name}).fetchone()
+        row = session.execute(text(sqlrequest), {"name": name}).fetchone()
 
         def safe(v):
             if v is None:
@@ -7699,7 +7699,7 @@ class Glpi110(DyngroupDatabaseHelper):
             WHERE gu.name = :name
             LIMIT 1
         """
-        row = session.execute(sql, {"name": name}).fetchone()
+        row = session.execute(text(sql), {"name": name}).fetchone()
         return row.nameprofil or "" if row else ""
 
     @DatabaseHelper._sessionm
@@ -7718,11 +7718,11 @@ class Glpi110(DyngroupDatabaseHelper):
             roots = [int(x) for x in id if x is not None]
         else:
             row = session.execute(
-                """
+                text("""
                 SELECT id
                 FROM glpi_entities
                 WHERE id = :rid
-                """,
+                """),
                 {"rid": int(id)}
             ).fetchone()
             if not row:
@@ -7748,11 +7748,11 @@ class Glpi110(DyngroupDatabaseHelper):
         while frontier:
             placeholders, params = build_in_clause(frontier, "ids")
             children = session.execute(
-                f"""
+                text(f"""
                 SELECT id
                 FROM glpi_entities
                 WHERE entities_id IN ({placeholders})
-                """,
+                """),
                 params
             ).fetchall()
 
@@ -7806,12 +7806,12 @@ class Glpi110(DyngroupDatabaseHelper):
         placeholders, params = build_in_clause(entity_ids, "eids")
 
         rows = session.execute(
-            f"""
+            text(f"""
             SELECT DISTINCT pu.users_id AS user_id
             FROM glpi_profiles_users pu
             WHERE pu.entities_id IN ({placeholders})
             ORDER BY pu.users_id
-            """,
+            """),
             params
         ).fetchall()
 
@@ -7854,12 +7854,12 @@ class Glpi110(DyngroupDatabaseHelper):
         placeholders, params = build_in_clause(entity_ids, "eids")
 
         rows = session.execute(
-            f"""
+            text(f"""
             SELECT DISTINCT c.id AS computer_id
             FROM glpi_computers c
             WHERE c.entities_id IN ({placeholders})
             ORDER BY c.id
-            """,
+            """),
             params
         ).fetchall()
 
@@ -7959,7 +7959,7 @@ class Glpi110(DyngroupDatabaseHelper):
 
         # --- Count total ---
         sql_count = f"SELECT COUNT(*) AS total FROM ({sql_base}) t"
-        total_count = session.execute(sql_count, {"filter": f"%{filter}%"} if filter else {}).scalar()
+        total_count = session.execute(text(sql_count), {"filter": f"%{filter}%"} if filter else {}).scalar()
 
         # --- Pagination ---
         sql_request = sql_base
@@ -7970,7 +7970,7 @@ class Glpi110(DyngroupDatabaseHelper):
             sql_request += f" LIMIT {limit} OFFSET {start}"
 
         # --- Execution ---
-        res = session.execute(sql_request, params)
+        res = session.execute(text(sql_request), params)
 
         # Fonction safe
         def safe(v):
@@ -8031,7 +8031,7 @@ class Glpi110(DyngroupDatabaseHelper):
                 api_token_date = NOW()
             WHERE id = :uid
         """)
-        res = session.execute(sql, {"tok": token, "uid": int(user_id)})
+        res = session.execute(text(sql), {"tok": token, "uid": int(user_id)})
         if res.rowcount != 1:
             raise RuntimeError(f"Echec MAJ api_token pour user #{user_id}")
         session.commit()
@@ -8194,7 +8194,7 @@ class Glpi110(DyngroupDatabaseHelper):
         LIMIT 1
         """
 
-        row = session.execute(sqlrequest, params).fetchone()
+        row = session.execute(text(sqlrequest), params).fetchone()
         if not row:
             return {}
 
@@ -8241,7 +8241,7 @@ class Glpi110(DyngroupDatabaseHelper):
             "id_entity": id_entity
         }
 
-        row = session.execute(sqlrequest, params).fetchone()
+        row = session.execute(text(sqlrequest), params).fetchone()
 
         if not row:
             return {}
@@ -8341,7 +8341,7 @@ class Glpi110(DyngroupDatabaseHelper):
             sqlrequest += f" AND ge.id IN ({placeholders})"
 
         # Exécution de la requête SQL
-        res = session.execute(sqlrequest)
+        res = session.execute(text(sqlrequest))
 
         # Fonction utilitaire pour remplacer None par ""
         def safe(v):
@@ -8414,7 +8414,7 @@ class Glpi110(DyngroupDatabaseHelper):
         kb = []
         numkb = []
         result = []
-        res = session.execute(sqlrequest)
+        res = session.execute(text(sqlrequest))
         for element in res:
             uuid_inventory.append(element.uuid_inventory)
             hostname.append(element.hostname)
@@ -8719,7 +8719,7 @@ class Glpi110(DyngroupDatabaseHelper):
         if plugin_name != "":
             where_clause = "where directory = '%s'" % plugin_name
         query = session.execute(
-            """select id, directory, name, state from glpi_plugins %s""" % where_clause
+            text("""select id, directory, name, state from glpi_plugins %s""" % where_clause)
         )
 
         result = {}
@@ -9137,7 +9137,7 @@ where concat("UUID", c.id) = "%s"
 %s
 """%(machine_uuid, filter_software, filter_version, filter_manufacturer)
 
-        res = session.execute(sql)
+        res = session.execute(text(sql))
         if res == None:
             return []
 
