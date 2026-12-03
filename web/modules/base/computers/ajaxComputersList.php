@@ -169,8 +169,14 @@ function join_value($n)
 $_GET['groupname'] = isset($_GET['groupname']) ? $_GET['groupname'] : null;
 if (in_array("dyngroup", $_SESSION["modulesList"]) and in_array("glpi", $_SESSION["modulesList"]) and isset($_GET['gid'])) {
     // Custom inventory export (choose the inventory sections)
-    $exportUrl = urlStr("base/computers/inventory_export", array('gid' => $_GET['gid'], 'groupname' => $_GET['groupname']));
-?><a href="#" title="<?php echo _T("Csv export", "dyngroup"); ?>" onclick="PopupWindow(event, '<?php echo htmlspecialchars($exportUrl, ENT_QUOTES, 'UTF-8'); ?>'); return false;"><img src='img/actions/csvexport.svg' alt='export csv' width='25' height='25' /></a>
+    // urlStr(..., false): raw "&" separators, escaped once below by htmlspecialchars
+    // (urlStr() already returns "&amp;" by default, which was escaped twice).
+    $exportUrl = urlStr("base/computers/inventory_export", array('gid' => $_GET['gid'], 'groupname' => $_GET['groupname']), false);
+    // Rendered like the group toolbar action (ul.action li.csv) so that it gets
+    // the same icon and the same green color filter as the other action icons.
+?><ul class="action action-left">
+    <li class="csv"><a href="#" title="<?php echo _T("Csv export", "dyngroup"); ?>" onclick="PopupWindow(event, '<?php echo htmlspecialchars($exportUrl, ENT_QUOTES, 'UTF-8'); ?>'); return false;">&nbsp;</a></li>
+</ul>
 <?php } ?>
 
 <style type="text/css">

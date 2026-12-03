@@ -674,6 +674,11 @@ ul.action {
   line-height: 41px;
 }
 
+/* Action list aligned on the left (e.g. CSV export under a computers list) */
+ul.action.action-left {
+  float: left;
+}
+
 ul.action li {
   font-size: 11px;
   color: var(--color-text-light);
