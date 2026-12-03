@@ -89,6 +89,7 @@ import random
 import copy
 from sqlalchemy.ext.automap import automap_base
 import re
+from mmc.database.sqlalchemy_session import bind_metadata
 
 class ProcedureError(Exception):
     """Exception levée en cas d'erreur lors de l'appel d'une procédure stockée."""
@@ -191,7 +192,8 @@ class XmppMasterDatabase(DatabaseHelper):
         )
         if not self.db_check():
             return False
-        self.metadata = MetaData(self.db)
+        self.metadata = MetaData()
+        bind_metadata(self.metadata, self.db)
         Base = automap_base()
         Base.prepare(autoload_with=self.db)
         # add table auto_base

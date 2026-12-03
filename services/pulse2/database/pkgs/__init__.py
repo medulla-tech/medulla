@@ -26,7 +26,7 @@ from sqlalchemy import (
     bindparam,
 )
 from sqlalchemy.orm import registry
-from mmc.database.sqlalchemy_session import create_session
+from mmc.database.sqlalchemy_session import bind_metadata, create_session
 from sqlalchemy.exc import NoSuchTableError, SQLAlchemyError
 from sqlalchemy.ext.automap import automap_base
 import pprint
@@ -109,7 +109,8 @@ class PkgsDatabase(DatabaseHelper):
         )
         if not self.db_check():
             return False
-        self.metadata = MetaData(self.db)
+        self.metadata = MetaData()
+        bind_metadata(self.metadata, self.db)
 
         Base = automap_base()
         Base.prepare(autoload_with=self.db)

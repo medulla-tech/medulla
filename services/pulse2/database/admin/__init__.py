@@ -20,6 +20,7 @@ from typing import List, Dict, Any
 import logging
 import json
 import re
+from mmc.database.sqlalchemy_session import bind_metadata
 
 logger = logging.getLogger()
 
@@ -77,7 +78,8 @@ class AdminDatabase(DatabaseHelper):
 
         try:
             # Prepare metadata and automap base for SQLAlchemy
-            self.metadata = MetaData(self.db)
+            self.metadata = MetaData()
+            bind_metadata(self.metadata, self.db)
             Base = automap_base()
             Base.prepare(autoload_with=self.db)
         except Exception as e:

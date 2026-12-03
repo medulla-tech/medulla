@@ -24,6 +24,7 @@ import os
 
 from mmc.plugins.xmppmaster.master.lib.utils import name_random
 from mmc.plugins.xmppmaster.master.agentmaster import send_message_json
+from mmc.database.sqlalchemy_session import bind_metadata
 
 logger = logging.getLogger()
 
@@ -45,7 +46,8 @@ class MasteringDatabase(DatabaseHelper):
         print(self.makeConnectionPath())
         if not self.db_check():
             return False
-        self.metadata = MetaData(self.db)
+        self.metadata = MetaData()
+        bind_metadata(self.metadata, self.db)
         if not self.initMappersCatchException():
             self.session = None
             return False

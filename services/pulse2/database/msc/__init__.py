@@ -33,7 +33,7 @@ from sqlalchemy import (
     bindparam
 )
 from sqlalchemy.orm import registry, relationship
-from mmc.database.sqlalchemy_session import create_session
+from mmc.database.sqlalchemy_session import bind_metadata, create_session
 from sqlalchemy.exc import NoSuchTableError, TimeoutError
 from sqlalchemy.orm.exc import NoResultFound
 from sqlalchemy.ext.automap import automap_base
@@ -92,7 +92,8 @@ class MscDatabase(DatabaseHelper):
         )
         if not self.db_check():
             return False
-        self.metadata = MetaData(self.db)
+        self.metadata = MetaData()
+        bind_metadata(self.metadata, self.db)
 
         Base = automap_base()
         Base.prepare(autoload_with=self.db)

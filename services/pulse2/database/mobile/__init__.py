@@ -17,6 +17,7 @@ import json
 import time
 import requests
 import hashlib
+from mmc.database.sqlalchemy_session import bind_metadata
 
 
 
@@ -81,7 +82,8 @@ class MobileDatabase(DatabaseHelper):
 
         try:
             # Prepare metadata and automap base for SQLAlchemy
-            self.metadata = MetaData(self.db)
+            self.metadata = MetaData()
+            bind_metadata(self.metadata, self.db)
             automap = automap_base(metadata=self.metadata)
             automap.prepare(autoload_with=self.db)
             logger.info(f"Tables mappées automatiquement : {list(automap.classes.keys())}")

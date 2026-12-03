@@ -38,7 +38,7 @@ from sqlalchemy import (
 )
 from sqlalchemy import text
 from sqlalchemy.orm import registry, relationship, load_only
-from mmc.database.sqlalchemy_session import create_session
+from mmc.database.sqlalchemy_session import bind_metadata, create_session
 from sqlalchemy.sql.expression import alias as sa_exp_alias
 from sqlalchemy.exc import InvalidRequestError
 from sqlalchemy.ext.automap import automap_base
@@ -89,7 +89,8 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             pool_recycle=self.config.dbpoolrecycle,
             pool_size=self.config.dbpoolsize,
         )
-        self.metadata = MetaData(self.db)
+        self.metadata = MetaData()
+        bind_metadata(self.metadata, self.db)
 
         Base = automap_base()
         Base.prepare(autoload_with=self.db)

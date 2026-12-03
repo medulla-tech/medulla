@@ -29,7 +29,7 @@ from sqlalchemy import (
     distinct,
 )
 from sqlalchemy.orm import registry
-from mmc.database.sqlalchemy_session import create_session
+from mmc.database.sqlalchemy_session import bind_metadata, create_session
 
 # standard modules
 import time
@@ -90,7 +90,8 @@ class Inventory(DyngroupDatabaseHelper):
             pool_size=self.config.dbpoolsize,
             echo=False,
         )
-        self.metadata = MetaData(self.db)
+        self.metadata = MetaData()
+        bind_metadata(self.metadata, self.db)
         if not self.initMappersCatchException():
             return False
         self.metadata.create_all(self.db)

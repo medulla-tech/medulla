@@ -18,7 +18,7 @@ import threading
 
 # SqlAlchemy
 from sqlalchemy.orm import registry, relationship
-from mmc.database.sqlalchemy_session import create_session
+from mmc.database.sqlalchemy_session import bind_metadata, create_session
 from sqlalchemy import (
     Table,
     Column,
@@ -91,7 +91,7 @@ class AuditWriterDB(Singleton, AuditWriterI):
         self.db = db
 
         self.metadata = MetaData()
-        self.metadata.bind = db
+        bind_metadata(self.metadata, db)
         self._initTableVersion()
         mapper_registry.map_imperatively(Version, self.version_table)
 

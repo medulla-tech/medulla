@@ -40,7 +40,7 @@ from sqlalchemy import (
 )
 
 from sqlalchemy.orm import registry, relationship, class_mapper
-from mmc.database.sqlalchemy_session import create_session
+from mmc.database.sqlalchemy_session import bind_metadata, create_session
 
 try:
     from sqlalchemy.sql.expression import ColumnOperators
@@ -175,7 +175,9 @@ class Itsmng14(DyngroupDatabaseHelper):
         except OperationalError:
             self._itsm_ng_version = self._first_value('SELECT value FROM glpi_configs WHERE name = "itsmversion"').replace(" ", "")
 
-        self.metadata = MetaData(self.db)
+        self.metadata = MetaData()
+
+        bind_metadata(self.metadata, self.db)
         self.initMappers()
         self.logger.info("Itsm-ng is in version %s" % (self.glpi_version))
         self.metadata.create_all(self.db)

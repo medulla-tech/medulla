@@ -34,7 +34,7 @@ from sqlalchemy import (
     literal,
 )
 from sqlalchemy.orm import registry, relationship
-from mmc.database.sqlalchemy_session import create_session
+from mmc.database.sqlalchemy_session import bind_metadata, create_session
 from sqlalchemy.exc import NoSuchTableError
 from mmc.support.apirest.glpi import GLPIClient, GLPIClientApiV1, GLPIAPIError
 
@@ -224,7 +224,9 @@ class Glpi110(DyngroupDatabaseHelper):
         except OperationalError:
             self._glpi_version = self._first_value('SELECT value FROM glpi_configs WHERE name = "version"').replace(" ", "")
 
-        self.metadata = MetaData(self.db)
+        self.metadata = MetaData()
+
+        bind_metadata(self.metadata, self.db)
         self.initMappers()
         self.logger.info("Glpi is in version %s" % (self.glpi_version))
         self.metadata.create_all(self.db)

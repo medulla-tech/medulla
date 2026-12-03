@@ -29,6 +29,7 @@ from mmc.database.database_helper import DatabaseHelper
 import logging
 import json
 import time
+from mmc.database.sqlalchemy_session import bind_metadata
 
 
 class UrbackupDatabase(DatabaseHelper):
@@ -52,7 +53,8 @@ class UrbackupDatabase(DatabaseHelper):
         )
         if not self.db_check():
             return False
-        self.metadata = MetaData(self.db)
+        self.metadata = MetaData()
+        bind_metadata(self.metadata, self.db)
 
         Base = automap_base()
         Base.prepare(autoload_with=self.db)

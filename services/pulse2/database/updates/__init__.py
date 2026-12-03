@@ -23,6 +23,7 @@ from pulse2.database.xmppmaster import (
 import logging
 import json
 import re
+from mmc.database.sqlalchemy_session import bind_metadata
 
 logger = logging.getLogger()
 
@@ -815,7 +816,8 @@ class UpdatesDatabase(DatabaseHelper):
 
         if not self.db_check():
             return False
-        self.metadata = MetaData(self.db)
+        self.metadata = MetaData()
+        bind_metadata(self.metadata, self.db)
 
         if not self.initMappersCatchException():
             self.session = None

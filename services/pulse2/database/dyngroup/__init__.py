@@ -23,7 +23,7 @@ from sqlalchemy import (
     or_,
 )
 from sqlalchemy.orm import registry, relationship
-from mmc.database.sqlalchemy_session import create_session
+from mmc.database.sqlalchemy_session import bind_metadata, create_session
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.automap import automap_base
 
@@ -59,7 +59,8 @@ class DyngroupDatabase(DatabaseHelper):
                 pool_recycle=self.config.dbpoolrecycle,
                 pool_size=self.config.dbpoolsize,
             )
-            self.metadata = MetaData(self.db)
+            self.metadata = MetaData()
+            bind_metadata(self.metadata, self.db)
 
             Base = automap_base()
             Base.prepare(autoload_with=self.db)

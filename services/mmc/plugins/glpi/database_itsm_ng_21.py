@@ -41,7 +41,7 @@ from sqlalchemy import (
 )
 
 from sqlalchemy.orm import registry, relationship, class_mapper
-from mmc.database.sqlalchemy_session import create_session
+from mmc.database.sqlalchemy_session import bind_metadata, create_session
 from sqlalchemy.exc import NoSuchTableError, NoInspectionAvailable
 from mmc.support.apirest.glpi import GLPIClient, GLPIClientApiV1, GLPIAPIError
 
@@ -175,7 +175,9 @@ class Itsmng21(DyngroupDatabaseHelper):
         except:
             return False
 
-        self.metadata = MetaData(self.db)
+        self.metadata = MetaData()
+
+        bind_metadata(self.metadata, self.db)
         self.initMappers()
         self.logger.info("Itsm-ng is in version %s" % (self.glpi_version))
         self.metadata.create_all(self.db)

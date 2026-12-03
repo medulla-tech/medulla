@@ -49,6 +49,7 @@ from pulse2.database.reflex.schema import (
     CHANNEL_TYPES,
     CONFIG_CHANGE_SCOPES,
 )
+from mmc.database.sqlalchemy_session import bind_metadata
 
 logger = logging.getLogger()
 
@@ -2182,10 +2183,11 @@ class ReflexDatabase(DatabaseHelper):
         )
         if not self.db_check():
             return False
-        self.metadata = MetaData(self.db)
+        self.metadata = MetaData()
+        bind_metadata(self.metadata, self.db)
 
         # The tables are created by the SQL scripts of contrib/reflex/sql.
-        ReflexSchemaBase.metadata.bind = self.db
+        bind_metadata(ReflexSchemaBase.metadata, self.db)
 
         if not self.initMappersCatchException():
             self.session = None

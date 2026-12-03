@@ -11,6 +11,7 @@ from pulse2.database.security.schema import Cve, SoftwareCve, Scan
 from pulse2.managers.group import ComputerGroupManager
 import logging
 import re
+from mmc.database.sqlalchemy_session import bind_metadata
 
 logger = logging.getLogger()
 
@@ -224,11 +225,12 @@ class SecurityDatabase(DatabaseHelper):
         )
         if not self.db_check():
             return False
-        self.metadata = MetaData(self.db)
+        self.metadata = MetaData()
+        bind_metadata(self.metadata, self.db)
 
         # Import schema Base and bind it to the engine
         from pulse2.database.security.schema import Base as SchemaBase
-        SchemaBase.metadata.bind = self.db
+        bind_metadata(SchemaBase.metadata, self.db)
 
         if not self.initMappersCatchException():
             self.session = None
