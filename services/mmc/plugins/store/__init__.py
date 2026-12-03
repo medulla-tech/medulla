@@ -641,7 +641,7 @@ def _sync_packages():
                 if conf_exists and xmppdeploy_exists:
                     synced += 1
                     logger.info(f"Synced package {uuid} ({name})")
-                    synced_packages.append((uuid, name, local_path))
+                    synced_packages.append((uuid, name, local_path, result['version_changed']))
                 else:
                     errors.append(f"{uuid}: Package files missing after download")
             else:
@@ -673,8 +673,8 @@ def _sync_packages():
             errors.append(f"Regeneration failed: {e}")
 
     # 8. Convergences follow the software name and version of the package
-    for uuid, name, local_path in synced_packages:
-        _update_convergence_groups(uuid, name, local_path)
+    for uuid, name, local_path, version_changed in synced_packages:
+        _update_convergence_groups(uuid, name, local_path, version_changed)
 
     return {
         'success': len(errors) == 0,
@@ -826,10 +826,10 @@ def _download_package(config, remote_pkg, local_path):
         except OSError as e:
             logger.warning(f"Could not remove obsolete file {obsolete_file}: {e}")
 
-    return {'success': True}
+    return {'success': True, 'version_changed': version_changed}
 
-def _update_convergence_groups(uuid, name, local_path):
-    """Set the convergences of a package on the software of its conf.json, then reschedule them"""
+def _update_convergence_groups(uuid, name, local_path, reschedule):
+    """Set the convergences of a package on the software of its conf.json"""
     try:
         from mmc.plugins.dyngroup.database import DyngroupDatabase
         from mmc.plugins.msc import convergence_reschedule_one
@@ -846,6 +846,8 @@ def _update_convergence_groups(uuid, name, local_path):
         if updated:
             logger.info(f"Package {name} now in version {conf.get('version')}: "
                         f"{updated} convergence groups updated")
+        # A new version is deployed at once; a new convergence has just been.
+        if updated and reschedule:
             for command in DyngroupDatabase().get_active_convergence_commands(uuid):
                 convergence_reschedule_one(command['cmd_id'])
     except Exception as e:
