@@ -185,9 +185,30 @@ move_agent() {
         mv -f "${src}" "$2"
         chown syncthing:nogroup "$2"
         chmod 666 "$2"
-    else
-        echo "WARNING: no file matching $1"
+        return 0
     fi
+    return 1
+}
+
+# needs_regen <windows agent> <linux agent> <macOS agent> <macOS attempt marker>
+# Returns 0 when the agents must be (re)generated:
+#   - forced, or
+#   - the Windows or Linux agent is missing or older than agentversion, or
+#   - the macOS agent is missing or older than agentversion, unless its build
+#     already failed since the last agentversion change (marker): a server that
+#     cannot build the macOS agent does not regenerate everything at each run.
+needs_regen() {
+    local win=$1 lin=$2 mac=$3 marker=$4
+    [[ "${FORCED}" == "force" ]] && return 0
+    if [[ ! -e "${win}" || ! -e "${lin}" || "${win}" -ot "${AGENTVERSION_FILE}" || "${lin}" -ot "${AGENTVERSION_FILE}" ]]; then
+        return 0
+    fi
+    if [[ ! -e "${mac}" || "${mac}" -ot "${AGENTVERSION_FILE}" ]]; then
+        if [[ ! -e "${marker}" || "${marker}" -ot "${AGENTVERSION_FILE}" ]]; then
+            return 0
+        fi
+    fi
+    return 1
 }
 
 # ---------------------------------------------------------------------------
@@ -197,14 +218,22 @@ generate_untagged_agent() {
     echo "# Processing untagged agent (root entity)"
     local win_latest=${CLIENTS}/win/Medulla-Agent-windows-FULL-latest.exe
     local lin_latest=${CLIENTS}/lin/Medulla-Agent-linux-MINIMAL-latest.sh
-    if [[ "${FORCED}" == "force" ]] || [[ ! -e "${win_latest}" ]] || [[ ! -e "${lin_latest}" ]] || [[ "${win_latest}" -ot "${AGENTVERSION_FILE}" ]]; then
+    local mac_latest=${CLIENTS}/mac/Medulla-Agent-mac-arm64-latest.pkg
+    local mac_marker=${CLIENTS}/mac/.medulla-mac-attempt
+    if needs_regen "${win_latest}" "${lin_latest}" "${mac_latest}" "${mac_marker}"; then
         # An explicit empty tag is required: without it, generate-pulse-agent.sh
         # would reuse the tag of the last tagged generation (.generation_options)
         ${CLIENTS}/generate-pulse-agent.sh --inventory-tag= >> "${LOGFILE}" 2>&1
         local gen_status=$?
-        if [[ ${gen_status} -ne 0 || ! -e "${win_latest}" ]]; then
-            echo "ERROR: Unable to generate the untagged agent"
+        if [[ ! -e "${win_latest}" || ! -e "${lin_latest}" || "${win_latest}" -ot "${AGENTVERSION_FILE}" ]]; then
+            echo "ERROR: Unable to generate the untagged agent (status ${gen_status}), see ${LOGFILE}"
             return 1
+        fi
+        if [[ ! -e "${mac_latest}" || "${mac_latest}" -ot "${AGENTVERSION_FILE}" ]]; then
+            touch "${mac_marker}"
+            echo "WARNING: macOS untagged agent not generated (status ${gen_status}), see ${LOGFILE}"
+        else
+            rm -f "${mac_marker}"
         fi
         echo "Untagged agent generated"
     else
@@ -308,21 +337,30 @@ generate_tagged_agent() {
         mkdir -p "${out}"
         chmod 755 "${out}"
     fi
-    # Generate agent if
-    # 1. it does not exist or
-    # 2. is forced to be regenerated or
-    # 3. Medulla-Agent-windows-FULL-latest.exe is older than the last change in agentversion
-    if [[ "${FORCED}" == "force" ]] || [[ ! -f "${out}/Medulla-Agent-windows-FULL-latest.exe" ]] || [[ ! -f "${out}/Medulla-Agent-linux-MINIMAL-latest.sh" ]] || [[ "${out}/Medulla-Agent-windows-FULL-latest.exe" -ot "${AGENTVERSION_FILE}" ]]; then
+    local win=${out}/Medulla-Agent-windows-FULL-latest.exe
+    local lin=${out}/Medulla-Agent-linux-MINIMAL-latest.sh
+    local mac=${out}/Medulla-Agent-mac-arm64-latest.pkg
+    local mac_marker=${out}/.medulla-mac-attempt
+    if needs_regen "${win}" "${lin}" "${mac}" "${mac_marker}"; then
         ${CLIENTS}/generate-pulse-agent.sh --inventory-tag="${tag_name}" >> "${LOGFILE}" 2>&1
         local gen_status=$?
-        if [[ ${gen_status} -ne 0 ]]; then
-            echo "ERROR: Unable to generate agent for tag ${tag_name}"
+        # generate-pulse-agent.sh builds Windows, Linux then macOS: its status is
+        # the macOS one. Each agent is kept when it was built.
+        local built=0
+        move_agent "${CLIENTS}/win/Medulla-Agent-windows-FULL-*-${tag_name}.exe" "${win}" && built=$((built + 1))
+        move_agent "${CLIENTS}/lin/Medulla-Agent-linux-MINIMAL-*-${tag_name}.sh" "${lin}" && built=$((built + 1))
+        if [[ ${built} -eq 0 ]]; then
+            echo "ERROR: Unable to generate agent for tag ${tag_name} (status ${gen_status}), see ${LOGFILE}"
             clean_tagged_files "${tag_name}"
             return 1
         fi
-        move_agent "${CLIENTS}/win/Medulla-Agent-windows-FULL-*-${tag_name}.exe" "${out}/Medulla-Agent-windows-FULL-latest.exe"
-        move_agent "${CLIENTS}/lin/Medulla-Agent-linux-MINIMAL-*-${tag_name}.sh" "${out}/Medulla-Agent-linux-MINIMAL-latest.sh"
-        move_agent "${CLIENTS}/mac/Medulla-Agent-mac-arm64-*-${tag_name}.pkg" "${out}/Medulla-Agent-mac-arm64-latest.pkg"
+        [[ ${built} -lt 2 ]] && echo "WARNING: Windows or Linux agent missing for tag ${tag_name}, see ${LOGFILE}"
+        if move_agent "${CLIENTS}/mac/Medulla-Agent-mac-arm64-*-${tag_name}.pkg" "${mac}"; then
+            rm -f "${mac_marker}"
+        else
+            touch "${mac_marker}"
+            echo "WARNING: macOS agent not generated for tag ${tag_name} (status ${gen_status}), previous one kept"
+        fi
         echo "Agent for tag ${tag_name} generated"
     else
         echo "Agent for tag ${tag_name} is up to date"
