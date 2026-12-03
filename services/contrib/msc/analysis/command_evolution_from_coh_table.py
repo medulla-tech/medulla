@@ -224,9 +224,9 @@ mysql_db = create_engine(options.uri)
 metadata = MetaData(mysql_db)
 
 # declare tables
-command_table = Table("commands", metadata, autoload=True)
-coh_table = Table("commands_on_host", metadata, autoload=True)
-history_table = Table("commands_history", metadata, autoload=True)
+command_table = Table("commands", metadata, autoload_with=mysql_db)
+coh_table = Table("commands_on_host", metadata, autoload_with=mysql_db)
+history_table = Table("commands_history", metadata, autoload_with=mysql_db)
 
 # gather commands
 commandData = (

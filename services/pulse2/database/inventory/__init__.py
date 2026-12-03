@@ -103,10 +103,10 @@ class Inventory(DyngroupDatabaseHelper):
         """
         self.table = {}
         self.klass = {}
-        self.version = Table("Version", self.metadata, autoload=True)
-        self.machine = Table("Machine", self.metadata, autoload=True)
-        self.inventory = Table("Inventory", self.metadata, autoload=True)
-        self.user = Table("User", self.metadata, autoload=True)
+        self.version = Table("Version", self.metadata, autoload_with=self.db)
+        self.machine = Table("Machine", self.metadata, autoload_with=self.db)
+        self.inventory = Table("Inventory", self.metadata, autoload_with=self.db)
+        self.user = Table("User", self.metadata, autoload_with=self.db)
         self.userentities = Table(
             "UserEntities",
             self.metadata,
@@ -120,12 +120,12 @@ class Inventory(DyngroupDatabaseHelper):
             Column("fk_Entity", Integer, ForeignKey("Entity.id"), primary_key=True),
         )
         # Add inventory tables for Search field (used in __filterQuery)
-        self.hardware = Table("Hardware", self.metadata, autoload=True)
-        self.bios = Table("Bios", self.metadata, autoload=True)
-        self.software = Table("Software", self.metadata, autoload=True)
-        self.network = Table("Network", self.metadata, autoload=True)
-        self.controller = Table("Controller", self.metadata, autoload=True)
-        self.registry = Table("Registry", self.metadata, autoload=True)
+        self.hardware = Table("Hardware", self.metadata, autoload_with=self.db)
+        self.bios = Table("Bios", self.metadata, autoload_with=self.db)
+        self.software = Table("Software", self.metadata, autoload_with=self.db)
+        self.network = Table("Network", self.metadata, autoload_with=self.db)
+        self.controller = Table("Controller", self.metadata, autoload_with=self.db)
+        self.registry = Table("Registry", self.metadata, autoload_with=self.db)
 
         noms = self.config.getInventoryNoms()
 
@@ -139,7 +139,7 @@ class Inventory(DyngroupDatabaseHelper):
 
         for item in self.config.getInventoryParts():
             # Declare the SQL table
-            self.table[item] = Table(item, self.metadata, autoload=True)
+            self.table[item] = Table(item, self.metadata, autoload_with=self.db)
             # Create the class that will be mapped
             # This will create the Bios, BootDisk, etc. classes
             # Inherit from DBObj only for __str__ method (debugging purpose)
@@ -162,7 +162,7 @@ class Inventory(DyngroupDatabaseHelper):
             if item in noms:
                 for nom in noms[item]:
                     nomitem = "nom" + item + nom
-                    self.table[nomitem] = Table(nomitem, self.metadata, autoload=True)
+                    self.table[nomitem] = Table(nomitem, self.metadata, autoload_with=self.db)
                     # add the needed column in hasTable
                     has_columns.append(
                         Column(

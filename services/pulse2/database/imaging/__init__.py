@@ -173,7 +173,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
         """
         Initialize all SQLalchemy mappers needed for the imaging database
         """
-        self.version = Table("version", self.metadata, autoload=True)
+        self.version = Table("version", self.metadata, autoload_with=self.db)
 
         self.initTables()
         mapper(BootService, self.boot_service)
@@ -226,33 +226,33 @@ class ImagingDatabase(DyngroupDatabaseHelper):
         """
         Initialize all SQLalchemy tables
         """
-        self.boot_service = Table("BootService", self.metadata, autoload=True)
+        self.boot_service = Table("BootService", self.metadata, autoload_with=self.db)
 
-        self.entity = Table("Entity", self.metadata, autoload=True)
+        self.entity = Table("Entity", self.metadata, autoload_with=self.db)
 
-        self.language = Table("Language", self.metadata, autoload=True)
+        self.language = Table("Language", self.metadata, autoload_with=self.db)
 
-        self.imaging_log_state = Table("ImagingLogState", self.metadata, autoload=True)
+        self.imaging_log_state = Table("ImagingLogState", self.metadata, autoload_with=self.db)
 
-        self.synchro_state = Table("SynchroState", self.metadata, autoload=True)
+        self.synchro_state = Table("SynchroState", self.metadata, autoload_with=self.db)
 
         self.post_install_script = Table(
-            "PostInstallScript", self.metadata, autoload=True
+            "PostInstallScript", self.metadata, autoload_with=self.db
         )
 
-        self.target_type = Table("TargetType", self.metadata, autoload=True)
+        self.target_type = Table("TargetType", self.metadata, autoload_with=self.db)
 
-        self.user = Table("User", self.metadata, autoload=True)
+        self.user = Table("User", self.metadata, autoload_with=self.db)
 
         self.image = Table(
             "Image",
             self.metadata,
             Column("fk_creator", Integer, ForeignKey("User.id")),
             Column("fk_state", Integer, ForeignKey("ImageState.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
 
-        self.image_state = Table("ImageState", self.metadata, autoload=True)
+        self.image_state = Table("ImageState", self.metadata, autoload_with=self.db)
 
         self.imaging_server = Table(
             "ImagingServer",
@@ -260,7 +260,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             Column("fk_entity", Integer, ForeignKey("Entity.id")),
             Column("fk_default_menu", Integer, ForeignKey("Menu.id")),
             Column("fk_language", Integer, ForeignKey("Language.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.internationalization = Table(
@@ -313,7 +313,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             "MenuItem",
             self.metadata,
             Column("fk_menu", Integer, ForeignKey("Menu.id")),
-            autoload=True,
+            autoload_with=self.db,
             extend_existing=True,
         )
 
@@ -321,7 +321,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             "Partitions",
             self.metadata,
             Column("fk_image", Integer, ForeignKey("Image.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.boot_service_in_menu = Table(
@@ -334,7 +334,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
                 primary_key=True,
             ),
             Column("fk_menuitem", Integer, ForeignKey("MenuItem.id"), primary_key=True),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.boot_service_on_imaging_server = Table(
@@ -350,7 +350,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             # cant declare it implicit as a FK else it make circular
             # dependencies
             Column("fk_imaging_server", Integer, primary_key=True),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.image_in_menu = Table(
@@ -358,7 +358,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             self.metadata,
             Column("fk_image", Integer, ForeignKey("Image.id"), primary_key=True),
             Column("fk_menuitem", Integer, ForeignKey("MenuItem.id"), primary_key=True),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.image_on_imaging_server = Table(
@@ -371,7 +371,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
                 ForeignKey("ImagingServer.id"),
                 primary_key=True,
             ),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.target = Table(
@@ -379,13 +379,13 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             self.metadata,
             Column("fk_entity", Integer, ForeignKey("Entity.id")),
             Column("fk_menu", Integer, ForeignKey("Menu.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
 
-        self.computer_disk = Table("ComputerDisk", self.metadata, autoload=True)
+        self.computer_disk = Table("ComputerDisk", self.metadata, autoload_with=self.db)
 
         self.computer_partition = Table(
-            "ComputerPartition", self.metadata, autoload=True
+            "ComputerPartition", self.metadata, autoload_with=self.db
         )
 
         self.imaging_log = Table(
@@ -393,7 +393,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             self.metadata,
             Column("fk_imaging_log_state", Integer, ForeignKey("ImagingLogState.id")),
             Column("fk_target", Integer, ForeignKey("Target.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.mastered_on = Table(
@@ -403,7 +403,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             Column(
                 "fk_imaging_log", Integer, ForeignKey("ImagingLog.id"), primary_key=True
             ),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.post_install_script_in_image = Table(
@@ -416,7 +416,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
                 ForeignKey("PostInstallScript.id"),
                 primary_key=True,
             ),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.post_install_script_on_imaging_server = Table(
@@ -431,7 +431,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
                 ForeignKey("PostInstallScript.id"),
                 primary_key=True,
             ),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.multicast = Table(
@@ -441,7 +441,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             Column("target_uuid", Text, nullable=False),
             Column("image_uuid", Text, nullable=False),
             Column("image_name", Text, nullable=False),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.profile = Table(
@@ -451,7 +451,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             Column("fk_imagingserver", Integer),
             Column("name", Text, nullable=False),
             Column("description", Text, nullable=True, default=""),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.profile_in_menu = Table(
@@ -459,7 +459,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             self.metadata,
             Column("fk_profile", Integer, ForeignKey("Profile.id"), primary_key=True),
             Column("fk_menuitem", Integer, primary_key=True),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.postinstall_in_menu = Table(
@@ -467,7 +467,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             self.metadata,
             Column("fk_post_install_script", Integer, primary_key=True),
             Column("fk_menuitem", Integer, primary_key=True),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.postinstall_in_profile = Table(
@@ -476,7 +476,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             Column("fk_profile", Integer, ForeignKey("Profile.id"), primary_key=True),
             Column("fk_post_install_script", Integer, primary_key=True),
             Column("order", Integer, nullable=False, default=0),
-            autoload=True,
+            autoload_with=self.db,
         )
 
     def __loadNomenclatureTables(self):

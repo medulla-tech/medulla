@@ -46,7 +46,7 @@ class SqlPlugin:
         """
         Initialize all SQLalchemy mappers needed for the dyngroups database
         """
-        self.sqlDatumSave = Table("SqlDatumSave", self.metadata, autoload=True)
+        self.sqlDatumSave = Table("SqlDatumSave", self.metadata, autoload_with=self.db)
         mapper(SqlDatumSave, self.sqlDatumSave)
 
     def hasValue(self, key, user=None):

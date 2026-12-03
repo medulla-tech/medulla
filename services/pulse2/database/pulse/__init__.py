@@ -88,12 +88,12 @@ class Pulse2Database(DyngroupDatabaseHelper):
             self.metadata,
             Column("entity_uuid", Text, primary_key=True),
             Column("package_server_uuid", Text, primary_key=True),
-            autoload=True,
+            autoload_with=self.db,
         )
         mapper(PackageServerEntity, self.packageServerEntity)
 
         # version
-        self.version = Table("Version", self.metadata, autoload=True)
+        self.version = Table("Version", self.metadata, autoload_with=self.db)
 
     def getDbConnection(self):
         NB_DB_CONN_TRY = 2

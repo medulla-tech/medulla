@@ -88,11 +88,11 @@ class DyngroupDatabase(DatabaseHelper):
         """
 
         # types
-        self.shareGroupType = Table("ShareGroupType", self.metadata, autoload=True)
+        self.shareGroupType = Table("ShareGroupType", self.metadata, autoload_with=self.db)
         mapper(ShareGroupType, self.shareGroupType)
-        self.groupType = Table("GroupType", self.metadata, autoload=True)
+        self.groupType = Table("GroupType", self.metadata, autoload_with=self.db)
         mapper(GroupType, self.groupType)
-        self.userType = Table("UsersType", self.metadata, autoload=True)
+        self.userType = Table("UsersType", self.metadata, autoload_with=self.db)
         mapper(UsersType, self.userType)
 
         # Users
@@ -100,7 +100,7 @@ class DyngroupDatabase(DatabaseHelper):
             "Users",
             self.metadata,
             Column("type", Integer, ForeignKey("UsersType.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
         mapper(Users, self.users)
 
@@ -111,7 +111,7 @@ class DyngroupDatabase(DatabaseHelper):
             Column("FK_users", Integer, ForeignKey("Users.id")),
             Column("type", Integer, ForeignKey("GroupType.id")),
             Column("parent_id", Integer, ForeignKey("Groups.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
         mapper(
             Groups,
@@ -127,7 +127,7 @@ class DyngroupDatabase(DatabaseHelper):
             self.metadata,
             Column("deployGroupId", Integer, ForeignKey("Groups.id")),
             Column("doneGroupId", Integer, ForeignKey("Groups.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
         mapper(Convergence, self.convergence)
 
@@ -138,7 +138,7 @@ class DyngroupDatabase(DatabaseHelper):
             Column("FK_groups", Integer, ForeignKey("Groups.id")),
             Column("FK_users", Integer, ForeignKey("Users.id")),
             Column("type", Integer, ForeignKey("ShareGroupType.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
         mapper(ShareGroup, self.shareGroup)
 
@@ -148,7 +148,7 @@ class DyngroupDatabase(DatabaseHelper):
             self.metadata,
             Column("FK_groups", Integer, ForeignKey("Groups.id")),
             Column("FK_machines", Integer, ForeignKey("Machines.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
         mapper(Results, self.results)
 
@@ -166,7 +166,7 @@ class DyngroupDatabase(DatabaseHelper):
             "ProfilesPackages",
             self.metadata,
             Column("FK_groups", Integer, ForeignKey("Groups.id"), primary_key=True),
-            autoload=True,
+            autoload_with=self.db,
         )
         mapper(ProfilesPackages, self.profilesPackages)
 
@@ -175,12 +175,12 @@ class DyngroupDatabase(DatabaseHelper):
             "ProfilesData",
             self.metadata,
             Column("FK_groups", Integer, ForeignKey("Groups.id"), primary_key=True),
-            autoload=True,
+            autoload_with=self.db,
         )
         mapper(ProfilesData, self.profilesData)
 
         # Machines
-        self.machines = Table("Machines", self.metadata, autoload=True)
+        self.machines = Table("Machines", self.metadata, autoload_with=self.db)
         mapper(
             Machines,
             self.machines,
@@ -190,7 +190,7 @@ class DyngroupDatabase(DatabaseHelper):
         )
 
         # version
-        self.version = Table("version", self.metadata, autoload=True)
+        self.version = Table("version", self.metadata, autoload_with=self.db)
 
     def getDbConnection(self):
         NB_DB_CONN_TRY = 2
