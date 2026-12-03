@@ -138,7 +138,7 @@ msgstr "Software"
 #: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/index.php:203
 #: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/subscribe.php:212
 msgid "Vendor"
-msgstr "Vendedor"
+msgstr "Editor"
 
 #: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/index.php:204
 msgid "Description"
@@ -252,7 +252,7 @@ msgstr "Invertir selección"
 #: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/deploy.php:121
 #: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/deploy.php:162
 msgid "selected"
-msgstr "seleccionado"
+msgstr "seleccionados"
 
 #: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/subscribe.php:194
 msgid "Deployed"
@@ -446,3 +446,47 @@ msgstr "Introduzca al menos 2 caracteres"
 #, php-format
 msgid "Showing %d of %d machines. Refine your search for more results."
 msgstr "Mostrando %d de %d máquinas. Refine su búsqueda para obtener más resultados."
+
+msgid "Category"
+msgstr "Categoría"
+
+msgid "All categories"
+msgstr "Todas las categorías"
+
+msgid "My Software"
+msgstr "Mi software"
+
+msgid "Catalog"
+msgstr "Catálogo"
+
+msgid "Choose the operating system to deploy"
+msgstr "Elija el sistema operativo que desea desplegar"
+
+msgid "Unsubscribe"
+msgstr "Cancelar la suscripción"
+
+msgid "Unsubscribe from this software?"
+msgstr "¿Cancelar la suscripción a este software?"
+
+msgid "Sync Now"
+msgstr "Sincronizar"
+
+msgid "Synchronization started in background"
+msgstr "Sincronización iniciada en segundo plano"
+
+msgid "Refresh in a moment to see the status"
+msgstr "Actualice en un momento para ver el estado"
+
+msgid "Synchronization failed"
+msgstr "Error de sincronización"
+
+msgid "Sync warning"
+msgstr "Advertencia de sincronización"
+
+msgid "packages synchronized"
+msgstr "paquetes sincronizados"
+
+msgid ""
+"keyAES32 is not configured in store.ini or the derived client was not found "
+"in the store database."
+msgstr "keyAES32 no está configurado en store.ini o el cliente derivado no se encuentra en la base de datos del store."
