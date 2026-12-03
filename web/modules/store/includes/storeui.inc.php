@@ -113,14 +113,41 @@ if (!function_exists('store_os_label')) {
         return $out;
     }
 
-    function store_product_version($prod)
+    function store_software_cell($name, $checkbox = '')
     {
-        $uniq = array_values(array_unique(array_values($prod['versions'])));
-        if (count($uniq) === 1) {
-            return '<span style="background:#e9ecef;padding:2px 8px;border-radius:4px;font-family:monospace;font-size:12px;">'
-                 . htmlspecialchars($uniq[0]) . '</span>';
+        return '<span class="store-software-cell">' . $checkbox
+             . '<img class="store-pkg-icon" src="img/other/package.svg" width="25" height="25" alt=""/>'
+             . '<span class="store-software-name">' . htmlspecialchars($name) . '</span></span>';
+    }
+
+    function store_version_pill($version)
+    {
+        return '<span style="background:#e9ecef;padding:2px 8px;border-radius:4px;font-family:monospace;font-size:12px;">'
+             . htmlspecialchars((string) $version) . '</span>';
+    }
+
+    // $allOs : ordre de la colonne OS (store_catalog_os).
+    function store_product_version($prod, $allOs = array())
+    {
+        $versions = $prod['versions'];
+        $uniq = array_values(array_unique(array_values($versions)));
+        if (count($uniq) === 0) {
+            return '-';
         }
-        return '-';
+        if (count($uniq) === 1) {
+            return store_version_pill($uniq[0]);
+        }
+        $byVersion = array();
+        foreach (array_unique(array_merge($allOs, array_keys($versions))) as $os) {
+            if (isset($versions[$os])) { $byVersion[$versions[$os]][] = $os; }
+        }
+        $out = '<span class="store-versions">';
+        foreach ($byVersion as $version => $osArr) {
+            $out .= '<span class="store-version-item">';
+            foreach ($osArr as $os) { $out .= store_os_badge($os); }
+            $out .= store_version_pill($version) . '</span>';
+        }
+        return $out . '</span>';
     }
 
     // Icone d'action standard (td.action) mais qui ouvre une popup JS au lieu de naviguer.

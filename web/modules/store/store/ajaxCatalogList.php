@@ -85,14 +85,13 @@ foreach ($pageProducts as $prod) {
     $buildIdsCsv = implode(',', $prod['build_ids']);
 
     $checked = $fullySubscribed ? 'checked' : '';
-    $names[] = '<input type="checkbox" class="product-checkbox" data-build-ids="' . htmlspecialchars($buildIdsCsv) . '" ' . $checked . ' style="position:relative;top:-5px;margin-right:10px;width:18px;height:18px;cursor:pointer;"/>' .
-               "<img style='position:relative;top:5px;margin-right:5px;' src='img/other/package.svg' width='25' height='25'/> " .
-               htmlspecialchars($prod['name']);
+    $names[] = store_software_cell($prod['name'],
+        '<input type="checkbox" class="product-checkbox" data-build-ids="' . htmlspecialchars($buildIdsCsv) . '" ' . $checked . '/>');
 
     $vendors[] = htmlspecialchars($prod['vendor'] !== '' ? $prod['vendor'] : '-');
     $categoriesList[] = htmlspecialchars($prod['category'] !== '' ? $prod['category'] : '-');
     $descriptions[] = htmlspecialchars($prod['short_desc'] !== '' ? $prod['short_desc'] : '-');
-    $versions[] = store_product_version($prod);
+    $versions[] = store_product_version($prod, $catalogOs);
     $osList[] = store_os_badges($prod['os'], $catalogOs);
 
     if ($fullySubscribed && $prod['deployed']) {

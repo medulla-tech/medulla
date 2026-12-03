@@ -357,6 +357,53 @@
 }
 
 /* ===========================================
+   Lists - Software column
+   =========================================== */
+
+.listinfos .store-software-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.listinfos .store-pkg-icon,
+.listinfos .product-checkbox {
+    flex: none;
+}
+
+.listinfos .product-checkbox {
+    width: 18px;
+    height: 18px;
+    margin: 0 2px 0 0;
+    cursor: pointer;
+}
+
+.listinfos .store-software-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ===========================================
+   Lists - Version column (one version per OS)
+   =========================================== */
+
+.listinfos .store-versions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 4px 10px;
+}
+
+.listinfos .store-version-item {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+/* ===========================================
    Pagination NavBar
    =========================================== */
 

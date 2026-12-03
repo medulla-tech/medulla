@@ -141,7 +141,7 @@ msgstr "Logiciel"
 #: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/index.php:203
 #: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/subscribe.php:212
 msgid "Vendor"
-msgstr "Vendeur"
+msgstr "Éditeur"
 
 #: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/index.php:204
 msgid "Description"
@@ -229,7 +229,7 @@ msgstr "Abonnements enregistrés avec succès !"
 
 #: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/subscribe.php:52
 msgid "software selected"
-msgstr "logiciel sélectionné"
+msgstr "logiciels sélectionnés"
 
 #: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/subscribe.php:54
 msgid "Error saving subscriptions"
@@ -255,7 +255,7 @@ msgstr "Inverser la sélection"
 #: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/deploy.php:121
 #: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/deploy.php:162
 msgid "selected"
-msgstr "sélectionné"
+msgstr "sélectionnés"
 
 #: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/subscribe.php:194
 msgid "Deployed"
@@ -473,3 +473,29 @@ msgstr "Se désabonner de ce logiciel ?"
 
 msgid "Unsubscribed."
 msgstr "Désabonné."
+
+msgid "Category"
+msgstr "Catégorie"
+
+msgid "Sync Now"
+msgstr "Synchroniser"
+
+msgid "Synchronization started in background"
+msgstr "Synchronisation lancée en arrière-plan"
+
+msgid "Refresh in a moment to see the status"
+msgstr "Actualisez dans un instant pour voir le statut"
+
+msgid "Synchronization failed"
+msgstr "Échec de la synchronisation"
+
+msgid "Sync warning"
+msgstr "Avertissement de synchronisation"
+
+msgid "packages synchronized"
+msgstr "paquets synchronisés"
+
+msgid ""
+"keyAES32 is not configured in store.ini or the derived client was not found "
+"in the store database."
+msgstr "keyAES32 n'est pas configuré dans store.ini ou le client dérivé n'a pas été trouvé dans la base de données du store."
