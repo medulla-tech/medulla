@@ -258,17 +258,22 @@ DEPLOY_FINAL_STATE_SQL = """(d.state IN ('DEPLOYMENT SUCCESS', 'UNINSTALL SUCCES
                     AND d.state NOT LIKE '%%TRANSFER FAILED'))"""
 DEPLOY_IN_PROGRESS_SQL = f"""(NOT {DEPLOY_FINAL_STATE_SQL}
                 AND (d.endcmd IS NULL OR d.endcmd >= NOW()))"""
-# msc commands (alias c) of the machine mr not yet handed to the deployment loop
-PENDING_COMMANDS_SQL = """SELECT 1 FROM msc.commands c
+# mr.glpi_uuid in the charset of xmppmaster.deploy: keeps the index of deploy.inventoryuuid usable
+MR_DEPLOY_UUID_SQL = "CONVERT(mr.glpi_uuid USING utf8)"
+# Machines of the msc commands (alias c) not yet handed to the deployment loop, to use
+# as a derived table: DISTINCT keeps it unmerged, so msc is read once per query
+PENDING_COMMANDS_SQL = """SELECT DISTINCT
+                       CONVERT(t.target_uuid USING utf8mb4) COLLATE utf8mb4_unicode_ci AS uuid
+                  FROM msc.commands c
                   JOIN msc.commands_on_host coh ON coh.fk_commands = c.id
                   JOIN msc.target t ON t.id = coh.fk_target
                   JOIN msc.phase ph ON ph.fk_commands_on_host = coh.id
-                 WHERE CONVERT(t.target_uuid USING utf8mb4) COLLATE utf8mb4_unicode_ci = mr.glpi_uuid
-                   AND ph.name = 'execute' AND ph.state = 'ready' AND c.end_date >= NOW()"""
+                 WHERE ph.name = 'execute' AND ph.state = 'ready' AND c.end_date >= NOW()"""
 # A deployment of any package holds the machine, or is about to
 MACHINE_BUSY_SQL = f"""(EXISTS (SELECT 1 FROM xmppmaster.deploy d
-                 WHERE d.inventoryuuid = mr.glpi_uuid AND {DEPLOY_IN_PROGRESS_SQL})
-            OR EXISTS ({PENDING_COMMANDS_SQL}))"""
+                 WHERE d.inventoryuuid = {MR_DEPLOY_UUID_SQL} AND {DEPLOY_IN_PROGRESS_SQL})
+            OR EXISTS (SELECT 1 FROM ({PENDING_COMMANDS_SQL}) pc
+                 WHERE pc.uuid = mr.glpi_uuid))"""
 # Restart to show: Windows raises its signal during an installation. CASE so that
 # only the flagged machines pay for the lookup
 MACHINE_REBOOT_SHOWN_SQL = f"""(CASE WHEN COALESCE(mr.reboot_pending, 0)
@@ -282,11 +287,12 @@ UPGRADE_STEP_TITLE_SQL = """({column} LIKE 'Windows upgrade to %%'
                 OR {column} LIKE 'Linux upgrade to %%')"""
 # A deployment of the machine mr whose title matches runs, or is about to
 DEPLOY_TITLED_RUNNING_SQL = f"""(EXISTS (SELECT 1 FROM xmppmaster.deploy d
-                 WHERE d.inventoryuuid = mr.glpi_uuid
+                 WHERE d.inventoryuuid = {MR_DEPLOY_UUID_SQL}
                    AND {{deploy_title}}
                    AND {DEPLOY_IN_PROGRESS_SQL})
-            OR EXISTS ({PENDING_COMMANDS_SQL}
-                   AND {{command_title}}))"""
+            OR EXISTS (SELECT 1 FROM ({PENDING_COMMANDS_SQL}
+                   AND {{command_title}}) pc
+                 WHERE pc.uuid = mr.glpi_uuid))"""
 UPGRADE_STEP_RUNNING_SQL = DEPLOY_TITLED_RUNNING_SQL.format(
     deploy_title=UPGRADE_STEP_TITLE_SQL.format(column="d.title"),
     command_title=UPGRADE_STEP_TITLE_SQL.format(column="c.title"))
@@ -304,7 +310,7 @@ MACHINE_UPDATING_SQL = f"""({DEPLOY_TITLED_RUNNING_SQL.format(
                 deploy_title=UPDATE_DEPLOY_TITLE_SQL.format(column="d.title"),
                 command_title=UPDATE_DEPLOY_TITLE_SQL.format(column="c.title"))}
             OR EXISTS (SELECT 1 FROM xmppmaster.deploy d
-                 WHERE d.inventoryuuid = mr.glpi_uuid
+                 WHERE d.inventoryuuid = {MR_DEPLOY_UUID_SQL}
                    AND {UPDATE_DEPLOY_TITLE_SQL.format(column='d.title')}
                    AND {DEPLOY_AWAITING_REPORT_SQL}))"""
 # A version upgrade is launched on the machine mr
@@ -634,7 +640,7 @@ WINDOWS_UPDATE_DEPLOY_TITLE = "Windows update"
 # Install of the KB {kb} on the machine mr succeeded since its last report; the
 # title of an uninstallation does not match
 DEPLOYED_PENDING_REPORT_TEMPLATE = f"""EXISTS (SELECT 1 FROM xmppmaster.deploy d
-                 WHERE d.inventoryuuid = mr.glpi_uuid
+                 WHERE d.inventoryuuid = {MR_DEPLOY_UUID_SQL}
                    AND d.state = 'DEPLOYMENT SUCCESS'
                    AND d.start >= mr.received_at
                    AND d.title LIKE CONCAT('{WINDOWS_UPDATE_DEPLOY_TITLE} KB', {{kb}}, ' -@upd@- %%'))"""
@@ -1143,7 +1149,7 @@ class UpdatesDatabase(DatabaseHelper):
                    {UPGRADE_STEP_RUNNING_SQL} AS step_running,
                    ({RELEASE_TO_RESUME_SQL}
                     OR EXISTS (SELECT 1 FROM xmppmaster.deploy d
-                                WHERE d.inventoryuuid = mr.glpi_uuid
+                                WHERE d.inventoryuuid = {MR_DEPLOY_UUID_SQL}
                                   AND {UPGRADE_STEP_TITLE_SQL.format(column="d.title")}
                                   AND d.start >= mg.launched_at)) AS release_started
             FROM machine_reports mr
@@ -2089,12 +2095,12 @@ class UpdatesDatabase(DatabaseHelper):
                        {approved.format(offer=offer)} AS approved,
                        (SELECT {DEPLOY_IN_PROGRESS_SQL}
                           FROM xmppmaster.deploy d
-                         WHERE d.inventoryuuid = mr.glpi_uuid
+                         WHERE d.inventoryuuid = {MR_DEPLOY_UUID_SQL}
                            AND d.command IN (SELECT c.id FROM msc.commands c
                                                    WHERE c.package_id = :package_uuid)
                          ORDER BY d.start DESC, d.id DESC LIMIT 1) AS deploying,
                        EXISTS (SELECT 1 FROM xmppmaster.deploy d
-                                WHERE d.inventoryuuid = mr.glpi_uuid
+                                WHERE d.inventoryuuid = {MR_DEPLOY_UUID_SQL}
                                   AND d.command IN (SELECT c.id FROM msc.commands c
                                                    WHERE c.package_id = :package_uuid)
                                   AND {DEPLOY_AWAITING_REPORT_SQL}) AS awaiting_report,
