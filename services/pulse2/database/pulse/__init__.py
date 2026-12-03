@@ -53,7 +53,7 @@ class Pulse2Database(DyngroupDatabaseHelper):
         self.metadata = MetaData(self.db)
 
         Base = automap_base()
-        Base.prepare(self.db, reflect=True)
+        Base.prepare(autoload_with=self.db)
 
         # Only federated tables (beginning by local_) are automatically mapped
         # If needed, excludes tables from this list

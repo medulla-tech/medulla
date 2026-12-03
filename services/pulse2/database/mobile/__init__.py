@@ -83,7 +83,7 @@ class MobileDatabase(DatabaseHelper):
             # Prepare metadata and automap base for SQLAlchemy
             self.metadata = MetaData(self.db)
             automap = automap_base(metadata=self.metadata)
-            automap.prepare(self.db, reflect=True)
+            automap.prepare(autoload_with=self.db)
             logger.info(f"Tables mappées automatiquement : {list(automap.classes.keys())}")
         except Exception as e:
             logger.error(f"Failed to prepare automap base: {e}")

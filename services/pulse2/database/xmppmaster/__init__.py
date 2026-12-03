@@ -193,7 +193,7 @@ class XmppMasterDatabase(DatabaseHelper):
             return False
         self.metadata = MetaData(self.db)
         Base = automap_base()
-        Base.prepare(self.db, reflect=True)
+        Base.prepare(autoload_with=self.db)
         # add table auto_base
         self.Update_machine = Base.classes.update_machine
         self.Ban_machines = Base.classes.ban_machines

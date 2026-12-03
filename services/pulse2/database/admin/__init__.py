@@ -79,7 +79,7 @@ class AdminDatabase(DatabaseHelper):
             # Prepare metadata and automap base for SQLAlchemy
             self.metadata = MetaData(self.db)
             Base = automap_base()
-            Base.prepare(self.db, reflect=True)
+            Base.prepare(autoload_with=self.db)
         except Exception as e:
             logger.error(f"Failed to prepare automap base: {e}")
             return False
