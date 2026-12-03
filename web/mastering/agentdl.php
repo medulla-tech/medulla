@@ -63,7 +63,23 @@ function resolve_dl_tag(string $by, string $val): ?string {
     $st->bind_result($dl);
     $found = $st->fetch();
     $st->close();
-    return $found && $dl ? (string)$dl : null;
+    if ($found && $dl) return (string)$dl;
+    // Entity managed in the ITSM (GLPI / ITSM-NG): agent in itsm-<tag>
+    if ($by !== 'entity' && preg_match('/^[A-Za-z0-9._-]{1,100}$/', $val)
+        && is_dir(AGENTS_DIR . '/itsm-' . $val)) {
+        return 'itsm-' . $val;
+    }
+    return null;
+}
+
+function list_itsm_agents(): array {
+    $rows = [];
+    foreach (glob(AGENTS_DIR . '/itsm-*', GLOB_ONLYDIR) ?: [] as $d) {
+        $tag = substr(basename($d), 5);
+        if (preg_match('/^[A-Za-z0-9._-]{1,100}$/', $tag)) $rows[] = $tag;
+    }
+    sort($rows);
+    return $rows;
 }
 
 function list_entities(): array {
@@ -136,6 +152,10 @@ foreach (list_entities() as $e) {
     ];
 }
 
+foreach (list_itsm_agents() as $t) {
+    $entries[] = ['val' => $t, 'label' => sprintf('ITSM  [tag=%s]', $t), 'dl' => 'itsm-' . $t, 'by' => 'tagname'];
+}
+
 $found = false;
 foreach ($entries as $e) {
     if ($only !== null && $e['val'] !== $only) continue;
@@ -143,7 +163,7 @@ foreach ($entries as $e) {
     foreach ($OS_MAP as $os => $_i) {
         $p = path_for_dltag($e['dl'] !== '' ? $e['dl'] : null, $os, $OS_MAP, $GLOBAL_SUBDIR);
         if ($p === null || !is_file($p)) continue;
-        $q  = http_build_query(['entity' => $e['val'], 'os' => $os]);
+        $q  = http_build_query([($e['by'] ?? 'entity') => $e['val'], 'os' => $os]);
         $mb = round(filesize($p) / 1048576, 1);
         $lines[] = sprintf("  %-8s %s%s?%s   (%s MB)", $os, $base, $webpath, $q, $mb);
     }
