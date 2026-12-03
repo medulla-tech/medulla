@@ -92,10 +92,7 @@ foreach ($list as $group) {
     }
 }
 
-if (in_array("glpi", $_SESSION["modulesList"])) {
-    // Custom inventory export (choose the inventory sections)
-    $actions['csv'] = new ActionPopupItem(_T("Csv export", "dyngroup"), "inventory_export", "csv", "computer", "base", "computers", null, 600);
-}
+$actions['csv'] = new ActionItem(_T("Csv export", "dyngroup"),"csv","csv","computer", "base", "computers");
 
 echo "<ul class='action'>";
     foreach ($actions as $action){
