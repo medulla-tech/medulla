@@ -9055,7 +9055,7 @@ class Glpi100(DyngroupDatabaseHelper):
                 for idx, col in enumerate(columns_name):
                     result["data"][col].append(device[idx])
             else:
-                record = self._device_object_dym_result(device, encode="utf8")
+                record = self._machineobjectdymresult(device, encode="utf8")
                 for key in record:
                     result["data"][key] = [record[key]]
 
