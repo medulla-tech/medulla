@@ -5077,10 +5077,10 @@ class ImagingDatabase(DyngroupDatabaseHelper):
     def __sha512_crypt_password(self, password):
         if not password:
             return ""
-        import crypt
+        from mmc.support.unixcrypt import crypt
 
         passphrase = "$6$DzmCpUs3$"
-        return crypt.crypt(password, passphrase)
+        return crypt(password, passphrase)
 
     def getPXELogin(self, location_uuid):
         session = create_session()
