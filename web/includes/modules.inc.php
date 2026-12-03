@@ -89,6 +89,11 @@ function fetchIniFile() {
         $conf = array_replace_recursive($conf, $localConf);
     }
 
+    // GLPI is an acronym, the shipped configuration writes it in lower case
+    if (strtolower($conf["global"]["glpidisplayname"] ?? "") == "glpi") {
+        $conf["global"]["glpidisplayname"] = "GLPI";
+    }
+
     // If password is obfuscated, decode it
     if (isset($conf["global"]["password"])) {
         $value = $conf["global"]["password"];
