@@ -77,7 +77,8 @@ class DyngroupDatabase(DatabaseHelper):
             self.metadata.create_all(self.db)
             self.session = create_session()
             self.is_activated = True
-            version = self.version.select().execute().fetchone()[0]
+            with self.db.connect() as conn:
+                version = conn.execute(self.version.select()).fetchone()[0]
             self.logger.debug("Dyngroup database connected (version:%s)" % version)
 
         return self.is_activated
@@ -440,9 +441,12 @@ class DyngroupDatabase(DatabaseHelper):
                 "going to update %s name to %s in dyngroup machines cache"
                 % (uuid, machines[uuid])
             )
-            self.machines.update(self.machines.c.uuid == uuid).execute(
-                name=machines[uuid]
-            )
+            with self.db.begin() as conn:
+                conn.execute(
+                    self.machines.update()
+                    .where(self.machines.c.uuid == uuid)
+                    .values(name=machines[uuid])
+                )
 
     def getInfosNameGroup(self, arrayuuidgroup):
         arrayuuidgroup = list({x for x in arrayuuidgroup if x != ""})
@@ -919,9 +923,12 @@ class DyngroupDatabase(DatabaseHelper):
                     "going to update %s name to %s in dyngroup machines cache"
                     % (comp.uuid, comp_dict[comp.uuid])
                 )
-                self.machines.update(self.machines.c.uuid == comp.uuid).execute(
-                    name=comp_dict[comp.uuid]
-                )
+                with self.db.begin() as conn:
+                    conn.execute(
+                        self.machines.update()
+                        .where(self.machines.c.uuid == comp.uuid)
+                        .values(name=comp_dict[comp.uuid])
+                    )
 
             results_ids.append(comp.id)
 

@@ -210,7 +210,8 @@ class Inventory(DyngroupDatabaseHelper):
 
         @rtype: int
         """
-        return self.version.select().execute().fetchone()[0]
+        with self.db.connect() as conn:
+            return conn.execute(self.version.select()).fetchone()[0]
 
     def inventoryExists(self, ctx, uuid):
         """

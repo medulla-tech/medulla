@@ -99,7 +99,8 @@ class DatabaseHelper(Singleton):
         try:
             if self.db is not None:
                 if hasattr(self, "version") or hasattr(self, "Version"):
-                    return self.version.select().execute().fetchone()[0]
+                    with self.db.connect() as conn:
+                        return conn.execute(self.version.select()).fetchone()[0]
                 else:
                     return True
             return False

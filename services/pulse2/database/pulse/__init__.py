@@ -71,10 +71,9 @@ class Pulse2Database(DyngroupDatabaseHelper):
         self.metadata.create_all(self.db)
         self.session = create_session()
         self.is_activated = True
-        self.logger.debug(
-            "Pulse2 database connected (version:%s)"
-            % (self.version.select().execute().fetchone()[0])
-        )
+        with self.db.connect() as conn:
+            version = conn.execute(self.version.select()).fetchone()[0]
+        self.logger.debug("Pulse2 database connected (version:%s)" % version)
         return True
 
     def initMappers(self):
