@@ -5,7 +5,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import re
-import sre_constants
 
 
 def dottedQuadToNum(ip):
@@ -227,7 +226,7 @@ def checkWithRegexps(string, regexps):
             if re.compile(regexp).search(string):
                 ret = True
                 break
-        except sre_constants.error:
+        except re.error:
             # The regexp is malformed, ignore it
             pass
     return ret
