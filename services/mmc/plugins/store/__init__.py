@@ -837,8 +837,12 @@ def _update_convergence_groups(uuid, name, local_path):
         with open(os.path.join(local_path, 'conf.json'), 'r', encoding='utf-8') as f:
             conf = json.load(f)
         queries = conf['inventory']['queries']
+        # The installer completes the vendor and the name (version, arch, lang):
+        # both are matched as contained, the version stays exact.
+        vendor, software = (f"*{value}*" if isinstance(value, str) and value else value
+                            for value in (queries['Qvendor'], queries['Qsoftware']))
         updated = DyngroupDatabase().update_convergence_groups_request(
-            uuid, queries['Qvendor'], queries['Qsoftware'], queries['Qversion'])
+            uuid, vendor, software, queries['Qversion'])
         if updated:
             logger.info(f"Package {name} now in version {conf.get('version')}: "
                         f"{updated} convergence groups updated")
