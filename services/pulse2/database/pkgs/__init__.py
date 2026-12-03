@@ -94,7 +94,6 @@ class PkgsDatabase(DatabaseHelper):
             pool_recycle=self.config.dbpoolrecycle,
             pool_size=self.config.dbpoolsize,
             pool_timeout=self.config.dbpooltimeout,
-            convert_unicode=True,
         )
         self.logger.info(
             "parameters connection pkgs from mmc :  pool_recycle  %s"

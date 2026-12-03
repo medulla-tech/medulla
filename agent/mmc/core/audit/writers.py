@@ -83,7 +83,7 @@ class AuditWriterDB(Singleton, AuditWriterI):
         dburl = f"{self.config.auditdbdriver}://{self.config.auditdbuser}:{self.config.auditdbpassword}@{self.config.auditdbhost}:{str(self.config.auditdbport)}/{self.config.auditdbname}"
         if self.config.auditdbdriver == "mysql":
             dburl += "?charset=utf8&use_unicode=0"
-            dboptions = {"pool_recycle": 3600, "convert_unicode": True}
+            dboptions = {"pool_recycle": 3600}
         db = create_engine(dburl, **dboptions)
         self.db = db
 

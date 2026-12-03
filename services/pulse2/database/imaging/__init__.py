@@ -84,7 +84,6 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             db_path,
             pool_recycle=self.config.dbpoolrecycle,
             pool_size=self.config.dbpoolsize,
-            convert_unicode=True,
         )
         self.metadata = MetaData(self.db)
 

@@ -86,7 +86,6 @@ class MscDatabase(DatabaseHelper):
             pool_recycle=self.config.dbpoolrecycle,
             pool_size=self.config.dbpoolsize,
             pool_timeout=self.config.dbpooltimeout,
-            convert_unicode=True,
         )
         if not self.db_check():
             return False

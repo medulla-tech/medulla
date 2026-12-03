@@ -85,7 +85,6 @@ class Inventory(DyngroupDatabaseHelper):
             self.makeConnectionPath(),
             pool_recycle=self.config.dbpoolrecycle,
             pool_size=self.config.dbpoolsize,
-            convert_unicode=True,
             echo=False,
         )
         self.metadata = MetaData(self.db)
