@@ -533,7 +533,7 @@ def generate_hash(path, package_id):
         hash_type = PkgsConfig("pkgs").hashing_algo
 
     try:
-        file_hash = hashlib.new(hash_type)
+        file_hash = hashlib.new(hash_type)  # pylint: disable=possibly-used-before-assignment
     except:
         logger.error("Wrong hash type")
 
@@ -572,7 +572,7 @@ def generate_hash(path, package_id):
         with open(dest + "/" + file_package, "rb") as infile:
             content += infile.read()
 
-    content += salt.encode('utf-8')
+    content += salt.encode('utf-8')  # pylint: disable=possibly-used-before-assignment
     try:
         file_hash = hashlib.new(hash_type)
     except:
@@ -1450,7 +1450,6 @@ class RpcProxy(RpcProxyI):
         mondict = ctx.get_session_info()['mondict']
 
         objsearch = {"login": login, "permission": "r"}
-        logger.error(f"The removal of {ctx.get_session_info()}")
 
         objsearch["liste_entities_user"] = mondict['liste_entities_user']
         if 'entity_id' in mondict:
