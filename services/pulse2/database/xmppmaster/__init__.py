@@ -411,7 +411,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 agenttype,
                 agentsubtitutename,
             )
-            session.execute(sql)
+            session.execute(text(sql))
             session.commit()
             session.flush()
         except Exception as e:
@@ -468,7 +468,7 @@ class XmppMasterDatabase(DatabaseHelper):
             iddeploy
         )
         # print "incr_count_transfert_terminate", sql
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
 
@@ -496,7 +496,7 @@ class XmppMasterDatabase(DatabaseHelper):
             jidmachine,
         )
         # print "update_transfert_progress", sql
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
 
@@ -522,7 +522,7 @@ class XmppMasterDatabase(DatabaseHelper):
             nbtransfert
         )
         # print "get_ars_for_pausing_syncthing"#, sql
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         if result is None:
@@ -545,7 +545,7 @@ class XmppMasterDatabase(DatabaseHelper):
             idars,
         )
         # print "update_ars_status", sql
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
 
@@ -562,7 +562,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 limit 1;""" % (
             packagename
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         resultat = [x for x in result]
@@ -584,7 +584,7 @@ class XmppMasterDatabase(DatabaseHelper):
             idpartage,
             ars,
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         resultat = [x for x in result]
@@ -606,7 +606,7 @@ class XmppMasterDatabase(DatabaseHelper):
             idpartage,
             numcluster,
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         resultat = [x for x in result]
@@ -646,7 +646,7 @@ class XmppMasterDatabase(DatabaseHelper):
         )
         # print sql
 
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         resultat = [x for x in result]
@@ -800,7 +800,7 @@ class XmppMasterDatabase(DatabaseHelper):
             idgrp,
             idcmd,
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         re = [x for x in result]
@@ -839,7 +839,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 LIMIT 1;"""
             % jidrelay
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [x for x in result][0]
@@ -868,7 +868,7 @@ class XmppMasterDatabase(DatabaseHelper):
                     xmppmaster.syncthing_deploy_group.id = %s ;"""
             % iddeploy
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [y for y in [x for x in result]]
@@ -896,7 +896,7 @@ class XmppMasterDatabase(DatabaseHelper):
             listidmachine,
         )
         # print sql
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
 
@@ -985,7 +985,7 @@ class XmppMasterDatabase(DatabaseHelper):
                         `relayserver`.`enabled` = %d;""" % (
             enabled
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [x for x in result]
@@ -1068,7 +1068,7 @@ class XmppMasterDatabase(DatabaseHelper):
                     id_cluster IN (%s);"""
             % strlistcluster
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [x for x in result]
@@ -1099,7 +1099,7 @@ class XmppMasterDatabase(DatabaseHelper):
                             id_ars = %d);"""
             % idars
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [x[0] for x in result]
@@ -1131,7 +1131,7 @@ class XmppMasterDatabase(DatabaseHelper):
                             id_ars in  (%s));"""
             % listin
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [x[0] for x in result]
@@ -1323,7 +1323,7 @@ class XmppMasterDatabase(DatabaseHelper):
 
             #  Count the ARS
             sql_count = "SELECT FOUND_ROWS();"
-            ret_count = session.execute(sql_count)
+            ret_count = session.execute(text(sql_count))
             count = ret_count.first()[0]
 
             session.commit()
@@ -1703,7 +1703,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 command_result,
                 sessionid,
             )
-            result = session.execute(sql)
+            result = session.execute(text(sql))
             session.commit()
             session.flush()
             return True
@@ -2907,7 +2907,7 @@ class XmppMasterDatabase(DatabaseHelper):
                                 WHERE `xmppmaster`.`relayserver`.`nameserver`='%s';"
                         % hostname
                     )
-                    session.execute(sql)
+                    session.execute(text(sql))
                     session.commit()
                     session.flush()
                 else:
@@ -2920,7 +2920,7 @@ class XmppMasterDatabase(DatabaseHelper):
                         new_machine.id,
                     )
                     self.logger.debug(sql)
-                    session.execute(sql)
+                    session.execute(text(sql))
                     session.commit()
                     session.flush()
             except Exception as e:
@@ -2939,7 +2939,7 @@ class XmppMasterDatabase(DatabaseHelper):
               jiduser LIKE ('%s');""" % (
             jiduser
         )
-        req = session.execute(sql)
+        req = session.execute(text(sql))
         session.commit()
         session.flush()
         ret = [m[0] for m in req]
@@ -2963,7 +2963,7 @@ class XmppMasterDatabase(DatabaseHelper):
               jiduser LIKE ('%s');""" % (
             self.uuidtoid(id_inventory)
         )
-        req = session.execute(sql)
+        req = session.execute(text(sql))
         session.commit()
         session.flush()
         ret = [m[0] for m in req]
@@ -2985,7 +2985,7 @@ class XmppMasterDatabase(DatabaseHelper):
             jiduser,
             self.uuidtoid(id_inventory),
         )
-        req = session.execute(sql)
+        req = session.execute(text(sql))
         session.commit()
         session.flush()
         ret = [m[0] for m in req]
@@ -3198,7 +3198,7 @@ class XmppMasterDatabase(DatabaseHelper):
             % idcommand
         )
         try:
-            result = session.execute(sql)
+            result = session.execute(text(sql))
             session.commit()
             session.flush()
             l = [x[0] for x in result][0]
@@ -3500,7 +3500,7 @@ class XmppMasterDatabase(DatabaseHelper):
                             LIMIT 1);"""
             % jidars
         )
-        listars = session.execute(sql)
+        listars = session.execute(text(sql))
         session.commit()
         session.flush()
         cluster = {"ars": [], "numcluster": -
@@ -3565,7 +3565,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 WHERE `startcmd`<= "%s" and syncthing = 1;"""
             % datenow
         )
-        session.execute(sql)
+        session.execute(text(sql))
         session.commit()
         session.flush()
 
@@ -3578,7 +3578,7 @@ class XmppMasterDatabase(DatabaseHelper):
             iddeploy,
         )
 
-        session.execute(sql)
+        session.execute(text(sql))
         session.commit()
         session.flush()
 
@@ -3604,7 +3604,7 @@ class XmppMasterDatabase(DatabaseHelper):
                                 WHERE `id`='%s';"""
                     % t.id
                 )
-                session.execute(sql)
+                session.execute(text(sql))
                 session.commit()
                 session.flush()
             except Exception as e:
@@ -3779,7 +3779,7 @@ class XmppMasterDatabase(DatabaseHelper):
             jidmachine,
             uidpackage,
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [x for x in result][0]
@@ -4145,7 +4145,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 GROUP BY state;
             """
             machinedeploy = session.execute(
-                sql, {"command_id": command_id, "title": title}
+                text(sql), {"command_id": command_id, "title": title}
             )
             machinedeploy = machinedeploy.fetchall()
             ret = {
@@ -4942,7 +4942,7 @@ class XmppMasterDatabase(DatabaseHelper):
                     `machines`.`enabled` = '1' and
                     `machines`.`agenttype` = 'relayserver'
                 ORDER BY hostname;"""
-        presencelist = session.execute(sql)
+        presencelist = session.execute(text(sql))
         session.commit()
         session.flush()
         try:
@@ -4966,7 +4966,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 LIMIT %s;"""
             % nblastline
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [x for x in result]
@@ -5030,7 +5030,7 @@ class XmppMasterDatabase(DatabaseHelper):
                     state,
                     sessionid,
                 )
-            result = session.execute(sql)
+            result = session.execute(text(sql))
             session.commit()
             session.flush()
         except Exception as e:
@@ -5106,7 +5106,7 @@ class XmppMasterDatabase(DatabaseHelper):
                     (`machines_id` = '%s');"""
             % machines_id
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return result
@@ -5160,7 +5160,7 @@ class XmppMasterDatabase(DatabaseHelper):
             "SELECT count(*) as nb FROM xmppmaster.relayserver where `relayserver`.`nameserver`='%s';"
             % nameserver
         )
-        nb = session.execute(sql)
+        nb = session.execute(text(sql))
         session.commit()
         session.flush()
         result = [x for x in nb][0][0]
@@ -5199,7 +5199,7 @@ class XmppMasterDatabase(DatabaseHelper):
                       WHERE `xmppmaster`.`relayserver`.`nameserver`='%s';"
                     % (enabled, classutil, nameserver)
                 )
-                session.execute(sql)
+                session.execute(text(sql))
                 session.commit()
                 session.flush()
             except Exception as e:
@@ -5705,7 +5705,7 @@ class XmppMasterDatabase(DatabaseHelper):
                                 '%s' REGEXP xmppmaster.pulse_users.login);"""
             % login
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         if result:
@@ -5851,7 +5851,7 @@ class XmppMasterDatabase(DatabaseHelper):
 
         len_query = self.get_count(deploylog)
 
-        result = session.execute(count)
+        result = session.execute(text(count))
         session.commit()
         session.flush()
         lenrequest = [x for x in result]
@@ -6873,7 +6873,7 @@ class XmppMasterDatabase(DatabaseHelper):
             WHERE
                 machines.enabled = '1'
             order BY `groupdeploy` ASC, `agenttype` DESC;"""
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [x for x in result]
@@ -6943,7 +6943,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 WHERE
                     machines.enabled = '1' and
                     machines.agenttype = 'relayserver';"""
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [x for x in result]
@@ -6962,7 +6962,7 @@ class XmppMasterDatabase(DatabaseHelper):
                         AND machines.groupdeploy = '%s';"""
             % groupdeploy
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [x for x in result]
@@ -6981,7 +6981,7 @@ class XmppMasterDatabase(DatabaseHelper):
                     order BY  `agenttype` DESC;"""
             % groupdeploy
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [x for x in result]
@@ -7014,7 +7014,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 user,
             )
 
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         try:
@@ -7038,7 +7038,7 @@ class XmppMasterDatabase(DatabaseHelper):
                                 LIMIT 1;"""
             % user
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         try:
@@ -7061,7 +7061,7 @@ class XmppMasterDatabase(DatabaseHelper):
                                 LIMIT 1;"""
             % user
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         try:
@@ -7084,7 +7084,7 @@ class XmppMasterDatabase(DatabaseHelper):
                                 LIMIT 1;"""
             % user
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         try:
@@ -7107,7 +7107,7 @@ class XmppMasterDatabase(DatabaseHelper):
                                 LIMIT 1;"""
             % user
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         try:
@@ -7183,7 +7183,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 userou,
                 enabled,
             )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [x for x in result]
@@ -7239,7 +7239,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 machineou,
                 enabled,
             )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [x for x in result]
@@ -7287,7 +7287,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 username,
                 enabled,
             )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [x for x in result]
@@ -7349,7 +7349,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 hostname,
                 enabled,
             )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         ret = [y for y in result]
@@ -7376,7 +7376,7 @@ class XmppMasterDatabase(DatabaseHelper):
             GROUP BY `machines`.`groupdeploy`
             ORDER BY nb DESC
             LIMIT 1;"""
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [x for x in result]
@@ -7413,7 +7413,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 enabled,
                 subnetmachine,
             )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [x for x in result]
@@ -7463,7 +7463,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 netmaskaddress,
                 enabled,
             )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [x for x in result]
@@ -7520,7 +7520,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 subnetmachine,
                 enabled,
             )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [x for x in result]
@@ -7537,7 +7537,7 @@ class XmppMasterDatabase(DatabaseHelper):
                     id = %s;"""
             % id
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return list([x for x in result][0])
@@ -7554,7 +7554,7 @@ class XmppMasterDatabase(DatabaseHelper):
                     ipconnection = '%s';"""
             % ip
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         try:
@@ -7589,7 +7589,7 @@ class XmppMasterDatabase(DatabaseHelper):
                             AND (`relayserver`.`switchonoff` OR `relayserver`.`mandatory`);""" % (
                 enabled
             )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [x for x in result]
@@ -7609,7 +7609,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 FROM
                     xmppmaster.rules
                 ORDER BY level;"""
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [x for x in result]
@@ -7663,7 +7663,7 @@ class XmppMasterDatabase(DatabaseHelper):
                         `xmppmaster`.`has_guacamole`.`machine_id` = '%s';"""
             % machine_id
         )
-        session.execute(sql)
+        session.execute(text(sql))
         session.commit()
         session.flush()
 
@@ -7692,7 +7692,7 @@ class XmppMasterDatabase(DatabaseHelper):
                     ;"""
             % moderelayserver
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [x for x in result]
@@ -7713,7 +7713,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 tablename,
                 basename,
             )
-            result = session.execute(sql)
+            result = session.execute(text(sql))
             session.commit()
             session.flush()
             return [x[0] for x in result]
@@ -7758,7 +7758,7 @@ class XmppMasterDatabase(DatabaseHelper):
                                         ON xmppmaster.has_cluster_ars.id_ars = xmppmaster.relayserver.id
                                 ORDER BY RAND()) selectrandonlistars
                             GROUP BY cluster) selectcluster);"""
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         a = []
@@ -7788,16 +7788,16 @@ class XmppMasterDatabase(DatabaseHelper):
                     xmppmaster.machines.agenttype="machine";"""
             % enable
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [x for x in result]
 
     @DatabaseHelper._sessionm
     def clearMachine(self, session):
-        session.execute("TRUNCATE TABLE xmppmaster.machines;")
-        session.execute("TRUNCATE TABLE xmppmaster.network;")
-        session.execute("TRUNCATE TABLE xmppmaster.has_machinesusers;")
+        session.execute(text("TRUNCATE TABLE xmppmaster.machines;"))
+        session.execute(text("TRUNCATE TABLE xmppmaster.network;"))
+        session.execute(text("TRUNCATE TABLE xmppmaster.has_machinesusers;"))
         session.commit()
         session.flush()
 
@@ -7817,7 +7817,7 @@ class XmppMasterDatabase(DatabaseHelper):
                     "SQL request to get the mac addresses list "
                     "for the presence machine #%s" % id_machine
                 )
-            listMacAdress = session.execute(sql)
+            listMacAdress = session.execute(text(sql))
             session.commit()
             session.flush()
         except Exception as e:
@@ -7841,7 +7841,7 @@ class XmppMasterDatabase(DatabaseHelper):
                         LIMIT 1;"""
                 % uuid
             )
-            jidmachine = session.execute(sql)
+            jidmachine = session.execute(text(sql))
             session.commit()
             session.flush()
         except Exception as e:
@@ -7865,7 +7865,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 id_machineinventory,
                 idmachine,
             )
-            updatedb = session.execute(sql)
+            updatedb = session.execute(text(sql))
             session.commit()
             session.flush()
         except Exception as e:
@@ -8157,9 +8157,9 @@ class XmppMasterDatabase(DatabaseHelper):
         if debugfunction:
             logger.info("SQL request :  %s" % sql)
 
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         sql_count = "SELECT FOUND_ROWS();"
-        ret_count = session.execute(sql_count)
+        ret_count = session.execute(text(sql_count))
         count = ret_count.first()[0]
         session.commit()
         session.flush()
@@ -8292,7 +8292,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 uuid,
                 sql_id,
             )
-            result = session.execute(sql)
+            result = session.execute(text(sql))
             session.commit()
             session.flush()
             return result
@@ -8312,7 +8312,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 WHERE
                     xmppmaster.machines.enabled = '1' and
                     xmppmaster.machines.agenttype="relayserver";"""
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         listrs = [x for x in result]
@@ -8334,7 +8334,7 @@ class XmppMasterDatabase(DatabaseHelper):
                     xmppmaster.machines.agenttype = 'machine'
                 GROUP BY
                     groupdeploy;"""
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         listmachinebyRS = [x for x in result]
@@ -8408,7 +8408,7 @@ class XmppMasterDatabase(DatabaseHelper):
         ORDER BY id;""" % (
             sessiondeploy
         )
-        step = session.execute(sql)
+        step = session.execute(text(sql))
         session.commit()
         session.flush()
         step
@@ -8431,7 +8431,7 @@ class XmppMasterDatabase(DatabaseHelper):
                     enabled = '1' and
                     agenttype = 'machine' and (uuid_inventorymachine IS NOT NULL AND uuid_inventorymachine!='');"""
 
-        presencelist = session.execute(sql)
+        presencelist = session.execute(text(sql))
         session.commit()
         session.flush()
         try:
@@ -8474,7 +8474,7 @@ class XmppMasterDatabase(DatabaseHelper):
                         uuid_inventorymachine IS NOT NULL %s;"""
                 % strpresence
             )
-            presencelist = session.execute(sql)
+            presencelist = session.execute(text(sql))
             session.commit()
             session.flush()
             return [x[0] for x in presencelist]
@@ -8539,7 +8539,7 @@ class XmppMasterDatabase(DatabaseHelper):
                     enabled = '1' and
                     agenttype='machine' and uuid_inventorymachine IS NOT NULL;"""
 
-        presencelist = session.execute(sql)
+        presencelist = session.execute(text(sql))
         session.commit()
         session.flush()
         try:
@@ -8567,7 +8567,7 @@ class XmppMasterDatabase(DatabaseHelper):
                     enabled = '1' and
                     agenttype='machine' and uuid_inventorymachine IS NOT NULL ;"""
 
-        presencelist = session.execute(sql)
+        presencelist = session.execute(text(sql))
         session.commit()
         session.flush()
         try:
@@ -8626,7 +8626,7 @@ class XmppMasterDatabase(DatabaseHelper):
                         xmppmaster.machines.uuid_inventorymachine = '%s';"""
                 % uuidinventory
             )
-            id = session.execute(sql)
+            id = session.execute(text(sql))
             session.commit()
             session.flush()
             result = [x for x in id][0]
@@ -8646,8 +8646,8 @@ class XmppMasterDatabase(DatabaseHelper):
                                 `xmppmaster`.`relayserver`.`nameserver` = '%s';"""
                     % result[1]
                 )
-                session.execute(sql2)
-            session.execute(sql)
+                session.execute(text(sql2))
+            session.execute(text(sql))
             session.commit()
             session.flush()
         except IndexError:
@@ -8685,7 +8685,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 % hostname
             )
 
-            machines_id = session.execute(list_hostname)
+            machines_id = session.execute(text(list_hostname))
 
             session.commit()
             session.flush()
@@ -8709,9 +8709,9 @@ class XmppMasterDatabase(DatabaseHelper):
                                 `xmppmaster`.`relayserver`.`nameserver` = '%s';"""
                     % result[1]
                 )
-                session.execute(update_status)
+                session.execute(text(update_status))
 
-            session.execute(delete_machine)
+            session.execute(text(delete_machine))
             session.commit()
             session.flush()
         except IndexError as index_error:
@@ -8748,7 +8748,7 @@ class XmppMasterDatabase(DatabaseHelper):
                         hostname like "%s%%";"""
             % hostname
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [rowproxy._asdict() for rowproxy in result]
@@ -8796,7 +8796,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 user,
                 bare_jid,
             )
-            session.execute(sql)
+            session.execute(text(sql))
             session.commit()
             session.flush()
             return True
@@ -8908,7 +8908,7 @@ class XmppMasterDatabase(DatabaseHelper):
                         ORDER BY type , totsub;""" % (
                     arsname
                 )
-                resultproxy = session.execute(sql)
+                resultproxy = session.execute(text(sql))
                 session.commit()
                 session.flush()
                 # ret = self._return_dict_from_dataset_mysql(resultproxy)
@@ -8941,7 +8941,7 @@ class XmppMasterDatabase(DatabaseHelper):
                         `id` IN (%s);""" % ",".join(
                     [str(x) for x in incrementeiscount]
                 )
-                result = session.execute(sql)
+                result = session.execute(text(sql))
                 session.commit()
                 session.flush()
         except Exception as e:
@@ -8966,7 +8966,7 @@ class XmppMasterDatabase(DatabaseHelper):
                     LIMIT 1;"""
                 % user
             )
-            result = session.execute(sql)
+            result = session.execute(text(sql))
             session.commit()
             session.flush()
             return [x for x in result][0]
@@ -8993,7 +8993,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 status,
                 user,
             )
-            result = session.execute(sql)
+            result = session.execute(text(sql))
             session.commit()
             session.flush()
             return True
@@ -9020,7 +9020,7 @@ class XmppMasterDatabase(DatabaseHelper):
                         presence,
                         mach[1],
                     )
-                    session.execute(sql)
+                    session.execute(text(sql))
                     session.commit()
                     session.flush()
                 except Exception as e:
@@ -9054,7 +9054,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 presence,
                 user,
             )
-            session.execute(sql)
+            session.execute(text(sql))
             sql = """UPDATE
                         `xmppmaster`.`relayserver`
                     SET
@@ -9064,7 +9064,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 presence,
                 user,
             )
-            session.execute(sql)
+            session.execute(text(sql))
             session.commit()
             session.flush()
         except Exception as e:
@@ -9092,7 +9092,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 reconf,
                 user,
             )
-            session.execute(sql)
+            session.execute(text(sql))
             session.commit()
             session.flush()
         except Exception as e:
@@ -9116,7 +9116,7 @@ class XmppMasterDatabase(DatabaseHelper):
                         xmppmaster.machines.jid = '%s';"""
                 % jid
             )
-            id = session.execute(sql)
+            id = session.execute(text(sql))
             session.commit()
             session.flush()
             result = [x for x in id][0]
@@ -9136,8 +9136,8 @@ class XmppMasterDatabase(DatabaseHelper):
                                 `xmppmaster`.`relayserver`.`nameserver` = '%s';"""
                     % result[1]
                 )
-                session.execute(sql2)
-            session.execute(sql)
+                session.execute(text(sql2))
+            session.execute(text(sql))
             session.commit()
             session.flush()
         except IndexError:
@@ -9190,7 +9190,7 @@ class XmppMasterDatabase(DatabaseHelper):
                         xmppmaster.machines.jid like('%s@%%');"""
                 % jiduser
             )
-            id = session.execute(sql)
+            id = session.execute(text(sql))
             session.commit()
             session.flush()
             result = [x for x in id][0]
@@ -9210,8 +9210,8 @@ class XmppMasterDatabase(DatabaseHelper):
                                 `xmppmaster`.`relayserver`.`nameserver` = '%s';"""
                     % result[1]
                 )
-                session.execute(sql2)
-            session.execute(sql)
+                session.execute(text(sql2))
+            session.execute(text(sql))
             session.commit()
             session.flush()
         except IndexError:
@@ -9247,7 +9247,7 @@ class XmppMasterDatabase(DatabaseHelper):
                                     deploy.state = 'DEPLOYMENT START'
                                         AND (NOW() BETWEEN deploy.startcmd AND deploy.endcmd)
                                         AND machines.enabled = 0);"""
-            session.execute(sql)
+            session.execute(text(sql))
             session.commit()
             session.flush()
         except Exception:
@@ -9283,7 +9283,7 @@ class XmppMasterDatabase(DatabaseHelper):
                                             logs.text LIKE 'File transfer is enabled'
                                                 AND sessionname = deploy.sessionid)
                                 GROUP BY deploy.sessionid);"""
-            session.execute(sql)
+            session.execute(text(sql))
             session.commit()
             session.flush()
         except Exception as stalled_error:
@@ -9308,7 +9308,7 @@ class XmppMasterDatabase(DatabaseHelper):
             state,
             dateend,
         )
-        machines = session.execute(sql)
+        machines = session.execute(text(sql))
         session.commit()
         session.flush()
         result = [x for x in machines]
@@ -9371,7 +9371,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 set_search,
                 nowdate,
             )
-            machines = session.execute(sql)
+            machines = session.execute(text(sql))
             session.commit()
             session.flush()
             result = [x for x in machines]
@@ -9415,7 +9415,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 state,
                 id,
             )
-            session.execute(sql)
+            session.execute(text(sql))
             session.commit()
             session.flush()
         except Exception as e:
@@ -9451,7 +9451,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 status,
                 sessionid,
             )
-            session.execute(sql)
+            session.execute(text(sql))
             session.commit()
             session.flush()
         except Exception as e:
@@ -9467,7 +9467,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 sessionid,
             )
             # print sql
-            session.execute(sql)
+            session.execute(text(sql))
             session.commit()
             session.flush()
         except Exception as e:
@@ -9486,7 +9486,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 grp,
                 cmd,
             )
-            req = session.execute(sql)
+            req = session.execute(text(sql))
             session.commit()
             session.flush()
             ret = [elt for elt in req]
@@ -9505,7 +9505,7 @@ class XmppMasterDatabase(DatabaseHelper):
               jid LIKE ('%s%%');""" % (
             user
         )
-        presencejid = session.execute(sql)
+        presencejid = session.execute(text(sql))
         session.commit()
         session.flush()
         ret = [m[0] for m in presencejid]
@@ -9542,7 +9542,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 GROUP BY machines.id;"""
                 % hostname.strip()
             )
-            machines = session.execute(sql)
+            machines = session.execute(text(sql))
         except Exception as e:
             logger.error("The hostname is: %s" % str(e))
             logger.error("We encountered the error: %s" % str(e))
@@ -9971,7 +9971,7 @@ class XmppMasterDatabase(DatabaseHelper):
             )
         else:
             return None
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         d = self._return_dict_from_dataset_mysql(result)
@@ -10284,7 +10284,7 @@ class XmppMasterDatabase(DatabaseHelper):
             HAVING nb != 0
                 AND COALESCE(`machines`.`groupdeploy`, '') <> ''
             ORDER BY nb DESC;"""
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [x for x in result]
@@ -10311,7 +10311,7 @@ class XmppMasterDatabase(DatabaseHelper):
             uuid_inventory
         )
 
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [element for element in result]
@@ -10332,7 +10332,7 @@ class XmppMasterDatabase(DatabaseHelper):
         WHERE
             enabled = '1' and
             kiosk_presence = 'True';"""
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
 
@@ -10404,7 +10404,7 @@ class XmppMasterDatabase(DatabaseHelper):
         FROM machines
         join local_glpi_filters lgf on machines.uuid_inventorymachine = concat("UUID", lgf.id)
         where agenttype ="machine" and lgf.entities_id in %s"""%entities
-        result = session.execute(sql, bind).first()
+        result = session.execute(text(sql), bind).first()
         session.commit()
         session.flush()
 
@@ -10443,7 +10443,7 @@ class XmppMasterDatabase(DatabaseHelper):
     WHERE
         xmppmaster.syncthing_deploy_group.dateend < NOW()
     GROUP BY xmppmaster.syncthing_ars_cluster.numcluster; """
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         ret = [
@@ -10476,7 +10476,7 @@ class XmppMasterDatabase(DatabaseHelper):
                             id_ars = %s);"""
             % ars_id
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [
@@ -10494,7 +10494,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 WHERE id_cluster = %s;"""
             % cluster
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [
@@ -10508,7 +10508,7 @@ class XmppMasterDatabase(DatabaseHelper):
             """DELETE FROM `xmppmaster`.`syncthing_deploy_group` WHERE  id= %s;"""
             % iddeploy
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
 
@@ -10556,7 +10556,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 groupdeploy,
                 idmachine,
             )
-            updatedb = session.execute(sql)
+            updatedb = session.execute(text(sql))
             session.commit()
             session.flush()
         except Exception as e:
@@ -10821,7 +10821,7 @@ class XmppMasterDatabase(DatabaseHelper):
         if start != -1 and limit != -1:
             sql += f" LIMIT {limit} OFFSET {start}"
 
-        rows = session.execute(sql).fetchall()
+        rows = session.execute(text(sql)).fetchall()
 
         # Compter le total (sans pagination)
         sql_count = f"""
@@ -10832,7 +10832,7 @@ class XmppMasterDatabase(DatabaseHelper):
             LEFT JOIN cluster_ars c ON c.id = hca.id_cluster
             WHERE {where_sql}
         """
-        total = session.execute(sql_count).scalar()
+        total = session.execute(text(sql_count)).scalar()
 
         # Colonnes à exporter en listes
         columns = [
@@ -10910,7 +10910,7 @@ where agenttype="machine" and groupdeploy in (
 );"""
                 % id_cluster
             )
-            session.execute(sql)
+            session.execute(text(sql))
         elif id_cluster is None or propagate is False:
             session.query(Machines).filter(
                 Machines.agenttype == "machine", Machines.groupdeploy == jid
@@ -10978,7 +10978,7 @@ where agenttype="machine" and groupdeploy in (
                 valueset,
                 liststr,
             )
-            session.execute(sql)
+            session.execute(text(sql))
             session.commit()
             session.flush()
             return True
@@ -11388,7 +11388,7 @@ where agenttype="machine" and groupdeploy in (
                 version,
                 hostname,
             )
-            session.execute(sql)
+            session.execute(text(sql))
             session.commit()
             session.flush()
             return True
@@ -11436,7 +11436,7 @@ where agenttype="machine" and groupdeploy in (
                 jid,
                 nb,
             )
-            result = session.execute(sql)
+            result = session.execute(text(sql))
             session.commit()
             session.flush()
             return [
@@ -11494,7 +11494,7 @@ where agenttype="machine" and groupdeploy in (
                 jid,
                 day,
             )
-            result = session.execute(sql)
+            result = session.execute(text(sql))
             session.commit()
             session.flush()
             # We set nb to false to not use the last informations
@@ -11564,7 +11564,7 @@ FROM (SELECT
   WHERE lgf.entities_id IN %s
     AND state NOT IN ('DEPLOYMENT START', 'WAITING MACHINE ONLINE')
 ) AS t;"""%entities
-        query = session.execute(sql).first()
+        query = session.execute(text(sql)).first()
         if query is None :
             return [0, 0, 0, 0, 0, 0]
 
@@ -12214,7 +12214,7 @@ join machines m on m.jid = d.jidmachine
 join local_glpi_filters lgf on concat("UUID", lgf.id) = m.uuid_inventorymachine
 where lgf.entities_id in %s"""%entities
 
-        query = session.execute(sql).first()
+        query = session.execute(text(sql)).first()
 
         if query is None:
             return [0, 0, 0, 0, 0, 0]
@@ -12256,7 +12256,7 @@ where lgf.entities_id in %s"""%entities
     SUM(month1) AS total_month1
 FROM uptime_machine_summary where entity_id in %s"""%entities
 
-        query = session.execute(sql).first()
+        query = session.execute(text(sql)).first()
         if query is None :
             return [0, 0, 0, 0, 0, 0]
 
@@ -12332,7 +12332,7 @@ FROM uptime_machine_summary where entity_id in %s"""%entities
         if enabled is not None:
             sql += """AND `relayserver`.`enabled` = %s""" % enabled
         sql += ";"
-        clusterList = session.execute(sql)
+        clusterList = session.execute(text(sql))
         session.commit()
         session.flush()
         arsListInfos = []
@@ -12786,7 +12786,7 @@ FROM uptime_machine_summary where entity_id in %s"""%entities
         )
 
         machines_jid_for_updating = []
-        borne = session.execute(sql)
+        borne = session.execute(text(sql))
 
         result = [x for x in borne][0]
         minid = result[0]
@@ -12803,7 +12803,7 @@ FROM uptime_machine_summary where entity_id in %s"""%entities
                 maxid,
                 status,
             )
-            resultquery = session.execute(sql)
+            resultquery = session.execute(text(sql))
 
             for record_updating_machine in resultquery:
                 machines_jid_for_updating.append(
@@ -12823,7 +12823,7 @@ FROM uptime_machine_summary where entity_id in %s"""%entities
                 maxid,
                 status,
             )
-            resultquery = session.execute(sql)
+            resultquery = session.execute(text(sql))
 
             session.commit()
             session.flush()
@@ -12841,7 +12841,7 @@ FROM uptime_machine_summary where entity_id in %s"""%entities
                     hostname = '%s' LIMIT 1;""" % (
             name
         )
-        resultquery = session.execute(sql)
+        resultquery = session.execute(text(sql))
         session.commit()
         session.flush()
         result = [rowproxy._asdict() for rowproxy in resultquery]
@@ -13482,7 +13482,7 @@ FROM uptime_machine_summary where entity_id in %s"""%entities
 
         """
 
-        session.execute("TRUNCATE TABLE mmc_module_actif")
+        session.execute(text("TRUNCATE TABLE mmc_module_actif"))
 
         if listmodules:
             # Pour chaque nom de module dans la liste, insérer avec enable à 1 et informations à null
