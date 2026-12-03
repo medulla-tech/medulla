@@ -17,7 +17,7 @@ import pwd
 import threading
 
 # SqlAlchemy
-from sqlalchemy.orm import create_session, mapper, relation
+from sqlalchemy.orm import create_session, mapper, relationship
 from sqlalchemy import (
     Table,
     Column,
@@ -645,8 +645,8 @@ class AuditWriterDB(Singleton, AuditWriterI):
             Record,
             self.record_table,
             properties={
-                "param_log": relation(Parameters, backref="parameters"),
-                "obj_log": relation(
+                "param_log": relationship(Parameters, backref="parameters"),
+                "obj_log": relationship(
                     Object, secondary=self.object_log_table, lazy=False
                 ),
             },

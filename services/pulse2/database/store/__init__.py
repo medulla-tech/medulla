@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2024-2025 Medulla, http://www.medulla-tech.io
 # SPDX-License-Identifier: GPL-3.0-or-later
 from sqlalchemy import create_engine, MetaData, select, func, and_, desc, or_, distinct
-from sqlalchemy.orm import create_session, mapper, relation
+from sqlalchemy.orm import create_session, mapper, relationship
 from sqlalchemy.exc import DBAPIError
 from datetime import date, datetime, timedelta
 from mmc.database.database_helper import DatabaseHelper

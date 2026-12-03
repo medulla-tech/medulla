@@ -1,6 +1,6 @@
 # -*- coding: utf-8; -*-
 from sqlalchemy import create_engine, MetaData, select, func, and_, desc, or_, distinct, Table, DateTime, Text
-from sqlalchemy.orm import create_session, mapper, relation
+from sqlalchemy.orm import create_session, mapper, relationship
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy import update
 

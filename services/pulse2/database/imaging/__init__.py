@@ -36,7 +36,7 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     not_,
 )
-from sqlalchemy.orm import create_session, mapper, relation, load_only
+from sqlalchemy.orm import create_session, mapper, relationship, load_only
 from sqlalchemy.sql.expression import alias as sa_exp_alias
 from sqlalchemy.exc import InvalidRequestError
 from sqlalchemy.ext.automap import automap_base
@@ -183,7 +183,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             ComputerDisk,
             self.computer_disk,
             properties={
-                "partitions": relation(ComputerPartition, cascade="all,delete-orphan")
+                "partitions": relationship(ComputerPartition, cascade="all,delete-orphan")
             },
         )
         mapper(ComputerPartition, self.computer_partition)
@@ -198,9 +198,9 @@ class ImagingDatabase(DyngroupDatabaseHelper):
         mapper(ImagingLog, self.imaging_log)
         mapper(ImagingLogState, self.imaging_log_state)
         mapper(MasteredOn, self.mastered_on)
-        # , properties = { 'default_item':relation(MenuItem), 'default_item_WOL':relation(MenuItem) } )
+        # , properties = { 'default_item':relationship(MenuItem), 'default_item_WOL':relationship(MenuItem) } )
         mapper(Menu, self.menu)
-        # , properties = { 'menu' : relation(Menu) })
+        # , properties = { 'menu' : relationship(Menu) })
         mapper(MenuItem, self.menu_item)
         mapper(Partition, self.partition)
         mapper(PostInstallScript, self.post_install_script)
@@ -212,7 +212,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
         mapper(
             Target,
             self.target,
-            properties={"disks": relation(ComputerDisk, cascade="all,delete-orphan")},
+            properties={"disks": relationship(ComputerDisk, cascade="all,delete-orphan")},
         )
         mapper(TargetType, self.target_type)
         mapper(User, self.user)

@@ -22,7 +22,7 @@ from sqlalchemy import (
     bindparam,
     or_,
 )
-from sqlalchemy.orm import create_session, mapper, relation
+from sqlalchemy.orm import create_session, mapper, relationship
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.automap import automap_base
 
@@ -117,7 +117,7 @@ class DyngroupDatabase(DatabaseHelper):
             Groups,
             self.groups,
             properties={
-                "results": relation(Results),
+                "results": relationship(Results),
             },
         )
 
@@ -185,7 +185,7 @@ class DyngroupDatabase(DatabaseHelper):
             Machines,
             self.machines,
             properties={
-                "results": relation(Results),
+                "results": relationship(Results),
             },
         )
 

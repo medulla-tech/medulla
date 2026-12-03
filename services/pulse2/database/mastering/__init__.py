@@ -6,7 +6,7 @@
 # SqlAlchemy
 
 from sqlalchemy import create_engine, MetaData, select, func, and_, desc, or_, distinct, Table
-from sqlalchemy.orm import create_session, mapper, relation
+from sqlalchemy.orm import create_session, mapper, relationship
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy import update
 from datetime import date, datetime, timedelta
