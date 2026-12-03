@@ -8,7 +8,7 @@
 from sqlalchemy import create_engine, MetaData, select, func, and_, desc, or_, distinct, Table
 from sqlalchemy.orm import create_session, mapper, relationship
 from sqlalchemy.exc import DBAPIError
-from sqlalchemy import update
+from sqlalchemy import update, text
 from datetime import date, datetime, timedelta
 # PULSE2 modules
 from mmc.database.database_helper import DatabaseHelper
@@ -51,8 +51,9 @@ class MasteringDatabase(DatabaseHelper):
             return False
         self.metadata.create_all(self.db)
         self.is_activated = True
-        result = self.db.execute("SELECT * FROM mastering.version limit 1;")
-        re = [element.Number for element in result]
+        with self.db.connect() as conn:
+            result = conn.execute(text("SELECT * FROM mastering.version limit 1;"))
+            re = [element.Number for element in result]
         return True
 
     def initMappers(self):

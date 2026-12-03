@@ -115,8 +115,9 @@ class AdminDatabase(DatabaseHelper):
         self.is_activated = True
 
         # Execute a sample query to check the database connection
-        result = self.db.execute("SELECT * FROM admin.version LIMIT 1;")
-        re = [element.Number for element in result]
+        with self.db.connect() as conn:
+            result = conn.execute(text("SELECT * FROM admin.version LIMIT 1;"))
+            re = [element.Number for element in result]
         return True
 
     def initMappers(self):

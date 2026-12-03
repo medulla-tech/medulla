@@ -1,7 +1,7 @@
 # -*- coding: utf-8; -*-
 # SPDX-FileCopyrightText: 2024-2025 Medulla, http://www.medulla-tech.io
 # SPDX-License-Identifier: GPL-3.0-or-later
-from sqlalchemy import create_engine, MetaData, select, func, and_, desc, or_, distinct
+from sqlalchemy import create_engine, MetaData, select, func, and_, desc, or_, distinct, text
 from sqlalchemy.orm import create_session, mapper, relationship
 from sqlalchemy.exc import DBAPIError
 from datetime import date, datetime, timedelta
@@ -37,8 +37,9 @@ class StoreDatabase(DatabaseHelper):
             return False
         self.metadata.create_all(self.db)
         self.is_activated = True
-        result = self.db.execute("SELECT * FROM store.version limit 1;")
-        re = [element.Number for element in result]
+        with self.db.connect() as conn:
+            result = conn.execute(text("SELECT * FROM store.version limit 1;"))
+            re = [element.Number for element in result]
         return True
 
     def initMappers(self):

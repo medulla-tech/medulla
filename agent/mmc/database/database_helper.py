@@ -19,7 +19,7 @@ from mmc.database.sqlalchemy_tests import (
     MAX_VERSION,
     CUR_VERSION,
 )
-from sqlalchemy import func
+from sqlalchemy import func, text
 from sqlalchemy.orm import sessionmaker, Query
 from sqlalchemy.exc import NoSuchTableError
 
@@ -178,8 +178,9 @@ class DatabaseHelper(Singleton):
 
     @property
     def db_version(self):
-        result = self.db.execute("SELECT * FROM version limit 1;")
-        self.version = [element.Number for element in result][0]
+        with self.db.connect() as conn:
+            result = conn.execute(text("SELECT * FROM version limit 1;"))
+            self.version = [element.Number for element in result][0]
         return self.version
 
     # Session decorator to create and close session automatically

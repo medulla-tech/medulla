@@ -2,7 +2,7 @@
 from sqlalchemy import create_engine, MetaData, select, func, and_, desc, or_, distinct, Table, DateTime, Text
 from sqlalchemy.orm import create_session, mapper, relationship
 from sqlalchemy.exc import DBAPIError
-from sqlalchemy import update
+from sqlalchemy import update, text
 
 
 
@@ -109,8 +109,9 @@ class MobileDatabase(DatabaseHelper):
         self.is_activated = True
 
         # Execute a sample query to check the database connection
-        result = self.db.execute("SELECT * FROM mobile.version LIMIT 1;")
-        re = [element.Number for element in result]
+        with self.db.connect() as conn:
+            result = conn.execute(text("SELECT * FROM mobile.version LIMIT 1;"))
+            re = [element.Number for element in result]
         return True
 
     def initMappers(self):

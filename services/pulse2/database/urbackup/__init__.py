@@ -16,7 +16,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import create_session, mapper, relationship
 from sqlalchemy.exc import DBAPIError
-from sqlalchemy import update
+from sqlalchemy import update, text
 from sqlalchemy.ext.automap import automap_base
 
 from datetime import date, datetime, timedelta
@@ -72,8 +72,9 @@ class UrbackupDatabase(DatabaseHelper):
             return False
         self.metadata.create_all(self.db)
         self.is_activated = True
-        result = self.db.execute("SELECT * FROM urbackup.version limit 1;")
-        re = [element.Number for element in result]
+        with self.db.connect() as conn:
+            result = conn.execute(text("SELECT * FROM urbackup.version limit 1;"))
+            re = [element.Number for element in result]
         return True
 
     def initMappers(self):
