@@ -29,6 +29,7 @@ from sqlalchemy import (
     distinct,
 )
 from sqlalchemy.orm import registry
+from sqlalchemy.orm.exc import NoResultFound
 from mmc.database.sqlalchemy_session import bind_metadata, create_session
 
 # standard modules
@@ -2762,7 +2763,7 @@ class Inventory(DyngroupDatabaseHelper):
                     .filter(self.table["Entity"].c.Label == name)
                     .one()
                 )
-            except sqlalchemy.orm.exc.NoResultFound:
+            except NoResultFound:
                 ens.append(False)
             else:
                 ens.append(toUUID(str(q.id)))
