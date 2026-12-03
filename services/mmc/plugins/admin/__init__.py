@@ -25,6 +25,7 @@ import shutil
 import string
 import json
 import uuid
+from typing import Optional
 import os
 import re
 
@@ -637,8 +638,8 @@ def switch_user_profile(
     new_profile_id: int,
     entities_id: int,
     is_recursive: int = 0,
-    caller_profile: str | None = None,
-    tokenuser: str | None = None,
+    caller_profile: Optional[str] = None,
+    tokenuser: Optional[str] = None,
 ) -> dict:
     caller = (caller_profile or "").lower()
     if caller == "admin":
@@ -788,7 +789,7 @@ def get_counts_by_entity_root(filter, start, end, entities=None):
 
 # ---- PROVIDER MANAGEMENT ----
 # READ
-def get_providers(login: str, client: str | None = None) -> list[dict]:
+def get_providers(login: str, client: Optional[str] = None) -> list[dict]:
     try:
         db = AdminDatabase()
         return db.get_providers_all() if (login or "").strip() == "root" else db.get_providers_by_client((client or "MMC").strip())
