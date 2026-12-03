@@ -233,7 +233,7 @@ class SecurityDatabase(DatabaseHelper):
         if not self.initMappersCatchException():
             self.session = None
             return False
-        self.metadata.create_all()
+        self.metadata.create_all(self.db)
         SecurityDatabase.is_activated = True
         return True
 

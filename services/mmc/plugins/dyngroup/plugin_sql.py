@@ -20,7 +20,7 @@ class SqlPlugin:
         self.db = create_engine(self.makeConnectionPath())
         self.metadata = MetaData(self.db)
         self.initMappers()
-        self.metadata.create_all()
+        self.metadata.create_all(self.db)
         self.session = create_session()
 
     def makeConnectionPath(self):

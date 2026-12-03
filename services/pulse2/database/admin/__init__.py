@@ -111,7 +111,7 @@ class AdminDatabase(DatabaseHelper):
             return False
 
         # Create all tables defined in metadata
-        self.metadata.create_all()
+        self.metadata.create_all(self.db)
         self.is_activated = True
 
         # Execute a sample query to check the database connection

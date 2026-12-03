@@ -91,7 +91,7 @@ class Inventory(DyngroupDatabaseHelper):
         self.metadata = MetaData(self.db)
         if not self.initMappersCatchException():
             return False
-        self.metadata.create_all()
+        self.metadata.create_all(self.db)
         self.is_activated = True
         self.dbversion = self.getInventoryDatabaseVersion()
         self.logger.debug("Inventory finish activation")

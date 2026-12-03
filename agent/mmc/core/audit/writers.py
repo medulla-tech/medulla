@@ -30,6 +30,7 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     MetaData,
     create_engine,
+    inspect,
 )
 
 from mmc.core.audit.classes import (
@@ -84,6 +85,7 @@ class AuditWriterDB(Singleton, AuditWriterI):
             dburl += "?charset=utf8&use_unicode=0"
             dboptions = {"pool_recycle": 3600, "convert_unicode": True}
         db = create_engine(dburl, **dboptions)
+        self.db = db
 
         self.metadata = MetaData()
         self.metadata.bind = db
@@ -175,7 +177,7 @@ class AuditWriterDB(Singleton, AuditWriterI):
             self._initTables(version)
             self._initMappers(version)
             self.logger.info("Dropping audit tables as requested")
-            self.metadata.drop_all()
+            self.metadata.drop_all(self.db)
             self.logger.info("Done")
         elif op == "create":
             if self.config.auditdbdriver == "mysql":
@@ -205,7 +207,7 @@ class AuditWriterDB(Singleton, AuditWriterI):
             )
             self._initTables()
             self._initMappers()
-            self.metadata.create_all()
+            self.metadata.create_all(self.db)
             self._populateTables()
             self._updateDatabaseVersion()
             self.logger.info("Done")
@@ -384,7 +386,7 @@ class AuditWriterDB(Singleton, AuditWriterI):
         """
         Return true if the audit database exists, i.e. the version table exists
         """
-        return self.version_table.exists()
+        return inspect(self.db).has_table(self.version_table.name)
 
     def getCurrentVersion(self):
         """

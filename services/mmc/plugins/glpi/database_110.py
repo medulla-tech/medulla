@@ -239,7 +239,7 @@ class Glpi110(DyngroupDatabaseHelper):
         self.metadata = MetaData(self.db)
         self.initMappers()
         self.logger.info("Glpi is in version %s" % (self.glpi_version))
-        self.metadata.create_all()
+        self.metadata.create_all(self.db)
         self.is_activated = True
         self.logger.debug("Glpi finish activation")
 

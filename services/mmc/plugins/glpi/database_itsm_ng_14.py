@@ -188,7 +188,7 @@ class Itsmng14(DyngroupDatabaseHelper):
         self.metadata = MetaData(self.db)
         self.initMappers()
         self.logger.info("Itsm-ng is in version %s" % (self.glpi_version))
-        self.metadata.create_all()
+        self.metadata.create_all(self.db)
         self.is_activated = True
         self.logger.debug("Itsm-ng finish activation")
 

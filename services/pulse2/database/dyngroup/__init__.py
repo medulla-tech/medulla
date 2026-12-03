@@ -74,7 +74,7 @@ class DyngroupDatabase(DatabaseHelper):
             if not self.initMappersCatchException():
                 self.session = None
                 return self.is_activated
-            self.metadata.create_all()
+            self.metadata.create_all(self.db)
             self.session = create_session()
             self.is_activated = True
             version = self.version.select().execute().fetchone()[0]

@@ -35,7 +35,7 @@ class StoreDatabase(DatabaseHelper):
         if not self.initMappersCatchException():
             self.session = None
             return False
-        self.metadata.create_all()
+        self.metadata.create_all(self.db)
         self.is_activated = True
         result = self.db.execute("SELECT * FROM store.version limit 1;")
         re = [element.Number for element in result]

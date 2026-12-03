@@ -109,7 +109,7 @@ class MscDatabase(DatabaseHelper):
             return False
         if not self.initMappersCatchException():
             return False
-        self.metadata.create_all()
+        self.metadata.create_all(self.db)
         # FIXME: should be removed
         self.session = create_session()
         self.is_activated = True

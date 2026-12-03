@@ -103,7 +103,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
 
         if not self.initMappersCatchException():
             return False
-        self.metadata.create_all()
+        self.metadata.create_all(self.db)
         self.r_nomenclatures = {}
         self.nomenclatures = {
             "ImagingLogState": ImagingLogState,
