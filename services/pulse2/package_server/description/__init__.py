@@ -9,7 +9,7 @@
 """
 from twisted.web import resource
 import logging
-import cgi
+import html
 
 
 class Description(resource.Resource):
@@ -85,7 +85,7 @@ class Description(resource.Resource):
                             + description["server"]
                             + ":"
                             + str(description["port"])
-                            + cgi.escape(description["mp"])
+                            + html.escape(description["mp"], quote=False)
                             + "&proto="
                             + description["proto"]
                             + "&server="
@@ -93,7 +93,7 @@ class Description(resource.Resource):
                             + "&port="
                             + str(description["port"])
                             + "&mp="
-                            + cgi.escape(description["mp"])
+                            + html.escape(description["mp"], quote=False)
                             + "&type="
                             + description["type"]
                         )
@@ -127,7 +127,7 @@ class Description(resource.Resource):
                         + "&port="
                         + str(description["port"])
                         + "&mp="
-                        + cgi.escape(description["mp"])
+                        + html.escape(description["mp"], quote=False)
                         + "&type="
                         + description["type"]
                     )
