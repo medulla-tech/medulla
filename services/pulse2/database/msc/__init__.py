@@ -541,8 +541,9 @@ class MscDatabase(DatabaseHelper):
               AND phase.state = 'ready'
               AND commands.end_date >= NOW()
             """).bindparams(bindparam("target_uuids", expanding=True))
-        rows = self.db.execute(query, {"package_id": package_id,
-                                       "target_uuids": list(target_uuids)})
+        with self.db.connect() as conn:
+            rows = conn.execute(query, {"package_id": package_id,
+                                        "target_uuids": list(target_uuids)}).fetchall()
         return {row.target_uuid for row in rows}
 
     def get_counta(self, q):
@@ -610,7 +611,8 @@ class MscDatabase(DatabaseHelper):
             command_id,
             uuid,
         )
-        resultsql = self.db.execute(sqlselect)
+        with self.db.connect() as conn:
+            resultsql = conn.execute(text(sqlselect)).fetchall()
         for x in resultsql:
             result["host"] = x.host
             result["target_name"] = x.target_name
@@ -647,7 +649,8 @@ class MscDatabase(DatabaseHelper):
             LIMIT 1;""" % (
             command_id
         )
-        resultsql = self.db.execute(sqlselect)
+        with self.db.connect() as conn:
+            resultsql = conn.execute(text(sqlselect)).fetchall()
         if resultsql is not None:
             dateintervale = [x for x in resultsql]
             if dateintervale:
@@ -717,7 +720,8 @@ class MscDatabase(DatabaseHelper):
             limit,
         )
 
-        resultsql = self.db.execute(sqlselect)
+        with self.db.connect() as conn:
+            resultsql = conn.execute(text(sqlselect)).fetchall()
 
         if resultsql is not None:
             z = [x for x in resultsql][0].listuuid
@@ -744,7 +748,8 @@ class MscDatabase(DatabaseHelper):
             LIMIT 1;""" % (
             command_id
         )
-        resultsql = self.db.execute(sqlselect)
+        with self.db.connect() as conn:
+            resultsql = conn.execute(text(sqlselect)).fetchall()
         if resultsql is not None:
             dateintervale = [x for x in resultsql]
             if dateintervale:
@@ -783,7 +788,8 @@ class MscDatabase(DatabaseHelper):
             dateendstr,
         )
 
-        resultsql = self.db.execute(sqlselect)
+        with self.db.connect() as conn:
+            resultsql = conn.execute(text(sqlselect)).fetchall()
 
         if resultsql is not None:
             z = [x for x in resultsql][0].listhostname
