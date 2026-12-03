@@ -228,7 +228,7 @@ class Itsmng21(DyngroupDatabaseHelper):
             "glpi_computermodels",
             "glpi_networks",
         ):
-            setattr(self, i, Table(i, self.metadata, autoload=True))
+            setattr(self, i, Table(i, self.metadata, autoload_with=self.db))
             j = self.getTableName(i)
             exec("class %s(DbTOA): pass" % j)
             mapper(eval(j), getattr(self, i))
@@ -254,7 +254,7 @@ class Itsmng21(DyngroupDatabaseHelper):
             "devicesoundcards",
         )
         for i in self.devices:
-            setattr(self, i, Table("glpi_%s" % i, self.metadata, autoload=True))
+            setattr(self, i, Table("glpi_%s" % i, self.metadata, autoload_with=self.db))
             j = self.getTableName(i)
             exec("class %s(DbTOA): pass" % j)
             mapper(eval(j), getattr(self, i))
@@ -268,7 +268,7 @@ class Itsmng21(DyngroupDatabaseHelper):
                     self.metadata,
                     Column("items_id", Integer, ForeignKey("glpi_computers_pulse.id")),
                     Column("%s_id" % i, Integer, ForeignKey("glpi_%s.id" % i)),
-                    autoload=True,
+                    autoload_with=self.db,
                 ),
             )
             j = self.getTableName("computers_%s" % i)
@@ -277,21 +277,21 @@ class Itsmng21(DyngroupDatabaseHelper):
             self.klass["computers_%s" % i] = eval(j)
 
         # entity
-        self.entities = Table("glpi_entities", self.metadata, autoload=True)
+        self.entities = Table("glpi_entities", self.metadata, autoload_with=self.db)
         mapper(Entities, self.entities)
 
         # rules
-        self.rules = Table("glpi_rules", self.metadata, autoload=True)
+        self.rules = Table("glpi_rules", self.metadata, autoload_with=self.db)
         mapper(Rule, self.rules)
 
-        self.rule_criterias = Table("glpi_rulecriterias", self.metadata, autoload=True)
+        self.rule_criterias = Table("glpi_rulecriterias", self.metadata, autoload_with=self.db)
         mapper(RuleCriterion, self.rule_criterias)
 
-        self.rule_actions = Table("glpi_ruleactions", self.metadata, autoload=True)
+        self.rule_actions = Table("glpi_ruleactions", self.metadata, autoload_with=self.db)
         mapper(RuleAction, self.rule_actions)
 
         # location
-        self.locations = Table("glpi_locations", self.metadata, autoload=True)
+        self.locations = Table("glpi_locations", self.metadata, autoload_with=self.db)
         mapper(Locations, self.locations)
 
         # logs
@@ -299,12 +299,12 @@ class Itsmng21(DyngroupDatabaseHelper):
             "glpi_logs",
             self.metadata,
             Column("items_id", Integer, ForeignKey("glpi_computers_pulse.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
         mapper(Logs, self.logs)
 
         # processor
-        self.processor = Table("glpi_deviceprocessors", self.metadata, autoload=True)
+        self.processor = Table("glpi_deviceprocessors", self.metadata, autoload_with=self.db)
         mapper(Processor, self.processor)
 
         self.computerProcessor = Table(
@@ -312,7 +312,7 @@ class Itsmng21(DyngroupDatabaseHelper):
             self.metadata,
             Column("items_id", Integer, ForeignKey("glpi_computers_pulse.id")),
             Column("deviceprocessors_id", Integer, ForeignKey("glpi_deviceprocessors.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
         mapper(ComputerProcessor, self.computerProcessor)
 
@@ -321,11 +321,11 @@ class Itsmng21(DyngroupDatabaseHelper):
             "glpi_devicememories",
             self.metadata,
             Column("devicememorytypes_id", Integer, ForeignKey("glpi_devicememorytypes.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
         mapper(Memory, self.memory)
 
-        self.memoryType = Table("glpi_devicememorytypes", self.metadata, autoload=True)
+        self.memoryType = Table("glpi_devicememorytypes", self.metadata, autoload_with=self.db)
         mapper(MemoryType, self.memoryType)
 
         self.computerMemory = Table(
@@ -333,29 +333,29 @@ class Itsmng21(DyngroupDatabaseHelper):
             self.metadata,
             Column("items_id", Integer, ForeignKey("glpi_computers_pulse.id")),
             Column("devicememories_id", Integer, ForeignKey("glpi_devicememories.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
         mapper(ComputerMemory, self.computerMemory)
 
         # interfaces types
-        self.interfaceType = Table("glpi_interfacetypes", self.metadata, autoload=True)
+        self.interfaceType = Table("glpi_interfacetypes", self.metadata, autoload_with=self.db)
 
         # os
-        self.os = Table("glpi_operatingsystems", self.metadata, autoload=True)
+        self.os = Table("glpi_operatingsystems", self.metadata, autoload_with=self.db)
         mapper(OS, self.os)
 
         self.os_sp = Table(
-            "glpi_operatingsystemservicepacks", self.metadata, autoload=True
+            "glpi_operatingsystemservicepacks", self.metadata, autoload_with=self.db
         )
         mapper(OsSp, self.os_sp)
 
         self.os_arch = Table(
-            "glpi_operatingsystemarchitectures", self.metadata, autoload=True
+            "glpi_operatingsystemarchitectures", self.metadata, autoload_with=self.db
         )
         mapper(OsArch, self.os_arch)
 
         # domain
-        self.domain = Table("glpi_domains", self.metadata, autoload=True)
+        self.domain = Table("glpi_domains", self.metadata, autoload_with=self.db)
         mapper(Domain, self.domain)
 
         # glpi_infocoms
@@ -364,21 +364,21 @@ class Itsmng21(DyngroupDatabaseHelper):
             self.metadata,
             Column("suppliers_id", Integer, ForeignKey("glpi_suppliers.id")),
             Column("items_id", Integer, ForeignKey("glpi_computers_pulse.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
         mapper(Infocoms, self.infocoms)
 
         # glpi_suppliers
-        self.suppliers = Table("glpi_suppliers", self.metadata, autoload=True)
+        self.suppliers = Table("glpi_suppliers", self.metadata, autoload_with=self.db)
         mapper(Suppliers, self.suppliers)
 
         # glpi_filesystems
-        self.diskfs = Table("glpi_filesystems", self.metadata, autoload=True)
+        self.diskfs = Table("glpi_filesystems", self.metadata, autoload_with=self.db)
         mapper(DiskFs, self.diskfs)
 
         # glpi_operatingsystemversions
         self.os_version = Table(
-            "glpi_operatingsystemversions", self.metadata, autoload=True
+            "glpi_operatingsystemversions", self.metadata, autoload_with=self.db
         )
         mapper(OsVersion, self.os_version)
 
@@ -390,7 +390,7 @@ class Itsmng21(DyngroupDatabaseHelper):
                 self.metadata,
                 Column("computers_id", Integer, ForeignKey("glpi_computers_pulse.id")),
                 Column("manufacturers_id", Integer, ForeignKey("glpi_manufacturers.id")),
-                autoload=True,
+                autoload_with=self.db,
             )
             mapper(FusionAntivirus, self.fusionantivirus)
             self.logger.debug("... Success !!")
@@ -405,7 +405,7 @@ class Itsmng21(DyngroupDatabaseHelper):
                 "glpi_plugin_fusioninventory_locks",
                 self.metadata,
                 Column("items_id", Integer, ForeignKey("glpi_computers_pulse.id")),
-                autoload=True,
+                autoload_with=self.db,
             )
             mapper(FusionLocks, self.fusionlocks)
         except:
@@ -418,7 +418,7 @@ class Itsmng21(DyngroupDatabaseHelper):
                 "glpi_plugin_fusioninventory_agents",
                 self.metadata,
                 Column("computers_id", Integer, ForeignKey("glpi_computers_pulse.id")),
-                autoload=True,
+                autoload_with=self.db,
             )
             mapper(FusionAgents, self.fusionagents)
         except:
@@ -434,7 +434,7 @@ class Itsmng21(DyngroupDatabaseHelper):
                         "entities_id", Integer, ForeignKey(
                             "glpi_computers_pulse.id")
                     ),
-                    autoload=True,
+                    autoload_with=self.db,
                 )
                 mapper(FusionAgents, self.fusionagents)
             except:
@@ -447,7 +447,7 @@ class Itsmng21(DyngroupDatabaseHelper):
             self.metadata,
             Column("items_id", Integer, ForeignKey("glpi_computers_pulse.id")),
             Column("filesystems_id", Integer, ForeignKey("glpi_filesystems.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
         mapper(Disk, self.disk)
 
@@ -457,15 +457,15 @@ class Itsmng21(DyngroupDatabaseHelper):
 
         # TODO Are these table needed (inherit of previous glpi database*py files) ?
         self.networkinterfaces = Table(
-            "glpi_networkinterfaces", self.metadata, autoload=True
+            "glpi_networkinterfaces", self.metadata, autoload_with=self.db
         )
         mapper(NetworkInterfaces, self.networkinterfaces)
 
-        self.net = Table("glpi_networks", self.metadata, autoload=True)
+        self.net = Table("glpi_networks", self.metadata, autoload_with=self.db)
         mapper(Net, self.net)
 
         # New network tables
-        self.ipnetworks = Table("glpi_ipnetworks", self.metadata, autoload=True)
+        self.ipnetworks = Table("glpi_ipnetworks", self.metadata, autoload_with=self.db)
         mapper(IPNetworks, self.ipnetworks)
 
         self.ipaddresses_ipnetworks = Table(
@@ -473,11 +473,11 @@ class Itsmng21(DyngroupDatabaseHelper):
             self.metadata,
             Column("ipaddresses_id", Integer, ForeignKey("glpi_ipaddresses.id")),
             Column("ipnetworks_id", Integer, ForeignKey("glpi_networks.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
         mapper(IPAddresses_IPNetworks, self.ipaddresses_ipnetworks)
 
-        self.ipaddresses = Table("glpi_ipaddresses", self.metadata, autoload=True)
+        self.ipaddresses = Table("glpi_ipaddresses", self.metadata, autoload_with=self.db)
         mapper(
             IPAddresses,
             self.ipaddresses,
@@ -497,7 +497,7 @@ class Itsmng21(DyngroupDatabaseHelper):
             },
         )
 
-        self.networknames = Table("glpi_networknames", self.metadata, autoload=True)
+        self.networknames = Table("glpi_networknames", self.metadata, autoload_with=self.db)
         mapper(
             NetworkNames,
             self.networknames,
@@ -516,7 +516,7 @@ class Itsmng21(DyngroupDatabaseHelper):
             },
         )
 
-        self.networkports = Table("glpi_networkports", self.metadata, autoload=True)
+        self.networkports = Table("glpi_networkports", self.metadata, autoload_with=self.db)
         mapper(
             NetworkPorts,
             self.networkports,
@@ -561,7 +561,7 @@ class Itsmng21(DyngroupDatabaseHelper):
             Column("states_id", Integer, ForeignKey("glpi_states.id"), nullable=False),
             Column("comment", String(255), nullable=False),
             Column("date_mod", Date, nullable=False),
-            autoload=True,
+            autoload_with=self.db,
         )
         mapper(
             Machine,
@@ -583,7 +583,7 @@ class Itsmng21(DyngroupDatabaseHelper):
         )
 
         # states
-        self.state = Table("glpi_states", self.metadata, autoload=True)
+        self.state = Table("glpi_states", self.metadata, autoload_with=self.db)
         mapper(State, self.state)
         # profile
         self.profile = Table(
@@ -624,7 +624,7 @@ class Itsmng21(DyngroupDatabaseHelper):
         mapper(UserProfile, self.userprofile)
 
         # glpi_manufacturers
-        self.manufacturers = Table("glpi_manufacturers", self.metadata, autoload=True)
+        self.manufacturers = Table("glpi_manufacturers", self.metadata, autoload_with=self.db)
         mapper(Manufacturers, self.manufacturers)
 
         # software
@@ -632,7 +632,7 @@ class Itsmng21(DyngroupDatabaseHelper):
             "glpi_softwares",
             self.metadata,
             Column("manufacturers_id", Integer, ForeignKey("glpi_manufacturers.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
         mapper(Software, self.software)
 
@@ -642,7 +642,7 @@ class Itsmng21(DyngroupDatabaseHelper):
             self.metadata,
             Column("items_id", Integer, ForeignKey("glpi_computers_pulse.id")),
             Column("softwareversions_id", Integer, ForeignKey("glpi_softwareversions.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
         mapper(InstSoftware, self.inst_software)
 
@@ -651,7 +651,7 @@ class Itsmng21(DyngroupDatabaseHelper):
             "glpi_softwarelicenses",
             self.metadata,
             Column("softwares_id", Integer, ForeignKey("glpi_softwares.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
         mapper(Licenses, self.licenses)
 
@@ -660,16 +660,16 @@ class Itsmng21(DyngroupDatabaseHelper):
             "glpi_softwareversions",
             self.metadata,
             Column("softwares_id", Integer, ForeignKey("glpi_softwares.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
         mapper(SoftwareVersion, self.softwareversions)
 
         # model
-        self.model = Table("glpi_computermodels", self.metadata, autoload=True)
+        self.model = Table("glpi_computermodels", self.metadata, autoload_with=self.db)
         mapper(Model, self.model)
 
         # group
-        self.group = Table("glpi_groups", self.metadata, autoload=True)
+        self.group = Table("glpi_groups", self.metadata, autoload_with=self.db)
         mapper(Group, self.group)
 
         # collects
@@ -679,7 +679,7 @@ class Itsmng21(DyngroupDatabaseHelper):
                 "glpi_plugin_fusioninventory_collects",
                 self.metadata,
                 Column("entities_id", Integer, ForeignKey("glpi_entities.id")),
-                autoload=True,
+                autoload_with=self.db,
             )
             mapper(Collects, self.collects)
 
@@ -691,7 +691,7 @@ class Itsmng21(DyngroupDatabaseHelper):
                 self.collects = Table(
                     "glpi_plugin_glpiinventory_collects",
                     self.metadata,
-                    autoload=True,
+                    autoload_with=self.db,
                 )
                 mapper(Collects, self.collects)
             except:
@@ -705,7 +705,7 @@ class Itsmng21(DyngroupDatabaseHelper):
                     "glpi_plugin_fusioninventory_collects_registries",
                     self.metadata,
                     Column("plugin_fusioninventory_collects_id", Integer, ForeignKey("glpi_plugin_fusioninventory_collects.id")),
-                    autoload=True,
+                    autoload_with=self.db,
                 )
                 mapper(Registries, self.registries)
 
@@ -717,7 +717,7 @@ class Itsmng21(DyngroupDatabaseHelper):
                     self.registries = Table(
                         "glpi_plugin_glpiinventory_collects_registries",
                         self.metadata,
-                        autoload=True,
+                        autoload_with=self.db,
                     )
                     mapper(Registries, self.registries)
                 except:
@@ -732,7 +732,7 @@ class Itsmng21(DyngroupDatabaseHelper):
                     self.metadata,
                     Column("computers_id", Integer, ForeignKey("glpi_computers_pulse.id")),
                     Column("plugin_fusioninventory_collects_registries_id", Integer, ForeignKey("glpi_plugin_fusioninventory_collects_registries.id")),
-                    autoload=True,
+                    autoload_with=self.db,
                 )
             except :
                 logging.getLogger().warning("Impossible to map glpi_plugin_fusioninventory_collects_registries_contents")
@@ -743,7 +743,7 @@ class Itsmng21(DyngroupDatabaseHelper):
                     self.metadata,
                     Column("computers_id", Integer, ForeignKey("glpi_computers_pulse.id")),
                     Column("plugin_glpiinventory_collects_registries_id",Integer,ForeignKey("glpi_plugin_glpiinventory_collects_registries.id")),
-                    autoload=True,
+                    autoload_with=self.db,
                 )
                 mapper(RegContents, self.regcontents)
             except:
@@ -754,7 +754,7 @@ class Itsmng21(DyngroupDatabaseHelper):
             "glpi_computers_items",
             self.metadata,
             Column("computers_id", Integer, ForeignKey( "glpi_computers_pulse.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
         mapper(Computersitems, self.computersitems)
 
@@ -765,7 +765,7 @@ class Itsmng21(DyngroupDatabaseHelper):
             Column("id", Integer, primary_key=True),
             Column("items_id", Integer, ForeignKey("glpi_printers.id")),
             Column("computers_id", Integer, ForeignKey("glpi_computers_pulse.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
         mapper(Computersviewitemsprinter, self.view_computers_items_printer)
 
@@ -775,7 +775,7 @@ class Itsmng21(DyngroupDatabaseHelper):
             Column("id", Integer, primary_key=True),
             Column("items_id", Integer, ForeignKey("glpi_peripherals.id")),
             Column("computers_id", Integer, ForeignKey("glpi_computers_pulse.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
         mapper(Computersviewitemsperipheral, self.view_computers_items_peripheral)
 
@@ -784,24 +784,24 @@ class Itsmng21(DyngroupDatabaseHelper):
             self.metadata,
             Column("id", Integer, primary_key=True),
             Column("items_id", Integer, ForeignKey("glpi_peripherals.manufacturers_id")),
-            autoload=True,
+            autoload_with=self.db,
         )
         mapper(Peripheralsmanufacturers, self.glpi_view_peripherals_manufacturers)
 
         # Monitors items
-        self.monitors = Table("glpi_monitors", self.metadata, autoload=True)
+        self.monitors = Table("glpi_monitors", self.metadata, autoload_with=self.db)
         mapper(Monitors, self.monitors)
 
         # Phones items
-        self.phones = Table("glpi_phones", self.metadata, autoload=True)
+        self.phones = Table("glpi_phones", self.metadata, autoload_with=self.db)
         mapper(Phones, self.phones)
 
         # Printers items
-        self.printers = Table("glpi_printers", self.metadata, autoload=True)
+        self.printers = Table("glpi_printers", self.metadata, autoload_with=self.db)
         mapper(Printers, self.printers)
 
         # Peripherals items
-        self.peripherals = Table("glpi_peripherals", self.metadata, autoload=True)
+        self.peripherals = Table("glpi_peripherals", self.metadata, autoload_with=self.db)
         mapper(Peripherals, self.peripherals)
 
     # internal query generators
