@@ -36,6 +36,8 @@ class StoreConfig(PluginConfig, StoreDatabaseConfig):
         self.store_api_keyAES32 = self.get("store_api", "keyAES32") if self.has_option("store_api", "keyAES32") else None
         self.store_api_timeout = self.getint("store_api", "timeout") if self.has_option("store_api", "timeout") else 15
         self.store_api_skip_ssl = self.getboolean("store_api", "skip_ssl_verify") if self.has_option("store_api", "skip_ssl_verify") else False
+        # Cron expression of the scheduled package sync, empty = no scheduled sync
+        self.sync_cron = self.get("store_api", "sync_cron").strip() if self.has_option("store_api", "sync_cron") else "0 */5 * * *"
         # UUID d'authentification envoyé à l'API, dérivé déterministiquement
         # de la clé AES (sha256). Pas de saisie dans le ini : la clé seule
         # suffit.
