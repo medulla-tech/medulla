@@ -81,7 +81,7 @@ from mmc.plugins.glpi.database_utils import (
 
 from mmc.plugins.glpi.database_utils import DbTOA  # pyflakes.ignore
 from mmc.plugins.dyngroup.config import DGConfig
-from distutils.version import LooseVersion, StrictVersion
+from packaging.version import Version
 #from mmc.plugins.xmppmaster.config import xmppMasterConfig
 
 from pulse2.database.xmppmaster import XmppMasterDatabase
@@ -131,9 +131,9 @@ class Glpi100(DyngroupDatabaseHelper):
         except OperationalError:
             self._glpi_version = self._first_value('SELECT value FROM glpi_configs WHERE name = "version"').replace(" ", "")
 
-        if LooseVersion(self._glpi_version) >= LooseVersion("10.0") and LooseVersion(
+        if Version(self._glpi_version) >= Version("10.0") and Version(
             self._glpi_version
-        ) <= LooseVersion("10.0.99"):
+        ) <= Version("10.0.99"):
             logging.getLogger().debug("GLPI version %s found !" % self._glpi_version)
             return True
         else:
