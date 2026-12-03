@@ -345,14 +345,13 @@ class DyngroupDatabase(DatabaseHelper):
         # Get all Machines id that are not a foreign key in Results
         if uuids:
             todelete = connection.execute(
-                select(
-                    [Machines.id],
+                select(Machines.id).where(
                     and_(
                         Machines.uuid.in_(uuids),
                         not_(
                             or_(
-                                Machines.id.in_(select([Results.FK_machines])),
-                                Machines.id.in_(select([ProfilesResults.FK_machines])),
+                                Machines.id.in_(select(Results.FK_machines)),
+                                Machines.id.in_(select(ProfilesResults.FK_machines)),
                             )
                         ),
                     ),
@@ -360,12 +359,11 @@ class DyngroupDatabase(DatabaseHelper):
             ).fetchall()
         else:
             todelete = connection.execute(
-                select(
-                    [Machines.id],
+                select(Machines.id).where(
                     not_(
                         or_(
-                            Machines.id.in_(select([Results.FK_machines])),
-                            Machines.id.in_(select([ProfilesResults.FK_machines])),
+                            Machines.id.in_(select(Results.FK_machines)),
+                            Machines.id.in_(select(ProfilesResults.FK_machines)),
                         )
                     ),
                 )

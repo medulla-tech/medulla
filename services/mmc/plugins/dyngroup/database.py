@@ -1045,11 +1045,13 @@ class DyngroupDatabase(pulse2.database.dyngroup.DyngroupDatabase):
         uuids = [x["uuid"] for x in list(uuids.values())]
         # Delete the selected machines from the Results table
         connection.execute(
-            resultTable.delete(
+            resultTable.delete().where(
                 and_(
                     resultTable.c.FK_groups == group.id,
                     resultTable.c.FK_machines.in_(
-                        select([self.machines.c.id], self.machines.c.uuid.in_(uuids))
+                        select(self.machines.c.id).where(
+                            self.machines.c.uuid.in_(uuids)
+                        )
                     ),
                 )
             )

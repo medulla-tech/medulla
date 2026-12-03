@@ -1681,14 +1681,15 @@ class MscDatabase(DatabaseHelper):
     def getCommandsonhostsAndSchedulersOnBundle(self, fk_bundle):
         """ """
         conn = self.getDbConnection()
-        c_ids = select(
-            [self.commands.c.id], self.commands.c.fk_bundle == fk_bundle
-        ).execute()
+        c_ids = conn.execute(
+            select(self.commands.c.id).where(self.commands.c.fk_bundle == fk_bundle)
+        )
         c_ids = [x[0] for x in c_ids]
-        result = select(
-            [self.commands_on_host.c.id, self.commands_on_host.c.scheduler],
-            self.commands_on_host.c.fk_commands.in_(c_ids),
-        ).execute()
+        result = conn.execute(
+            select(self.commands_on_host.c.id, self.commands_on_host.c.scheduler).where(
+                self.commands_on_host.c.fk_commands.in_(c_ids)
+            )
+        )
         schedulers = {}
         for row in result:
             coh, scheduler = row
@@ -1706,10 +1707,11 @@ class MscDatabase(DatabaseHelper):
          - values: the related commands_on_host for each scheduler
         """
         conn = self.getDbConnection()
-        result = select(
-            [self.commands_on_host.c.id, self.commands_on_host.c.scheduler],
-            self.commands_on_host.c.fk_commands == c_id,
-        ).execute()
+        result = conn.execute(
+            select(self.commands_on_host.c.id, self.commands_on_host.c.scheduler).where(
+                self.commands_on_host.c.fk_commands == c_id
+            )
+        )
         schedulers = {}
         for row in result:
             coh, scheduler = row
@@ -2878,8 +2880,7 @@ class MscDatabase(DatabaseHelper):
         if onlyId:
             connection = self.getDbConnection()
             ret = connection.execute(
-                select(
-                    [self.target.c.target_uuid],
+                select(self.target.c.target_uuid).where(
                     and_(
                         self.commands_on_host.c.fk_commands == cmd_id,
                         self.target.c.id == self.commands_on_host.c.fk_target,

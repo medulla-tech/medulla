@@ -25,8 +25,8 @@ if __name__ == "__main__":
     if len(sys.argv) not in [2, 4]:
         sys.exit(usage(sys.argv))
 
-    if not __version__.startswith("0.4"):
-        print("Wrong version of SqlAlchemy found, please install a 0.4 version !")
+    if tuple(int(x) for x in __version__.split(".")[:2]) < (1, 4):
+        print("Wrong version of SqlAlchemy found, please install version 1.4 or later !")
         sys.exit(1)
 
     get_entity = False
@@ -43,50 +43,40 @@ if __name__ == "__main__":
             sys.exit(1)
 
     mysql_db = create_engine(sys.argv[1])
-    metadata = MetaData(mysql_db)
-    connection = mysql_db.connect()
+    metadata = MetaData()
 
-    inventory = Table("Inventory", metadata, autoload=True)
-    machine = Table("Machine", metadata, autoload=True)
-    entity = Table("Entity", metadata, autoload=True)
-    hasentity = Table("hasEntity", metadata, autoload=True)
-    hashardware = Table("hasHardware", metadata, autoload=True)
+    inventory = Table("Inventory", metadata, autoload_with=mysql_db)
+    machine = Table("Machine", metadata, autoload_with=mysql_db)
+    entity = Table("Entity", metadata, autoload_with=mysql_db)
+    hasentity = Table("hasEntity", metadata, autoload_with=mysql_db)
+    hashardware = Table("hasHardware", metadata, autoload_with=mysql_db)
 
-    computers = (
-        select(
-            [inventory.c.id, machine.c.id],
-            and_(
-                machine.c.id == hashardware.c.machine,
-                hashardware.c.inventory == inventory.c.id,
-                inventory.c.Last == 1,
-            ),
-        )
-        .execute()
-        .fetchall()
-    )
-
-    entity_id = 1
-    if get_entity:
-        ent = []
-        if id_entity != -1:
-            ent = (
-                select([entity.c.id], and_(entity.c.id == id_entity))
-                .execute()
-                .fetchall()
+    with mysql_db.begin() as connection:
+        computers = connection.execute(
+            select(inventory.c.id, machine.c.id).where(
+                and_(
+                    machine.c.id == hashardware.c.machine,
+                    hashardware.c.inventory == inventory.c.id,
+                    inventory.c.Last == 1,
+                )
             )
-        else:
-            ent = (
-                select([entity.c.id], and_(entity.c.Label == name_entity))
-                .execute()
-                .fetchall()
-            )
-        if ent is None or len(ent) == 0:
-            print("Cant get the required entity")
-            sys.exit(1)
-        entity_id = ent[0][0]
+        ).fetchall()
 
-    into_hasentity = [
-        {"machine": computer[1], "entity": entity_id, "inventory": computer[0]}
-        for computer in computers
-    ]
-    connection.execute(hasentity.insert(), into_hasentity)
+        entity_id = 1
+        if get_entity:
+            if id_entity != -1:
+                condition = entity.c.id == id_entity
+            else:
+                condition = entity.c.Label == name_entity
+            ent = connection.execute(select(entity.c.id).where(condition)).fetchall()
+            if ent is None or len(ent) == 0:
+                print("Cant get the required entity")
+                sys.exit(1)
+            entity_id = ent[0][0]
+
+        into_hasentity = [
+            {"machine": computer[1], "entity": entity_id, "inventory": computer[0]}
+            for computer in computers
+        ]
+        if into_hasentity:
+            connection.execute(hasentity.insert(), into_hasentity)
