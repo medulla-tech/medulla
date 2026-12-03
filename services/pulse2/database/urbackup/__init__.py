@@ -159,7 +159,7 @@ class UrbackupDatabase(DatabaseHelper):
             session.flush()
             
             result = [{column: value for column,
-                value in rowproxy.items()}
+                value in rowproxy._mapping.items()}
                         for rowproxy in resultquery]
             
         except Exception as e:
@@ -177,7 +177,7 @@ class UrbackupDatabase(DatabaseHelper):
             session.flush()
             
             result = [{column: value for column,
-                value in rowproxy.items()}
+                value in rowproxy._mapping.items()}
                         for rowproxy in resultquery]
             
             return True

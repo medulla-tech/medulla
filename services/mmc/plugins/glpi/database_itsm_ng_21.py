@@ -5391,7 +5391,7 @@ class Itsmng21(DyngroupDatabaseHelper):
         resultrecord = {}
         try:
             if ret:
-                for keynameresult in list(ret.keys()):
+                for keynameresult in ret._fields:
                     try:
                         if getattr(ret, keynameresult) is None:
                             resultrecord[keynameresult] = ""

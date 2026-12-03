@@ -1968,7 +1968,7 @@ class PkgsDatabase(DatabaseHelper):
             list: Une liste de dictionnaires où chaque dictionnaire représente une ligne de résultat.
         """
         return [
-            {column: rowproxy[column] if column in rowproxy.keys() and rowproxy[column] is not None else "" for column in resultproxy.keys()}
+            {column: rowproxy._mapping[column] if column in rowproxy._mapping and rowproxy._mapping[column] is not None else "" for column in resultproxy.keys()}
             for rowproxy in resultproxy
         ]
 
