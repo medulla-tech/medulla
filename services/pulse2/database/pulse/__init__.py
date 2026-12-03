@@ -10,7 +10,7 @@ Pulse2 database handler
 
 # SqlAlchemy
 from sqlalchemy import create_engine, MetaData, Table, Column, Text
-from sqlalchemy.orm import create_session, mapper
+from sqlalchemy.orm import create_session, registry
 from sqlalchemy.sql import and_
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.automap import automap_base
@@ -23,6 +23,8 @@ from pulse2.database.dyngroup.dyngroup_database_helper import DyngroupDatabaseHe
 
 # Imported last
 import logging
+
+mapper_registry = registry()
 
 
 class Pulse2Database(DyngroupDatabaseHelper):
@@ -89,7 +91,7 @@ class Pulse2Database(DyngroupDatabaseHelper):
             Column("package_server_uuid", Text, primary_key=True),
             autoload_with=self.db,
         )
-        mapper(PackageServerEntity, self.packageServerEntity)
+        mapper_registry.map_imperatively(PackageServerEntity, self.packageServerEntity)
 
         # version
         self.version = Table("Version", self.metadata, autoload_with=self.db)

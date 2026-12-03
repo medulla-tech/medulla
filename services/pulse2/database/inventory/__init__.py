@@ -28,13 +28,15 @@ from sqlalchemy import (
     not_,
     distinct,
 )
-from sqlalchemy.orm import create_session, mapper
+from sqlalchemy.orm import create_session, registry
 
 # standard modules
 import time
 import datetime
 import re
 import logging
+
+mapper_registry = registry()
 
 
 MAX_REQ_NUM = 100
@@ -134,7 +136,7 @@ class Inventory(DyngroupDatabaseHelper):
         self.table["Hardware"] = self.hardware
         self.klass["Hardware"] = Hardware
 
-        mapper(Hardware, self.hardware)
+        mapper_registry.map_imperatively(Hardware, self.hardware)
 
         for item in self.config.getInventoryParts():
             # Declare the SQL table
@@ -145,7 +147,7 @@ class Inventory(DyngroupDatabaseHelper):
             exec("class %s(DbObject, DBObj): pass" % item)
             self.klass[item] = eval(item)
             # Map the python class to the SQL table
-            mapper(self.klass[item], self.table[item])
+            mapper_registry.map_imperatively(self.klass[item], self.table[item])
 
             # Declare the has* SQL table
             hasitem = "has" + item
@@ -176,7 +178,7 @@ class Inventory(DyngroupDatabaseHelper):
                     exec("class %s(object): pass" % nomitem)
                     self.klass[nomitem] = eval(nomitem)
                     # Map the python class to the SQL table
-                    mapper(eval(nomitem), self.table[nomitem])
+                    mapper_registry.map_imperatively(eval(nomitem), self.table[nomitem])
 
             self.table[hasitem] = Table(hasitem, self.metadata, *has_columns)
 
@@ -185,7 +187,7 @@ class Inventory(DyngroupDatabaseHelper):
             exec("class %s(object): pass" % hasitem)
             self.klass[hasitem] = eval(hasitem)
             # Map the python class to the SQL table
-            mapper(eval(hasitem), self.table[hasitem])
+            mapper_registry.map_imperatively(eval(hasitem), self.table[hasitem])
 
         # hasInventory don't exists, so we pass by hasNetwork and use the inventory field
         # which mean you have to take care, you can have more than one hasNetwork by Inventory!
@@ -194,11 +196,11 @@ class Inventory(DyngroupDatabaseHelper):
         self.klass["hasInventory"] = self.klass["hasNetwork"]
 
         try:
-            mapper(Machine, self.machine)
-            mapper(InventoryTable, self.inventory)
-            mapper(UserTable, self.user)
-            mapper(UserEntitiesTable, self.userentities)
-            mapper(RightUserEntitiesTable, self.rightuserentities)
+            mapper_registry.map_imperatively(Machine, self.machine)
+            mapper_registry.map_imperatively(InventoryTable, self.inventory)
+            mapper_registry.map_imperatively(UserTable, self.user)
+            mapper_registry.map_imperatively(UserEntitiesTable, self.userentities)
+            mapper_registry.map_imperatively(RightUserEntitiesTable, self.rightuserentities)
         except BaseException:
             pass
 

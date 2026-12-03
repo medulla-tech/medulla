@@ -25,7 +25,7 @@ from sqlalchemy import (
     text,
     bindparam,
 )
-from sqlalchemy.orm import create_session, mapper
+from sqlalchemy.orm import create_session, registry
 from sqlalchemy.exc import NoSuchTableError, SQLAlchemyError
 from sqlalchemy.ext.automap import automap_base
 import pprint
@@ -59,6 +59,8 @@ from pulse2.database.xmppmaster import XmppMasterDatabase
 import logging
 import os
 import json
+
+mapper_registry = registry()
 
 logger = logging.getLogger()
 
@@ -191,17 +193,17 @@ class PkgsDatabase(DatabaseHelper):
         """
         Initialize all SQLalchemy mappers needed for the Pkgs database
         """
-        mapper(Packages, self.package)
-        mapper(Extensions, self.extensions)
-        mapper(Dependencies, self.dependencies)
-        mapper(Syncthingsync, self.syncthingsync)
-        mapper(Package_pending_exclusions, self.package_pending_exclusions)
-        mapper(Pkgs_shares, self.pkgs_shares)
-        mapper(Pkgs_shares_ars, self.pkgs_shares_ars)
-        mapper(Pkgs_shares_ars_web, self.pkgs_shares_ars_web)
-        mapper(Pkgs_rules_algos, self.pkgs_rules_algos)
-        mapper(Pkgs_rules_global, self.pkgs_rules_global)
-        mapper(Pkgs_rules_local, self.pkgs_rules_local)
+        mapper_registry.map_imperatively(Packages, self.package)
+        mapper_registry.map_imperatively(Extensions, self.extensions)
+        mapper_registry.map_imperatively(Dependencies, self.dependencies)
+        mapper_registry.map_imperatively(Syncthingsync, self.syncthingsync)
+        mapper_registry.map_imperatively(Package_pending_exclusions, self.package_pending_exclusions)
+        mapper_registry.map_imperatively(Pkgs_shares, self.pkgs_shares)
+        mapper_registry.map_imperatively(Pkgs_shares_ars, self.pkgs_shares_ars)
+        mapper_registry.map_imperatively(Pkgs_shares_ars_web, self.pkgs_shares_ars_web)
+        mapper_registry.map_imperatively(Pkgs_rules_algos, self.pkgs_rules_algos)
+        mapper_registry.map_imperatively(Pkgs_rules_global, self.pkgs_rules_global)
+        mapper_registry.map_imperatively(Pkgs_rules_local, self.pkgs_rules_local)
 
     ####################################
 

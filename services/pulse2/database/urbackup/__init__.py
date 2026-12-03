@@ -14,7 +14,7 @@ from sqlalchemy import (
     distinct,
     Table,
 )
-from sqlalchemy.orm import create_session, mapper, relationship
+from sqlalchemy.orm import create_session, relationship
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy import update, text
 from sqlalchemy.ext.automap import automap_base

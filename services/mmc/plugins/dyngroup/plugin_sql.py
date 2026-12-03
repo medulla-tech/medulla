@@ -7,7 +7,9 @@ Mapping between SA and SQL ?
 """
 
 from sqlalchemy import create_engine, Table, MetaData
-from sqlalchemy.orm import create_session, mapper
+from sqlalchemy.orm import create_session, registry
+
+mapper_registry = registry()
 
 
 class SqlPlugin:
@@ -47,7 +49,7 @@ class SqlPlugin:
         Initialize all SQLalchemy mappers needed for the dyngroups database
         """
         self.sqlDatumSave = Table("SqlDatumSave", self.metadata, autoload_with=self.db)
-        mapper(SqlDatumSave, self.sqlDatumSave)
+        mapper_registry.map_imperatively(SqlDatumSave, self.sqlDatumSave)
 
     def hasValue(self, key, user=None):
         datum = (

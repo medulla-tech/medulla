@@ -22,7 +22,7 @@ from sqlalchemy import (
     bindparam,
     or_,
 )
-from sqlalchemy.orm import create_session, mapper, relationship
+from sqlalchemy.orm import create_session, registry, relationship
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.automap import automap_base
 
@@ -31,6 +31,8 @@ from mmc.database.database_helper import DatabaseHelper
 
 # Imported last
 import logging
+
+mapper_registry = registry()
 
 
 class DyngroupDatabase(DatabaseHelper):
@@ -90,11 +92,11 @@ class DyngroupDatabase(DatabaseHelper):
 
         # types
         self.shareGroupType = Table("ShareGroupType", self.metadata, autoload_with=self.db)
-        mapper(ShareGroupType, self.shareGroupType)
+        mapper_registry.map_imperatively(ShareGroupType, self.shareGroupType)
         self.groupType = Table("GroupType", self.metadata, autoload_with=self.db)
-        mapper(GroupType, self.groupType)
+        mapper_registry.map_imperatively(GroupType, self.groupType)
         self.userType = Table("UsersType", self.metadata, autoload_with=self.db)
-        mapper(UsersType, self.userType)
+        mapper_registry.map_imperatively(UsersType, self.userType)
 
         # Users
         self.users = Table(
@@ -103,7 +105,7 @@ class DyngroupDatabase(DatabaseHelper):
             Column("type", Integer, ForeignKey("UsersType.id")),
             autoload_with=self.db,
         )
-        mapper(Users, self.users)
+        mapper_registry.map_imperatively(Users, self.users)
 
         # Groups
         self.groups = Table(
@@ -114,7 +116,7 @@ class DyngroupDatabase(DatabaseHelper):
             Column("parent_id", Integer, ForeignKey("Groups.id")),
             autoload_with=self.db,
         )
-        mapper(
+        mapper_registry.map_imperatively(
             Groups,
             self.groups,
             properties={
@@ -130,7 +132,7 @@ class DyngroupDatabase(DatabaseHelper):
             Column("doneGroupId", Integer, ForeignKey("Groups.id")),
             autoload_with=self.db,
         )
-        mapper(Convergence, self.convergence)
+        mapper_registry.map_imperatively(Convergence, self.convergence)
 
         # ShareGroup
         self.shareGroup = Table(
@@ -141,7 +143,7 @@ class DyngroupDatabase(DatabaseHelper):
             Column("type", Integer, ForeignKey("ShareGroupType.id")),
             autoload_with=self.db,
         )
-        mapper(ShareGroup, self.shareGroup)
+        mapper_registry.map_imperatively(ShareGroup, self.shareGroup)
 
         # Results
         self.results = Table(
@@ -151,7 +153,7 @@ class DyngroupDatabase(DatabaseHelper):
             Column("FK_machines", Integer, ForeignKey("Machines.id")),
             autoload_with=self.db,
         )
-        mapper(Results, self.results)
+        mapper_registry.map_imperatively(Results, self.results)
 
         # ProfilesResults
         self.profilesResults = Table(
@@ -160,7 +162,7 @@ class DyngroupDatabase(DatabaseHelper):
             Column("FK_groups", Integer, ForeignKey("Groups.id")),
             Column("FK_machines", Integer, ForeignKey("Machines.id"), primary_key=True),
         )
-        mapper(ProfilesResults, self.profilesResults)
+        mapper_registry.map_imperatively(ProfilesResults, self.profilesResults)
 
         # ProfilesPackages
         self.profilesPackages = Table(
@@ -169,7 +171,7 @@ class DyngroupDatabase(DatabaseHelper):
             Column("FK_groups", Integer, ForeignKey("Groups.id"), primary_key=True),
             autoload_with=self.db,
         )
-        mapper(ProfilesPackages, self.profilesPackages)
+        mapper_registry.map_imperatively(ProfilesPackages, self.profilesPackages)
 
         # ProfilesData
         self.profilesData = Table(
@@ -178,11 +180,11 @@ class DyngroupDatabase(DatabaseHelper):
             Column("FK_groups", Integer, ForeignKey("Groups.id"), primary_key=True),
             autoload_with=self.db,
         )
-        mapper(ProfilesData, self.profilesData)
+        mapper_registry.map_imperatively(ProfilesData, self.profilesData)
 
         # Machines
         self.machines = Table("Machines", self.metadata, autoload_with=self.db)
-        mapper(
+        mapper_registry.map_imperatively(
             Machines,
             self.machines,
             properties={

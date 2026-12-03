@@ -32,7 +32,7 @@ from sqlalchemy import (
     distinct,text,
     bindparam
 )
-from sqlalchemy.orm import create_session, mapper, relationship
+from sqlalchemy.orm import create_session, registry, relationship
 from sqlalchemy.exc import NoSuchTableError, TimeoutError
 from sqlalchemy.orm.exc import NoResultFound
 from sqlalchemy.ext.automap import automap_base
@@ -56,6 +56,8 @@ from pulse2.managers.location import ComputerLocationManager
 
 # Imported last
 import logging
+
+mapper_registry = registry()
 logger=logging.getLogger()
 NB_DB_CONN_TRY = 2
 
@@ -156,13 +158,13 @@ class MscDatabase(DatabaseHelper):
         """
         Initialize all SQLalchemy mappers needed for the msc database
         """
-        mapper(CommandsHistory, self.commands_history)
-        mapper(CommandsOnHostPhase, self.commands_on_host_phase)
-        mapper(PullTargets, self.pull_targets)
-        mapper(CommandsOnHost, self.commands_on_host)
-        mapper(Target, self.target)
-        mapper(Bundle, self.bundle)
-        mapper(Commands, self.commands)
+        mapper_registry.map_imperatively(CommandsHistory, self.commands_history)
+        mapper_registry.map_imperatively(CommandsOnHostPhase, self.commands_on_host_phase)
+        mapper_registry.map_imperatively(PullTargets, self.pull_targets)
+        mapper_registry.map_imperatively(CommandsOnHost, self.commands_on_host)
+        mapper_registry.map_imperatively(Target, self.target)
+        mapper_registry.map_imperatively(Bundle, self.bundle)
+        mapper_registry.map_imperatively(Commands, self.commands)
         # FIXME: Version is missing
 
     ####################################
