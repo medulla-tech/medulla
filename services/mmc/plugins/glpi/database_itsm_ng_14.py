@@ -6869,7 +6869,7 @@ class Itsmng14(DyngroupDatabaseHelper):
         if plugin_name != "":
             where_clause = "where directory = '%s'" % plugin_name
         query = session.execute(
-            """select id, directory, name, state from glpi_plugins %s""" % where_clause
+            text("""select id, directory, name, state from glpi_plugins %s""" % where_clause)
         )
 
         result = {}

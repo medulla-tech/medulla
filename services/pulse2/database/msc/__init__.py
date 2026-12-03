@@ -1131,7 +1131,7 @@ class MscDatabase(DatabaseHelper):
             limitnbr,
         )
         # self.logger.debug("sqlselect %s"%sqlselect)
-        selectedMachines = session.execute(sqlselect)
+        selectedMachines = session.execute(text(sqlselect))
         nb_machine_select_for_deploy_cycle = selectedMachines.rowcount
         if nb_machine_select_for_deploy_cycle == 0:
             self.logger.debug("Aucun deployement for process")
@@ -1218,7 +1218,7 @@ class MscDatabase(DatabaseHelper):
                 list_uuid_machine,
             )
             # self.logger.debug("sql %s"%sql)
-            ret = session.execute(sql)
+            ret = session.execute(text(sql))
             self.logger.debug("update deployement %s" % ret.rowcount)
         session.commit()
         session.flush()

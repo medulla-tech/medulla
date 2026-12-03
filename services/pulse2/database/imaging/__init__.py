@@ -36,6 +36,7 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     not_,
 )
+from sqlalchemy import text
 from sqlalchemy.orm import create_session, mapper, relationship, load_only
 from sqlalchemy.sql.expression import alias as sa_exp_alias
 from sqlalchemy.exc import InvalidRequestError
@@ -6409,7 +6410,7 @@ order by pisii.order""" % (
         )
 
         try:
-            datas = session.execute(sql)
+            datas = session.execute(text(sql))
         except Exception as e:
             session.close()
             return []
@@ -6441,7 +6442,7 @@ where pis.id = %s"""
         )
 
         try:
-            datas = session.execute(sql)
+            datas = session.execute(text(sql))
         except Exception as e:
             session.close()
             return []
@@ -6475,7 +6476,7 @@ order by piip.order"""
         )
 
         try:
-            datas = session.execute(sql)
+            datas = session.execute(text(sql))
         except Exception as e:
             session.close()
             return []
@@ -6534,8 +6535,8 @@ where pisip.fk_profile=%s""" % (
             profile_id
         )
 
-        datas = session.execute(sql_all)
-        selection = session.execute(sql_selected)
+        datas = session.execute(text(sql_all))
+        selection = session.execute(text(sql_selected))
 
         selected = {}
 

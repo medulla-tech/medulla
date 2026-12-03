@@ -839,8 +839,8 @@ class UpdatesDatabase(DatabaseHelper):
         The module is open only when ok or stale."""
         try:
             row = session.execute(
-                "SELECT last_attempt_at, last_success_at, last_error"
-                " FROM updates.replication WHERE id = 1"
+                text("SELECT last_attempt_at, last_success_at, last_error"
+                " FROM updates.replication WHERE id = 1")
             ).first()
         except Exception as e:
             session.rollback()

@@ -103,7 +103,7 @@ class UrbackupDatabase(DatabaseHelper):
         try:
             sql="""SELECT state FROM urbackup.client_state WHERE client_id = '%s';"""%(client_id)
 
-            resultquery = session.execute(sql)
+            resultquery = session.execute(text(sql))
             session.commit()
             session.flush()
 
@@ -120,7 +120,7 @@ class UrbackupDatabase(DatabaseHelper):
         try:
             sql="""UPDATE client_state SET state = '%s' WHERE client_id = '%s';"""%(state, client_id)
 
-            session.execute(sql)
+            session.execute(text(sql))
             session.commit()
             session.flush()
 
@@ -136,7 +136,7 @@ class UrbackupDatabase(DatabaseHelper):
         try:
             sql="""INSERT INTO client_state VALUES ('%s', '1', '%s');"""%(client_id, authkey)
 
-            session.execute(sql)
+            session.execute(text(sql))
             session.commit()
             session.flush()
             
@@ -152,7 +152,7 @@ class UrbackupDatabase(DatabaseHelper):
         try:
             sql="""SELECT id, jid, enabled FROM xmppmaster.machines WHERE jid = '%s';"""%(jid)
 
-            resultquery = session.execute(sql)
+            resultquery = session.execute(text(sql))
             session.commit()
             session.flush()
             
@@ -170,7 +170,7 @@ class UrbackupDatabase(DatabaseHelper):
         try:
             sql="""INSERT INTO all_logs (`msg`, `time`) VALUES ('%s', '%s');"""%(msg, time)
 
-            resultquery = session.execute(sql)
+            resultquery = session.execute(text(sql))
             session.commit()
             session.flush()
             
@@ -196,7 +196,7 @@ class UrbackupDatabase(DatabaseHelper):
             
             sql="""SELECT msg, time FROM all_logs;"""
 
-            resultquery = session.execute(sql)
+            resultquery = session.execute(text(sql))
             session.commit()
             session.flush()
             
