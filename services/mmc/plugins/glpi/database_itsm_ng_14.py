@@ -2428,21 +2428,21 @@ class Itsmng14(DyngroupDatabaseHelper):
 
             if displayList:
                 if "manufacturer" in self.config.summary:
-                    datas["manufacturer"] = manufacturer
+                    datas["manufacturer"] = manufacturer  # pylint: disable=used-before-assignment
                 if "model" in self.config.summary:
-                    datas["model"] = model
+                    datas["model"] = model  # pylint: disable=used-before-assignment
                 if "location" in self.config.summary:
-                    datas["location"] = location
+                    datas["location"] = location  # pylint: disable=used-before-assignment
                 if "entity" in self.config.summary:
-                    datas["entity"] = entity
+                    datas["entity"] = entity  # pylint: disable=used-before-assignment
                 if "state" in self.config.summary:
-                    datas["state"] = state
+                    datas["state"] = state  # pylint: disable=used-before-assignment
                 if "inventorynumber" in self.config.summary:
-                    datas["inventorynumber"] = inventorynumber
+                    datas["inventorynumber"] = inventorynumber  # pylint: disable=used-before-assignment
                 if "type" in self.config.summary:
                     datas["type"] = type
                 if "os" in self.config.summary:
-                    datas["os"] = oslocal
+                    datas["os"] = oslocal  # pylint: disable=used-before-assignment
                 if "owner" in self.config.summary:
                     datas["owner"] = owner_login
                 if "owner_firstname" in self.config.summary:
@@ -4576,7 +4576,7 @@ class Itsmng14(DyngroupDatabaseHelper):
                 swname = swname[0]
             name = swname[0]
             version = swname[1]
-        return self.getMachineBySoftware(ctx, name, version, count=count)
+        return self.getMachineBySoftware(ctx, name, version, count=count)  # pylint: disable=possibly-used-before-assignment
 
     def getAllHostnames(self, ctx, filt=""):
         """
@@ -5640,7 +5640,7 @@ class Itsmng14(DyngroupDatabaseHelper):
 
         return (ret_ifmac, ret_ifaddr, ret_netmask, ret_domain, ret_networkUuids)
 
-    def dict2obj(d):
+    def dict2obj(d):  # pylint: disable=no-self-argument
         """
         Get a dictionnary and return an object
         """
@@ -5657,7 +5657,7 @@ class Itsmng14(DyngroupDatabaseHelper):
         ret_gw = []
         ret_nogw = []
         for m in machine_network:
-            m = self.dict2obj(m)
+            m = self.dict2obj(m)  # pylint: disable=too-many-function-args
             if same_network(m.ifaddr, m.gateway, m.netmask):
                 ret_gw.append(m.ifaddr)
             else:
@@ -5699,7 +5699,7 @@ class Itsmng14(DyngroupDatabaseHelper):
             result = query.filter(date_mod < red).limit(limit)
 
         ret = {}
-        for machine in result.all():
+        for machine in result.all():  # pylint: disable=possibly-used-before-assignment
             if machine.name is not None:
                 ret[toUUID(machine.id) + "##" + machine.name] = {
                     "hostname": machine.name,
@@ -6647,7 +6647,11 @@ class Itsmng14(DyngroupDatabaseHelper):
                 machine["version"] = ".".join(machine["version"])
 
             else:
-                pass
+                # Other systems: name up to its version, version up to "("
+                name = re.split(r"(?:^|\s)(?=[\d(])", machine["os"])[0].strip()
+                machine["os"] = name or machine["os"]
+                if machine["version"]:
+                    machine["version"] = machine["version"].split("(")[0].strip()
 
             final_list = _add_element(machine, final_list)
         return final_list
