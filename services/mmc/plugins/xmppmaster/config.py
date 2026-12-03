@@ -66,14 +66,6 @@ class xmppMasterConfig(PluginConfig, XmppMasterDatabaseConfig):
         self.jidchatroomcommand = "command@%s" % self.get("chatroom", "server")
         self.passwordconnexionmuc = self.get("chatroom", "password")
 
-        #######configuration browserfile#######
-        self.defaultdir = os.path.join("/", "var", "lib", "pulse2", "file-transfer")
-        self.rootfilesystem = os.path.join("/", "var", "lib", "pulse2", "file-transfer")
-        if self.has_option("browserfile", "defaultdir"):
-            self.defaultdir = self.get("browserfile", "defaultdir")
-        if self.has_option("bowserfile", "rootfilesystem"):
-            self.rootfilesystem = self.get("browserfile", "rootfilesystem")
-
         # This will be used to configure the machine table from GLPI
         # the reg_key_ to show are defined  reg_key_1 reg_key_2
         # regarding the reg_key_1 et reg_key_2 defined in the inventory section
@@ -320,10 +312,6 @@ class xmppMasterConfig(PluginConfig, XmppMasterDatabaseConfig):
                     logging.getLogger().error(
                         "Parameter File Plugin %s : missing" % namefile
                     )
-        if self.has_option("syncthing", "announce_server"):
-            self.announce_server = self.get("syncthing", "announce_server")
-        else:
-            self.announce_server = "default"
 
     def check(self):
         """
@@ -334,7 +322,7 @@ class xmppMasterConfig(PluginConfig, XmppMasterDatabaseConfig):
         # if not self.confOption: raise ConfigException("Conf error")
         pass
 
-    def activate():
+    def activate():  # pylint: disable=no-method-argument
         # Get module config from "/etc/mmc/plugins/module_name.ini"
         xmppMasterConfig("xmppmaster")
         return True

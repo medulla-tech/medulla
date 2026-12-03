@@ -93,21 +93,6 @@ function xmlrpc_getRelayServerfromjid($jid)
     return xmlCall("xmppmaster.getRelayServerfromjid", array($jid));
 }
 
-function xmlrpc_CallXmppPluginmmc($nameplugin, $array_tab_key_value)
-{
-    return xmlCall("xmppmaster.CallXmppPlugin", array($nameplugin, $array_tab_key_value));
-}
-
-function xmlrpc_createdirectoryuser($directory)
-{
-    return xmlCall("xmppmaster.createdirectoryuser", array($directory));
-}
-
-function xmlrpc_remotefilesystem($currentdir, $jidmachine)
-{
-    return xmlCall("xmppmaster.remotefile", array($currentdir, $jidmachine));
-}
-
 function xmlrpc_remotecommandshell($command, $jidmachine, $timeout)
 {
     return xmlCall("xmppmaster.remotecommandshell", array($command, $jidmachine, $timeout));
@@ -128,16 +113,6 @@ function xmlrpc_remotefileeditaction($jidmachine, $data = array())
     return xmlCall("xmppmaster.remotefileeditaction", array($jidmachine, $data));
 }
 
-function xmlrpc_localfilesystem($currentdir)
-{
-    return xmlCall("xmppmaster.localfile", array($currentdir));
-}
-
-function xmlrpc_create_local_dir_transfert($pathroot, $hostname)
-{
-    return xmlCall("xmppmaster.create_local_dir_transfert", array($pathroot, $hostname));
-}
-
 function xmlrpc_getlistcommandforuserbyos($login, $os = null, $min = null, $max = null, $filt = null, $edit = null)
 {
     return xmlCall("xmppmaster.getlistcommandforuserbyos", array($login, $os,  $min, $max, $filt, $edit ));
@@ -156,11 +131,6 @@ function xmlrpc_create_Qa_custom_command($login, $os, $namecmd, $customcmd, $des
 function xmlrpc_updateName_Qa_custom_command($login, $os, $namecmd, $customcmd, $description = '', $old_namecmd = '')
 {
     return xmlCall("xmppmaster.updateName_Qa_custom_command", array($login, $os, $namecmd, $customcmd, $description, $old_namecmd));
-}
-
-function xmlrpc_syncthingmachineless($grp, $cmd)
-{
-    return xmlCall("xmppmaster.syncthingmachineless", array($grp, $cmd));
 }
 
 function xmlrpc_getLogxmpp($start_date = "", $end_date = "", $type = "", $action = "", $module = "", $user = "", $how = "", $who = "", $why = "", $headercolumn = "")
@@ -249,7 +219,6 @@ function xmlrpc_addlogincommand(
     $rebootrequired = 0,
     $shutdownrequired = 0,
     $limit_rate_ko = 0,
-    $syncthing = 0,
     $params = array()
 ) {
 
@@ -273,7 +242,6 @@ function xmlrpc_addlogincommand(
                                                         $rebootrequired,
                                                         $shutdownrequired,
                                                         $limit_rate_ko,
-                                                        $syncthing,
                                                         $params));
 }
 
@@ -288,7 +256,6 @@ function xmlrpc_update_login_command(
     $rebootrequired = 0,
     $shutdownrequired = 0,
     $limit_rate_ko = 0,
-    $syncthing = 0,
     $params = array()
 ) {
 
@@ -312,7 +279,6 @@ function xmlrpc_update_login_command(
                                                         $rebootrequired,
                                                         $shutdownrequired,
                                                         $limit_rate_ko,
-                                                        $syncthing,
                                                         $params));
 }
 
@@ -329,7 +295,6 @@ function xmlrpc_update_msc_command(
         $params
     ));
 }
-
 
 function xmlrpc_loginbycommand($commandid)
 {
@@ -379,14 +344,6 @@ function xmlrpc_getstatdeploy_from_command_id_and_title_for_convergence($command
 function xmlrpc_getdeployment($command_id, $filter = "", $start, $limit)
 {
     return xmlCall("xmppmaster.getdeployment", array($command_id, $filter, $start, $limit));
-}
-
-function xmlrpc_stat_syncthing_transfert($group_id, $command_id)
-{
-    return xmlCall(
-        "xmppmaster.stat_syncthing_transfert",
-        array($group_id, $command_id)
-    );
 }
 
 function xmlrpc_getstatdeployfromcommandidstartdate($command_id, $date)
@@ -506,7 +463,6 @@ function xmlrpc_getnotdeploybyteamuserrecent(
                                                                             $typedeploy));
 }
 
-
 function xmlrpc_get_deploy_xmpp_teamscheduler(
     $login,
     $start,
@@ -576,7 +532,6 @@ function xmlrpc_get_deploy_by_user_finished(
                                                                    $duree, $min , $max, $filt,
                                                                    $typedeploy));
 }
-
 
 function xmlrpc_getdeploybyuserlen($login, $typedeploy = "command")
 {
@@ -778,7 +733,6 @@ function xmlrpc_get_plugin_lists()
 // package et syncthing
 //######################################
 
-
 // function xmlrpc_xmpp_regiter_synchro_package($packageid, $typesynchro = "create") {
 //     return xmlCall("xmppmaster.xmpp_regiter_synchro_package", array($packageid, $typesynchro));
 // }
@@ -888,7 +842,6 @@ function xmlrpc_add_qa_relay_result($jid, $exec_date, $qa_relay_id, $qa_launched
     return xmlCall("xmppmaster.add_qa_relay_result", [$jid, $exec_date, $qa_relay_id, $qa_launched_id, $session]);
 }
 
-
 function xmlrpc_get_relay_qa_launched($jid, $login, $start = -1, $maxperpage = -1)
 {
     return xmlCall("xmppmaster.get_relay_qa_launched", [$jid, $login, $start, $maxperpage]);
@@ -899,44 +852,9 @@ function xmlrpc_get_packages_list($jid, $filter = "")
     return xmlCall("xmppmaster.get_packages_list", [$jid, $filter]);
 }
 
-function xmlrpc_getPanelsForMachine($hostname)
-{
-    return xmlCall("xmppmaster.getPanelsForMachine", [$hostname]);
-}
-
-function xmlrpc_getPanelImage($hostname, $panel_title, $from, $to)
-{
-    return xmlCall("xmppmaster.getPanelImage", [$hostname, $panel_title, $from, $to]);
-}
-
-function xmlrpc_getPanelGraph($hostname, $panel_title, $from, $to)
-{
-    return xmlCall("xmppmaster.getPanelGraph", [$hostname, $panel_title, $from, $to]);
-}
-
-function xmlrpc_getLastOnlineStatus($jid)
-{
-    return xmlCall("xmppmaster.getLastOnlineStatus", [$jid]);
-}
-
 function xmlrpc_create_reverse_ssh_from_am_to_ars($jidmachine, $remoteport, $proxyport = null)
 {
     return xmlCall("xmppmaster.create_reverse_ssh_from_am_to_ars", [$jidmachine, $remoteport, $proxyport]);
-}
-
-function xmlrpc_get_mon_events($start = -1, $maxperpage = -1, $filter = "")
-{
-    return xmlCall("xmppmaster.get_mon_events", [$start, $maxperpage, $filter]);
-}
-
-function xmlrpc_get_mon_events_history($start = -1, $maxperpage = -1, $filter = "")
-{
-    return xmlCall("xmppmaster.get_mon_events_history", [$start, $maxperpage, $filter]);
-}
-
-function xmlrpc_acquit_mon_event($id, $user)
-{
-    return xmlCall("xmppmaster.acquit_mon_event", [$id, $user]);
 }
 
 function xmlrpc_create_dir($path)
@@ -1064,14 +982,9 @@ function xmlrpc_get_count_agent_for_dashboard()
     return xmlCall("xmppmaster.get_count_agent_for_dashboard", []);
 }
 
-function xmlrpc_get_machines_for_ban($jid_ars, $start = 0, $end = -1, $filter = "")
+function xmlrpc_get_machines_ban_state($jid_ars, $start = 0, $end = -1, $filter = "")
 {
-    return xmlCall("xmppmaster.get_machines_for_ban", [$jid_ars, $start, $end, $filter]);
-}
-
-function xmlrpc_get_machines_to_unban($jid_ars, $start = 0, $end = -1, $filter = "")
-{
-    return xmlCall("xmppmaster.get_machines_to_unban", [$jid_ars, $start, $end, $filter]);
+    return xmlCall("xmppmaster.get_machines_ban_state", [$jid_ars, $start, $end, $filter]);
 }
 
 function xmlrpc_ban_machines($subaction, $jid_ars, $machines)

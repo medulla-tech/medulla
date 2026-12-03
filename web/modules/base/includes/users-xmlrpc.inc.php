@@ -320,11 +320,3 @@ function isCommunityVersion($xmlrpc = false)
         return true;
     }
 }
-
-function isLogViewEnabled()
-{
-    if (!isset($_SESSION["isLogViewEnabled"])) {
-        $_SESSION["isLogViewEnabled"] = xmlCall("base.isLogViewEnabled");
-    }
-    return $_SESSION["isLogViewEnabled"];
-}

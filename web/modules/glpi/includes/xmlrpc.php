@@ -63,6 +63,14 @@ function  getMachineInfoImaging($uuid) {
     return xmlCall("glpi.getMachineInfoImaging", array($uuid));
 }
 
+function getGroupInventoryExportParts() {
+    return xmlCall("glpi.getInventoryExportParts", array());
+}
+
+function getGroupInventoryExport($gid, $parts, $location = "") {
+    return xmlCall("glpi.getGroupInventoryExport", array($gid, $parts, $location));
+}
+
 function countLastMachineGlpiPart($uuid, $part, $filter, $options) {
     return xmlCall("glpi.countLastMachineInventoryPart", array($uuid, $part, $filter, $options));
 }

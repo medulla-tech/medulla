@@ -18,6 +18,7 @@ from sqlalchemy import (
     distinct,
     not_,
     text,
+    bindparam,
     Boolean,
 )  # cast, Date, select,
 from sqlalchemy.orm import sessionmaker, load_only
@@ -56,20 +57,11 @@ from pulse2.database.xmppmaster.schema import (
     Syncthingsync,
     Organization_ad,
     Cluster_resources,
-    Syncthing_ars_cluster,
-    Syncthing_machine,
-    Syncthing_deploy_group,
     Substituteconf,
     Agentsubscription,
     Subscription,
     Def_remote_deploy_status,
     Uptime_machine,
-    Mon_machine,
-    Mon_devices,
-    Mon_device_service,
-    Mon_rules,
-    Mon_event,
-    Mon_panels_template,
     Glpi_entity,
     Glpi_location,
     Glpi_Register_Keys,
@@ -152,7 +144,6 @@ DEPLOY_LOG_COLUMNS = {
     "grp_id": "group_uuid",
     "login": "login",
     "macadress": "macadress",
-    "syncthing": "syncthing",
 }
 DEPLOY_LOG_DATES = ("start", "startcmd", "endcmd")
 
@@ -246,10 +237,6 @@ class XmppMasterDatabase(DatabaseHelper):
     # ---------------------- function dict from dataset -------------------------
     def _return_dict_from_dataset_mysql(self, resultproxy):
         return [rowproxy._asdict() for rowproxy in resultproxy]
-
-    # =====================================================================
-    # xmppmaster FUNCTIONS deploy syncthing
-    # =====================================================================
 
     # xmppmaster FUNCTIONS FOR SUBSCRIPTION
 
@@ -421,539 +408,6 @@ class XmppMasterDatabase(DatabaseHelper):
             session.flush()
         except Exception as e:
             self.logger.error("\n%s" % (traceback.format_exc()))
-
-    @DatabaseHelper._sessionm
-    def setSyncthing_deploy_group(
-        self,
-        session,
-        namepartage,
-        directory_tmp,
-        packagename,
-        cmd,
-        grp_parent,
-        status="C",
-        dateend=None,
-        deltatime=60,
-    ):
-        try:
-            idpartage = self.search_partage_for_package(packagename)
-            if idpartage == -1:
-                # print "add partage"
-                # il faut cree le partage.
-                new_Syncthing_deploy_group = Syncthing_deploy_group()
-                new_Syncthing_deploy_group.namepartage = namepartage
-                new_Syncthing_deploy_group.directory_tmp = directory_tmp
-                new_Syncthing_deploy_group.cmd = cmd
-                new_Syncthing_deploy_group.status = status
-                new_Syncthing_deploy_group.package = packagename
-                new_Syncthing_deploy_group.grp_parent = grp_parent
-                if dateend is None:
-                    dateend = datetime.now() + timedelta(minutes=deltatime)
-                else:
-                    new_Syncthing_deploy_group.dateend = dateend + timedelta(
-                        minutes=deltatime
-                    )
-                session.add(new_Syncthing_deploy_group)
-                session.commit()
-                session.flush()
-                return new_Syncthing_deploy_group.id
-            else:
-                return idpartage
-        except Exception as e:
-            logger.error(str(e))
-            return -1
-
-    @DatabaseHelper._sessionm
-    def incr_count_transfert_terminate(self, session, iddeploy):
-        sql = """UPDATE xmppmaster.syncthing_deploy_group
-                SET
-                    nbtransfert = nbtransfert + 1
-                WHERE
-                    id = %s;""" % (
-            iddeploy
-        )
-        # print "incr_count_transfert_terminate", sql
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-
-    @DatabaseHelper._sessionm
-    def update_transfert_progress(self, session, progress, iddeploy, jidmachine):
-        """this function update this level progress"""
-        sql = """
-                UPDATE xmppmaster.syncthing_machine
-                        INNER JOIN
-                    syncthing_ars_cluster
-                      ON xmppmaster.syncthing_ars_cluster.id =
-                             xmppmaster.syncthing_machine.fk_arscluster
-                        INNER JOIN
-                    xmppmaster.syncthing_deploy_group
-                      ON xmppmaster.syncthing_deploy_group.id =
-                      xmppmaster.syncthing_ars_cluster.fk_deploy
-                SET
-                    xmppmaster.syncthing_machine.progress = IF(%s>=xmppmaster.syncthing_machine.progress,%s,xmppmaster.syncthing_machine.progress)
-                WHERE
-                    xmppmaster.syncthing_deploy_group.id = %s
-                        AND xmppmaster.syncthing_machine.jidmachine LIKE '%s';""" % (
-            progress,
-            progress,
-            iddeploy,
-            jidmachine,
-        )
-        # print "update_transfert_progress", sql
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-
-    @DatabaseHelper._sessionm
-    def get_ars_for_pausing_syncthing(self, session, nbtransfert=2):
-        sql = """SELECT
-                    xmppmaster.syncthing_deploy_group.id,
-                    xmppmaster.syncthing_ars_cluster.liststrcluster,
-                    xmppmaster.syncthing_deploy_group.directory_tmp,
-                    xmppmaster.syncthing_deploy_group.nbtransfert,
-                    xmppmaster.syncthing_ars_cluster.id
-                FROM
-                    xmppmaster.syncthing_deploy_group
-                        INNER JOIN
-                    xmppmaster.syncthing_ars_cluster
-                      ON
-                         xmppmaster.syncthing_deploy_group.id =
-                         xmppmaster.syncthing_ars_cluster.fk_deploy
-                WHERE
-                    xmppmaster.syncthing_deploy_group.nbtransfert >= %s
-                    and
-                    xmppmaster.syncthing_ars_cluster.keypartage != "pausing";""" % (
-            nbtransfert
-        )
-        # print "get_ars_for_pausing_syncthing"#, sql
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        if result is None:
-            return -1
-        else:
-            re = [y for y in [x for x in result]]
-            for arssyncthing in re:
-                self.update_ars_status(arssyncthing[4], "pausing")
-        return re
-
-    @DatabaseHelper._sessionm
-    def update_ars_status(self, session, idars, keystatus="pausing"):
-        sql = """UPDATE
-                    xmppmaster.syncthing_ars_cluster
-                SET
-                    xmppmaster.syncthing_ars_cluster.keypartage = '%s'
-                WHERE
-                    xmppmaster.syncthing_ars_cluster.id = '%s';""" % (
-            keystatus,
-            idars,
-        )
-        # print "update_ars_status", sql
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-
-    @DatabaseHelper._sessionm
-    def search_partage_for_package(self, session, packagename):
-        result = -1
-        sql = """ SELECT
-                    xmppmaster.syncthing_deploy_group.id
-                FROM
-                    xmppmaster.syncthing_deploy_group
-                WHERE
-                    xmppmaster.syncthing_deploy_group.package LIKE '%s'
-                        AND xmppmaster.syncthing_deploy_group.dateend > DATE_SUB(NOW(), INTERVAL 1 HOUR)
-                limit 1;""" % (
-            packagename
-        )
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        resultat = [x for x in result]
-        if not resultat:
-            return -1
-        else:
-            return resultat[0][0]
-
-    @DatabaseHelper._sessionm
-    def search_ars_cluster_for_package(self, session, idpartage, ars):
-        result = -1
-        sql = """SELECT
-                xmppmaster.syncthing_ars_cluster.id
-                FROM
-                    xmppmaster.syncthing_ars_cluster
-                where xmppmaster.syncthing_ars_cluster.fk_deploy = %s and
-                xmppmaster.syncthing_ars_cluster.liststrcluster like '%s'
-                LIMIT 1;""" % (
-            idpartage,
-            ars,
-        )
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        resultat = [x for x in result]
-        if len(resultat) == 0:
-            return -1
-        else:
-            return resultat[0][0]
-
-    @DatabaseHelper._sessionm
-    def search_ars_master_cluster_(self, session, idpartage, numcluster):
-        result = -1
-        sql = """SELECT DISTINCT xmppmaster.syncthing_ars_cluster.arsmastercluster
-                FROM
-                    xmppmaster.syncthing_ars_cluster
-                where
-                    xmppmaster.syncthing_ars_cluster.fk_deploy = %s
-                      and
-                    xmppmaster.syncthing_ars_cluster.numcluster = %s limit 1;""" % (
-            idpartage,
-            numcluster,
-        )
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        resultat = [x for x in result]
-        countresult = len(resultat)
-
-        if countresult == 0:
-            return ""
-        elif countresult == 1:
-            return resultat[0][0]
-        else:
-            # il y a plusieurs cluster dans le deployement.
-            # il faut donc choisir celui correspondant au cluster
-            ljidars = [x[0] for x in resultat]
-            for jidars in ljidars:
-                # print jidars
-                if self.ars_in_num_cluster(jidars, numcluster):
-                    return jidars
-        return ""
-
-    @DatabaseHelper._sessionm
-    def ars_in_num_cluster(self, session, jidars, numcluster):
-        """
-        test si jidars est dans le cluster number.
-        """
-        sql = """SELECT
-                    id_ars
-                FROM
-                    xmppmaster.has_cluster_ars
-                INNER JOIN
-                    xmppmaster.relayserver
-                        ON xmppmaster.has_cluster_ars.id_ars = xmppmaster.relayserver.id
-                where xmppmaster.relayserver.jid like '%s'
-                  and
-                  xmppmaster.has_cluster_ars.id_cluster= %s;""" % (
-            jidars,
-            numcluster,
-        )
-        # print sql
-
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        resultat = [x for x in result]
-        if resultat:
-            return True
-        else:
-            return False
-
-    @DatabaseHelper._sessionm
-    def setSyncthing_ars_cluster(
-        self,
-        session,
-        numcluster,
-        namecluster,
-        liststrcluster,
-        arsmastercluster,
-        fk_deploy,
-        type_partage="",
-        devivesyncthing="",
-        keypartage="",
-    ):
-        try:
-            # search ars elu if exist for partage
-            arsmasterclusterexist = self.search_ars_master_cluster_(
-                fk_deploy, numcluster
-            )
-            ars_cluster_id = self.search_ars_cluster_for_package(
-                fk_deploy, liststrcluster
-            )
-            if ars_cluster_id == -1:
-                new_Syncthing_ars_cluster = Syncthing_ars_cluster()
-                new_Syncthing_ars_cluster.numcluster = numcluster
-                new_Syncthing_ars_cluster.namecluster = namecluster
-                new_Syncthing_ars_cluster.liststrcluster = liststrcluster
-                if arsmasterclusterexist == "":
-                    new_Syncthing_ars_cluster.arsmastercluster = arsmastercluster
-                else:
-                    new_Syncthing_ars_cluster.arsmastercluster = arsmasterclusterexist
-                new_Syncthing_ars_cluster.keypartage = keypartage
-                new_Syncthing_ars_cluster.fk_deploy = fk_deploy
-                new_Syncthing_ars_cluster.type_partage = type_partage
-                new_Syncthing_ars_cluster.devivesyncthing = devivesyncthing
-                session.add(new_Syncthing_ars_cluster)
-                session.commit()
-                session.flush()
-                return new_Syncthing_ars_cluster.id
-            else:
-                return ars_cluster_id
-        except Exception as e:
-            logger.error(str(e))
-            return -1
-
-    @DatabaseHelper._sessionm
-    def setSyncthing_machine(
-        self,
-        session,
-        jidmachine,
-        jid_relay,
-        cluster,
-        pathpackage,
-        sessionid,
-        start,
-        startcmd,
-        endcmd,
-        command,
-        group_uuid,
-        result,
-        fk_arscluster,
-        syncthing=1,
-        state="",
-        user="",
-        type_partage="",
-        title="",
-        inventoryuuid=None,
-        login=None,
-        macadress=None,
-        comment="",
-    ):
-        try:
-            new_Syncthing_machine = Syncthing_machine()
-            new_Syncthing_machine.jidmachine = jidmachine
-            new_Syncthing_machine.cluster = cluster
-            new_Syncthing_machine.jid_relay = jid_relay
-            new_Syncthing_machine.pathpackage = pathpackage
-            new_Syncthing_machine.state = state
-            new_Syncthing_machine.sessionid = sessionid
-            new_Syncthing_machine.start = start
-            new_Syncthing_machine.startcmd = startcmd
-            new_Syncthing_machine.endcmd = endcmd
-            new_Syncthing_machine.user = user
-            new_Syncthing_machine.command = command
-            new_Syncthing_machine.group_uuid = group_uuid
-            new_Syncthing_machine.result = result
-            new_Syncthing_machine.syncthing = syncthing
-            new_Syncthing_machine.type_partage = type_partage
-            new_Syncthing_machine.title = title
-            new_Syncthing_machine.inventoryuuid = inventoryuuid
-            new_Syncthing_machine.login = login
-            new_Syncthing_machine.macadress = macadress
-            new_Syncthing_machine.comment = comment
-            new_Syncthing_machine.fk_arscluster = fk_arscluster
-            session.add(new_Syncthing_machine)
-            session.commit()
-            session.flush()
-            return new_Syncthing_machine.id
-        except Exception as e:
-            logger.error(str(e))
-            return -1
-
-    @DatabaseHelper._sessionm
-    def stat_syncthing_distributon(self, session, idgrp, idcmd, valuecount=[0, 100]):
-        setvalues = " "
-        if valuecount:
-            setvalues = "AND xmppmaster.syncthing_machine.progress in (%s)" % ",".join(
-                [str(x) for x in valuecount]
-            )
-        sql = """SELECT DISTINCT progress, COUNT(progress)
-                    FROM
-                        xmppmaster.syncthing_machine
-                    WHERE
-                        xmppmaster.syncthing_machine.group_uuid = %s
-                        AND xmppmaster.syncthing_machine.command = %s
-                        """ % (
-            idgrp,
-            idcmd,
-        )
-        sql = sql + setvalues + "\nGROUP BY progress ;"
-
-        # print sql
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        return [(x[0], x[1]) for x in result]
-
-    @DatabaseHelper._sessionm
-    def stat_syncthing_transfert(self, session, idgrp, idcmd):
-        ddistribution = self.stat_syncthing_distributon(idgrp, idcmd)
-        distibution = {"nbvalue": len(
-            ddistribution), "data_dist": ddistribution}
-
-        sql = """SELECT
-                    pathpackage,
-                    COUNT(*) AS nb,
-                    CAST((SUM(xmppmaster.syncthing_machine.progress) / COUNT(*)) AS CHAR) AS progress
-                FROM
-                    xmppmaster.syncthing_machine
-                WHERE
-                    xmppmaster.syncthing_machine.group_uuid = %s
-                        AND xmppmaster.syncthing_machine.command = %s;
-                        """ % (
-            idgrp,
-            idcmd,
-        )
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        re = [x for x in result]
-        re = re[0]
-        if re[0] is None:
-            return {
-                "package": "",
-                "nbmachine": 0,
-                "progresstransfert": 0,
-                "distibution": distibution,
-            }
-        try:
-            progress = int(float(re[2]))
-        except BaseException:
-            progress = 0
-
-        return {
-            "package": re[0],
-            "nbmachine": re[1],
-            "progresstransfert": progress,
-            "distibution": distibution,
-        }
-
-    @DatabaseHelper._sessionm
-    def getnumcluster_for_ars(self, session, jidrelay):
-        sql = (
-            """SELECT
-                    xmppmaster.has_cluster_ars.id_cluster
-                FROM
-                    xmppmaster.relayserver
-                        INNER JOIN
-                    xmppmaster.has_cluster_ars
-                      ON `has_cluster_ars`.`id_ars` = xmppmaster.relayserver.id
-                WHERE
-                    `relayserver`.`jid` LIKE '%s'
-                LIMIT 1;"""
-            % jidrelay
-        )
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        return [x for x in result][0]
-
-    @DatabaseHelper._sessionm
-    def getCluster_deploy_syncthing(self, session, iddeploy):
-        sql = (
-            """SELECT
-                    xmppmaster.syncthing_deploy_group.namepartage,
-                    xmppmaster.syncthing_deploy_group.directory_tmp,
-                    xmppmaster.syncthing_deploy_group.package,
-                    xmppmaster.syncthing_ars_cluster.namecluster,
-                    xmppmaster.syncthing_ars_cluster.arsmastercluster,
-                    xmppmaster.syncthing_ars_cluster.numcluster,
-                    xmppmaster.syncthing_machine.cluster,
-                    xmppmaster.syncthing_deploy_group.grp_parent,
-                    xmppmaster.syncthing_deploy_group.cmd,
-                    xmppmaster.syncthing_deploy_group.id
-                FROM
-                    xmppmaster.syncthing_deploy_group
-                        INNER JOIN
-                    xmppmaster.syncthing_ars_cluster ON xmppmaster.syncthing_deploy_group.id = xmppmaster.syncthing_ars_cluster.fk_deploy
-                        INNER JOIN
-                    xmppmaster.syncthing_machine ON xmppmaster.syncthing_ars_cluster.id = xmppmaster.syncthing_machine.fk_arscluster
-                WHERE
-                    xmppmaster.syncthing_deploy_group.id = %s ;"""
-            % iddeploy
-        )
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        return [y for y in [x for x in result]]
-
-    @DatabaseHelper._sessionm
-    def updateMachine_deploy_Syncthing(
-        self, session, listidmachine, statusold=2, statusnew=3
-    ):
-        if isinstance(listidmachine, (int, str)):
-            listidmachine = [listidmachine]
-        if not listidmachine:
-            return
-        listidmachine = ",".join([str(x) for x in listidmachine])
-
-        sql = """UPDATE
-                    xmppmaster.syncthing_machine
-                SET
-                    xmppmaster.syncthing_machine.syncthing = %s
-                where
-                    syncthing = %s
-                    and
-                    id in (%s);""" % (
-            statusnew,
-            statusold,
-            listidmachine,
-        )
-        # print sql
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-
-    @DatabaseHelper._sessionm
-    def getMachine_deploy_Syncthing(self, session, iddeploy, ars=None, status=None):
-        sql = (
-            """SELECT
-                    xmppmaster.syncthing_machine.sessionid,
-                    xmppmaster.syncthing_machine.jid_relay,
-                    xmppmaster.syncthing_machine.jidmachine,
-                    xmppmaster.machines.keysyncthing,
-                    xmppmaster.syncthing_machine.result,
-                    xmppmaster.syncthing_machine.id
-                FROM
-                    xmppmaster.syncthing_deploy_group
-                        INNER JOIN
-                    xmppmaster.syncthing_ars_cluster
-                            ON xmppmaster.syncthing_deploy_group.id =
-                                xmppmaster.syncthing_ars_cluster.fk_deploy
-                        INNER JOIN
-                    xmppmaster.syncthing_machine
-                            ON xmppmaster.syncthing_ars_cluster.id =
-                                xmppmaster.syncthing_machine.fk_arscluster
-                        INNER JOIN
-                    xmppmaster.machines
-                            ON xmppmaster.machines.uuid_inventorymachine =
-                                xmppmaster.syncthing_machine.inventoryuuid
-                WHERE
-                    xmppmaster.syncthing_deploy_group.id=%s """
-            % iddeploy
-        )
-        if ars is not None:
-            sql = (
-                sql
-                + """
-            and
-            xmppmaster.syncthing_machine.jid_relay like '%s' """
-                % ars
-            )
-        if status is not None:
-            sql = (
-                sql
-                + """
-            and
-            xmppmaster.syncthing_machine.syncthing = %s """
-                % status
-            )
-        sql = sql + ";"
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        return [x for x in result]
 
     # =====================================================================
     # xmppmaster FUNCTIONS synch syncthing
@@ -3330,264 +2784,6 @@ class XmppMasterDatabase(DatabaseHelper):
         return "pause"
 
     @DatabaseHelper._sessionm
-    def clean_syncthing_deploy(self, session, iddeploy, jid_relay):
-        """
-        analyse table deploy syncthing and search the shared folders which must be terminated.
-        """
-        datenow = datetime.datetime.now()
-        sql = (
-            """SELECT
-                    xmppmaster.syncthing_machine.sessionid,
-                    xmppmaster.syncthing_deploy_group.directory_tmp,
-                    xmppmaster.syncthing_machine.jidmachine
-                FROM
-                    xmppmaster.syncthing_deploy_group
-                        INNER JOIN
-                    xmppmaster.syncthing_ars_cluster
-                            ON xmppmaster.syncthing_deploy_group.id =
-                                xmppmaster.syncthing_ars_cluster.fk_deploy
-                        INNER JOIN
-                    xmppmaster.syncthing_machine
-                            ON xmppmaster.syncthing_ars_cluster.id =
-                                xmppmaster.syncthing_machine.fk_arscluster
-                        INNER JOIN
-                    xmppmaster.machines
-                            ON xmppmaster.machines.uuid_inventorymachine =
-                                xmppmaster.syncthing_machine.inventoryuuid
-                WHERE
-                    xmppmaster.syncthing_deploy_group.id=%s """
-            % iddeploy
-        )
-        if jid_relay is not None:
-            sql = (
-                sql
-                + """
-            and
-            xmppmaster.syncthing_machine.jid_relay like '%s'"""
-                % jid_relay
-            )
-        sql = sql + ";"
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        return [x for x in result]
-
-    @DatabaseHelper._sessionm
-    def deploysyncthingxmpp(self, session):
-        """
-        analyse the deploy table and creates the sharing syncthing
-        """
-        # todo: get ARS device
-        datenow = datetime.now()
-        result = (
-            session.query(Deploy)
-            .filter(and_(Deploy.startcmd <= datenow, Deploy.syncthing == 1))
-            .all()
-        )
-        id_deploylist = set()
-        # TODO: search keysyncthing in table machine.
-        session.commit()
-        session.flush()
-        if not result:
-            return list(id_deploylist)
-        list_id_ars = {}
-        list_ars = set()
-        list_cluster = set()
-        # syncthing and set stat to 2
-        self.chang_status_deploy_syncthing(datenow)
-        cluster = self.clusterlistars()
-        # keysyncthing  = getMachinefromjid(jid)
-        cluster_pris_encharge = []
-        gr_pris_en_charge = -1
-        command_pris_en_charge = -1
-
-        for t in result:
-            if t.group_uuid == "":
-                # machine doit faire partie d un grp
-                continue
-            # if command_pris_en_charge == -1:
-            # on deploy qu'une commande sur 1 group a la fois en syncthing
-            # command_pris_en_charge = t.command
-            # gr_pris_en_charge = t.group_uuid
-            # if t.command != command_pris_en_charge or \
-            # t.group_uuid != gr_pris_en_charge:
-            # continue
-            # if t.inventoryuuid.startswith("UUID"):
-            # inventoryid = int(t.inventoryuuid[4:])
-            # else:
-            # inventoryid = int(t.inventoryuuid)
-
-            e = json.loads(t.result)
-            package = os.path.basename(e["path"])
-            # We create the share if it does not exist.
-            id_deploy = self.setSyncthing_deploy_group(
-                t.title,
-                uuid.uuid4(),
-                package,
-                t.command,
-                t.group_uuid,
-                dateend=t.endcmd,
-            )
-            id_deploylist.add(id_deploy)
-            clu = self.clusternum(t.jid_relay)
-            ars_cluster_id = self.setSyncthing_ars_cluster(
-                clu["numcluster"],
-                clu["namecluster"],
-                t.jid_relay,
-                clu["choose"],
-                id_deploy,
-                type_partage="cluster",
-                devivesyncthing="",
-                keypartage="",
-            )
-            cluster = self.clusterlistars()
-            clusterdata = {}
-            for z in cluster:
-                if t.jid_relay in cluster[z]["listarscluster"]:
-                    # on trouve le cluster qui possede ars
-                    clusterdata = cluster[z]
-            self.setSyncthing_machine(
-                t.jidmachine,
-                t.jid_relay,
-                json.dumps(clusterdata),
-                package,
-                t.sessionid,
-                t.start,
-                t.startcmd,
-                t.endcmd,
-                t.command,
-                t.group_uuid,
-                t.result,
-                ars_cluster_id,
-                syncthing=t.syncthing,
-                state=t.state,
-                user=t.user,
-                type_partage="",
-                title=t.title,
-                inventoryuuid=t.inventoryuuid,
-                login=t.login,
-                macadress=t.macadress,
-                comment="%s_%s"
-                % (
-                    t.command,
-                    t.group_uuid,
-                ),
-            )
-
-        return list(id_deploylist)
-
-    @DatabaseHelper._sessionm
-    def clusternum(self, session, jidars):
-        jidars = jidars.split("/")[0]
-        sql = (
-            """SELECT
-                    relayserver.jid,
-                    xmppmaster.has_cluster_ars.id_cluster,
-                    xmppmaster.cluster_ars.name
-                FROM
-                    xmppmaster.relayserver
-                        INNER JOIN
-                    xmppmaster.has_cluster_ars ON xmppmaster.has_cluster_ars.id_ars = xmppmaster.relayserver.id
-                        INNER JOIN
-                    xmppmaster.cluster_ars ON xmppmaster.cluster_ars.id = xmppmaster.has_cluster_ars.id_cluster
-                WHERE
-                    xmppmaster.has_cluster_ars.id_cluster = (SELECT
-                            has_cluster_ars.id_cluster
-                        FROM
-                            xmppmaster.relayserver
-                                INNER JOIN
-                            xmppmaster.has_cluster_ars ON xmppmaster.has_cluster_ars.id_ars = xmppmaster.relayserver.id
-                                INNER JOIN
-                            xmppmaster.cluster_ars ON xmppmaster.cluster_ars.id = xmppmaster.has_cluster_ars.id_cluster
-                        WHERE
-                            relayserver.jid like '%s%%'
-                            AND (`relayserver`.`switchonoff` OR `relayserver`.`mandatory`)
-                            LIMIT 1);"""
-            % jidars
-        )
-        listars = session.execute(sql)
-        session.commit()
-        session.flush()
-        cluster = {"ars": [], "numcluster": -
-                   1, "namecluster": "", "choose": ""}
-        n = 0
-        for z in listars:
-            cluster["ars"].append(z[0])
-            cluster["numcluster"] = z[1]
-            cluster["namecluster"] = z[2]
-            n = n + 1
-        if n != 0:
-            nb = random.randint(0, n - 1)
-            cluster["choose"] = cluster["ars"][nb]
-        return cluster
-
-    @DatabaseHelper._sessionm
-    def clusterlistars(self, session, enabled=1):
-        sql = """SELECT
-            GROUP_CONCAT(`jid`) AS 'listarsincluster',
-            cluster_ars.name AS 'namecluster',
-            cluster_ars.id AS 'numcluster',
-            GROUP_CONCAT(`keysyncthing`) AS 'ksync'
-        FROM
-            xmppmaster.relayserver
-                INNER JOIN
-            xmppmaster.has_cluster_ars ON xmppmaster.has_cluster_ars.id_ars = xmppmaster.relayserver.id
-                INNER JOIN
-            xmppmaster.cluster_ars ON xmppmaster.cluster_ars.id = xmppmaster.has_cluster_ars.id_cluster"""
-
-        if enabled is not None:
-            sql = """%s WHERE
-            `relayserver`.`enabled` = %s
-            AND (`relayserver`.`switchonoff` OR `relayserver`.`mandatory`)           """ % (
-                sql,
-                enabled,
-            )
-
-        sql = sql + " GROUP BY xmppmaster.has_cluster_ars.id_cluster;"
-        listars = session.execute(sql)
-        session.commit()
-        session.flush()
-        cluster = {}
-        for z in listars:
-            if z[3] is None:
-                za = ""
-            else:
-                za = z[3]
-            cluster[z[2]] = {
-                "listarscluster": z[0].split(","),
-                "namecluster": z[1],
-                "numcluster": z[2],
-                "keysyncthing": za.split(","),
-            }
-        return cluster
-
-    @DatabaseHelper._sessionm
-    def chang_status_deploy_syncthing(self, session, datenow=None):
-        if datenow is None:
-            datenow = datetime.now()
-        sql = (
-            """ UPDATE `xmppmaster`.`deploy` SET `syncthing`='2'
-                WHERE `startcmd`<= "%s" and syncthing = 1;"""
-            % datenow
-        )
-        session.execute(sql)
-        session.commit()
-        session.flush()
-
-    @DatabaseHelper._sessionm
-    def change_end_deploy_syncthing(self, session, iddeploy, offsettime=60):
-        dateend = datetime.now() + timedelta(minutes=offsettime)
-        sql = """ UPDATE `xmppmaster`.`syncthing_deploy_group` SET `dateend`=%s
-                WHERE `id`= "%s";""" % (
-            dateend,
-            iddeploy,
-        )
-
-        session.execute(sql)
-        session.commit()
-        session.flush()
-
-    @DatabaseHelper._sessionm
     def update_status_deploy_end(self, session):
         """this function schedued by xmppmaster"""
         datenow = datetime.now()
@@ -3664,7 +2860,6 @@ class XmppMasterDatabase(DatabaseHelper):
             obj["rebootrequired"] = result.rebootrequired
             obj["shutdownrequired"] = result.shutdownrequired
             obj["limit_rate_ko"] = result.bandwidth
-            obj["syncthing"] = result.syncthing
             if result.params_json is not None:
                 try:
                     params_json = json.loads(result.params_json)
@@ -3714,7 +2909,6 @@ class XmppMasterDatabase(DatabaseHelper):
         endcmd=None,
         macadress=None,
         result=None,
-        syncthing=None,
     ):
         """
         parameters
@@ -3758,36 +2952,12 @@ class XmppMasterDatabase(DatabaseHelper):
             new_deploy.title = title
             if result is not None:
                 new_deploy.result = result
-            if syncthing is not None:
-                new_deploy.syncthing = syncthing
             session.add(new_deploy)
             session.commit()
             session.flush()
         except Exception as e:
             logger.error(str(e))
         return new_deploy.id
-
-    @DatabaseHelper._sessionm
-    def deploy_machine_partage_exist(self, session, jidmachine, uidpackage):
-        sql = """SELECT
-                    *
-                FROM
-                    xmppmaster.syncthing_machine
-                        INNER JOIN
-                    xmppmaster.syncthing_ars_cluster ON xmppmaster.syncthing_ars_cluster.id = xmppmaster.syncthing_machine.fk_arscluster
-                        INNER JOIN
-                    xmppmaster.syncthing_deploy_group ON xmppmaster.syncthing_deploy_group.id = xmppmaster.syncthing_ars_cluster.fk_deploy
-                WHERE
-                    xmppmaster.syncthing_machine.jidmachine LIKE '%s'
-                        AND xmppmaster.syncthing_deploy_group.package LIKE '%s'
-                LIMIT 1;""" % (
-            jidmachine,
-            uidpackage,
-        )
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        return [x for x in result][0]
 
     @DatabaseHelper._sessionm
     def addcluster_resources(
@@ -3959,7 +3129,6 @@ class XmppMasterDatabase(DatabaseHelper):
             machine["command"] = query.command
             machine["group_uuid"] = query.group_uuid
             machine["macadress"] = query.macadress
-            machine["syncthing"] = query.syncthing
         except Exception as e:
             logger.error(str(e))
 
@@ -4001,7 +3170,6 @@ class XmppMasterDatabase(DatabaseHelper):
             obj["command"] = t.command
             obj["group_uuid"] = t.group_uuid
             obj["macadress"] = t.macadress
-            obj["syncthing"] = t.syncthing
             arraylist.append(obj)
         ret["objectdeploy"] = arraylist
         return ret
@@ -4769,7 +3937,6 @@ class XmppMasterDatabase(DatabaseHelper):
         rebootrequired,
         shutdownrequired,
         bandwidth,
-        syncthing,
         params,
     ):
         """
@@ -4788,7 +3955,6 @@ class XmppMasterDatabase(DatabaseHelper):
             Reborootired (int): indicates if a restart is required (0 for False, 1 for True).
             ShutdownRequired (int): indicates if a stop is required (0 for False, 1 for True).
             Bandwidth (int): the bandwidth of the command.
-            SYNCTHING (INT): Indicates if SYNCTHING is required (0 for FALSE, 1 for True).
             Params (List or Dict): additional control parameters.
 
         Returns:
@@ -4827,7 +3993,6 @@ class XmppMasterDatabase(DatabaseHelper):
                     existing_logincommand.parameters_deploy = parameterspackage
                 existing_logincommand.rebootrequired = bool(rebootrequired)
                 existing_logincommand.shutdownrequired = bool(shutdownrequired)
-                existing_logincommand.syncthing = bool(syncthing)
                 if isinstance(params, (list, dict)) and len(params) != 0:
                     existing_logincommand.params_json = json.dumps(params)
             else:
@@ -4856,7 +4021,6 @@ class XmppMasterDatabase(DatabaseHelper):
                     ),
                     rebootrequired=bool(rebootrequired),
                     shutdownrequired=bool(shutdownrequired),
-                    syncthing=bool(syncthing),
                     params_json=(
                         json.dumps(params)
                         if isinstance(params, (list, dict)) and len(params) != 0
@@ -4887,7 +4051,6 @@ class XmppMasterDatabase(DatabaseHelper):
         rebootrequired,
         shutdownrequired,
         bandwidth,
-        syncthing,
         params,
     ):
         try:
@@ -4918,7 +4081,6 @@ class XmppMasterDatabase(DatabaseHelper):
 
             login_command.rebootrequired = bool(rebootrequired)
             login_command.shutdownrequired = bool(shutdownrequired)
-            login_command.syncthing = bool(syncthing)
 
             if isinstance(params, dict):
                 if "do_reboot" in params:
@@ -5318,51 +4480,6 @@ class XmppMasterDatabase(DatabaseHelper):
             return self.get_count(deploybyuserlen.filter(Deploy.login == login))
         else:
             return self.get_count(deploybyuserlen)
-
-    @DatabaseHelper._sessionm
-    def syncthingmachineless(self, session, grp, cmd):
-        mach = session.query(
-            Syncthing_machine.jidmachine,
-            Syncthing_machine.progress,
-            Syncthing_machine.startcmd,
-            Syncthing_machine.endcmd,
-            Syncthing_machine.cluster,
-        ).filter(
-            and_(Syncthing_machine.group_uuid == grp,
-                 Syncthing_machine.command == cmd)
-        )
-        result = mach.all()
-        session.commit()
-        session.flush()
-        ret = {"data": []}
-
-        for linemach in result:
-            listchamp = []
-            try:
-                machime = linemach.jidmachine.split("/")[1]
-            except BaseException:
-                machime = linemach.jidmachine
-            try:
-                cluster = json.loads(linemach.cluster)
-                ars = [x.split("@")[0] for x in cluster["listarscluster"]]
-                # clusterlist = ",".join(cluster["listarscluster"])
-                clusterlist = ",".join(ars)
-                nbclustermachine = str(cluster["numcluster"])
-            except BaseException:
-                clusterlist = ""
-                nbclustermachine = ""
-            listchamp.append(clusterlist)
-            listchamp.append(nbclustermachine)
-            listchamp.append(machime)
-            if linemach.progress is None:
-                progress = "000%"
-            else:
-                progress = "%03d%%" % linemach.progress
-            listchamp.append(progress)
-            listchamp.append(str(linemach.startcmd))
-            listchamp.append(str(linemach.endcmd))
-            ret["data"].append(listchamp)
-        return ret
 
     @DatabaseHelper._sessionm
     def getLogxmpp(
@@ -8826,11 +7943,6 @@ class XmppMasterDatabase(DatabaseHelper):
                 if (
                     deploysession.result is None
                     or ("wol" in jsonresult and jsonresult["wol"] == 1)
-                    or (
-                        "advanced" in jsonresult
-                        and "syncthing" in jsonresult["advanced"]
-                        and jsonresult["advanced"]["syncthing"] == 1
-                    )
                 ):
                     jsonbase = {
                         "infoslist": [jsonresult["descriptor"]["info"]],
@@ -9303,7 +8415,10 @@ class XmppMasterDatabase(DatabaseHelper):
     def search_machines_from_state(self, session, state, subdep_user=None):
         dateend = datetime.now()
         sql = """SELECT
-                    *
+                    id, title, jidmachine, jid_relay, pathpackage, state,
+                    sessionid, start, startcmd, endcmd, inventoryuuid, host,
+                    user, command, group_uuid, login, macadress, result,
+                    subdep
                 FROM
                     xmppmaster.deploy
                 WHERE
@@ -9337,8 +8452,7 @@ class XmppMasterDatabase(DatabaseHelper):
                 "group_uuid": t[14],
                 "login": t[15],
                 "macadress": t[16],
-                "syncthing": t[17],
-                "result": t[18],
+                "result": t[17],
             }
             resultlist.append(listresult)
         return resultlist
@@ -9367,7 +8481,10 @@ class XmppMasterDatabase(DatabaseHelper):
 
         try:
             sql = """SELECT
-                        *
+                        id, title, jidmachine, jid_relay, pathpackage, state,
+                        sessionid, start, startcmd, endcmd, inventoryuuid, host,
+                        user, command, group_uuid, login, macadress, result,
+                        subdep
                     FROM
                         xmppmaster.deploy
                     WHERE
@@ -9401,8 +8518,7 @@ class XmppMasterDatabase(DatabaseHelper):
                     "group_uuid": t[14],
                     "login": t[15],
                     "macadress": t[16],
-                    "syncthing": t[17],
-                    "result": t[18],
+                    "result": t[17],
                 }
                 resultlist.append(listresult)
             return resultlist
@@ -9461,44 +8577,6 @@ class XmppMasterDatabase(DatabaseHelper):
             session.flush()
         except Exception as e:
             logger.error(str(e))
-
-    @DatabaseHelper._sessionm
-    def updatedeploytosyncthing(self, session, sessionid, syncthing=1):
-        try:
-            sql = """UPDATE `xmppmaster`.`deploy`
-                     SET `syncthing`='%s'
-                     WHERE `sessionid`='%s';""" % (
-                syncthing,
-                sessionid,
-            )
-            # print sql
-            session.execute(sql)
-            session.commit()
-            session.flush()
-        except Exception as e:
-            logger.error(str(e))
-
-    @DatabaseHelper._sessionm
-    def nbsyncthingdeploy(self, session, grp, cmd):
-        try:
-            sql = """SELECT
-                        COUNT(*) as nb
-                    FROM
-                        deploy
-                    WHERE
-                        group_uuid = %s AND command = %s
-                            AND syncthing > 1;""" % (
-                grp,
-                cmd,
-            )
-            req = session.execute(sql)
-            session.commit()
-            session.flush()
-            ret = [elt for elt in req]
-            return ret[0][0]
-        except Exception as e:
-            logger.error(str(e))
-            return 0
 
     @DatabaseHelper._sessionm
     def getPresencejiduser(self, session, userjid):  # pylint: disable=function-redefined
@@ -10427,95 +9505,6 @@ class XmppMasterDatabase(DatabaseHelper):
         }
 
         return ret
-
-    @DatabaseHelper._sessionm
-    def get_syncthing_deploy_to_clean(self, session):
-        sql = """
-    SELECT
-        distinct xmppmaster.syncthing_deploy_group.id,
-        GROUP_CONCAT(xmppmaster.syncthing_machine.jidmachine) AS jidmachines,
-        GROUP_CONCAT(xmppmaster.syncthing_machine.jid_relay) AS jidrelays,
-        xmppmaster.syncthing_ars_cluster.numcluster,
-        syncthing_deploy_group.directory_tmp
-    FROM
-        xmppmaster.syncthing_deploy_group
-            INNER JOIN
-        xmppmaster.syncthing_ars_cluster
-            ON xmppmaster.syncthing_deploy_group.id = xmppmaster.syncthing_ars_cluster.fk_deploy
-            INNER JOIN
-        xmppmaster.syncthing_machine
-            ON xmppmaster.syncthing_ars_cluster.fk_deploy = xmppmaster.syncthing_deploy_group.id
-    WHERE
-        xmppmaster.syncthing_deploy_group.dateend < NOW()
-    GROUP BY xmppmaster.syncthing_ars_cluster.numcluster; """
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        ret = [
-            {
-                "id": x[0],
-                "jidmachines": x[1],
-                "jidrelays": x[2],
-                "numcluster": x[3],
-                "directory_tmp": x[4],
-            }
-            for x in result
-        ]
-        return ret
-
-    @DatabaseHelper._sessionm
-    def get_ensemble_ars_idem_cluster(self, session, ars_id):
-        sql = (
-            """SELECT
-                    jid, nameserver, keysyncthing
-                FROM
-                    xmppmaster.has_cluster_ars
-                        INNER JOIN
-                    xmppmaster.relayserver ON xmppmaster.has_cluster_ars.id_ars = xmppmaster.relayserver.id
-                WHERE
-                    id_cluster = (SELECT
-                            id_cluster
-                        FROM
-                            xmppmaster.has_cluster_ars
-                        WHERE
-                            id_ars = %s);"""
-            % ars_id
-        )
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        return [
-            {"jid": element[0], "name": element[1], "keysyncthing": element[2]}
-            for element in result
-        ]
-
-    @DatabaseHelper._sessionm
-    def get_list_ars_from_cluster(self, session, cluster=0):
-        sql = (
-            """SELECT jid, nameserver, keysyncthing  FROM xmppmaster.has_cluster_ars
-                INNER JOIN
-                xmppmaster.relayserver
-                    ON xmppmaster.has_cluster_ars.id_ars = xmppmaster.relayserver.id
-                WHERE id_cluster = %s;"""
-            % cluster
-        )
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        return [
-            {"jid": element[0], "name": element[1], "keysyncthing": element[2]}
-            for element in result
-        ]
-
-    @DatabaseHelper._sessionm
-    def refresh_syncthing_deploy_clean(self, session, iddeploy):
-        sql = (
-            """DELETE FROM `xmppmaster`.`syncthing_deploy_group` WHERE  id= %s;"""
-            % iddeploy
-        )
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
 
     @DatabaseHelper._sessionm
     def get_log_status(self, session):
@@ -11526,1378 +10515,6 @@ where agenttype="machine" and groupdeploy in (
             return statdict
 
     @DatabaseHelper._sessionm
-    def setMonitoring_machine(
-        self, session, machines_id, hostname, statusmsg="", date=None
-    ):
-        try:
-            new_Monitoring_machine = Mon_machine()
-            new_Monitoring_machine.machines_id = machines_id
-            if date is not None:
-                date = date.replace("T", " ").replace("Z", "")[:19]
-                new_Monitoring_machine.date = date
-            new_Monitoring_machine.hostname = hostname
-            new_Monitoring_machine.statusmsg = statusmsg
-            session.add(new_Monitoring_machine)
-            session.commit()
-            session.flush()
-            return new_Monitoring_machine.id
-        except Exception as e:
-            logger.error(str(e))
-            return -1
-
-    @DatabaseHelper._sessionm
-    def setMonitoring_device(
-        self,
-        session,
-        hostname,
-        mon_machine_id,
-        device_type,
-        serial,
-        firmware,
-        status,
-        alarm_msg,
-        doc,
-    ):
-        try:
-            logger.debug(
-                "==================================\n" "device_type [%s]" % device_type
-            )
-            # if device_type not in ['thermalPrinter',
-            # 'nfcReader',
-            # 'opticalReader',
-            # 'cpu',
-            # 'memory',
-            # 'storage',
-            # 'network',
-            # 'system']:
-            # raise DomaineTypeDeviceError()
-            if status not in ["ready", "busy", "warning", "error", "disable"]:
-                raise DomainestatusDeviceError()
-            new_Monitoring_device = Mon_devices()
-            new_Monitoring_device.mon_machine_id = mon_machine_id
-            new_Monitoring_device.device_type = device_type
-            new_Monitoring_device.serial = serial
-            new_Monitoring_device.firmware = firmware
-            new_Monitoring_device.status = status
-            new_Monitoring_device.alarm_msg = alarm_msg
-            new_Monitoring_device.doc = doc
-            session.add(new_Monitoring_device)
-            session.commit()
-            session.flush()
-            logger.debug("==================================")
-            return new_Monitoring_device.id
-        except Exception as e:
-            logger.error(str(e))
-            self.logger.error("\n%s" % (traceback.format_exc()))
-            return -1
-
-    @DatabaseHelper._sessionm
-    def setMonitoring_device_reg(
-        self,
-        session,
-        hostname,
-        xmppobject,
-        msg_from,
-        sessionid,
-        mon_machine_id,
-        device_type,
-        serial,
-        firmware,
-        status,
-        alarm_msg,
-        doc,
-    ):
-        try:
-            id_device_reg = self.setMonitoring_device(
-                hostname,
-                mon_machine_id,
-                device_type,
-                serial,
-                firmware,
-                status,
-                alarm_msg,
-                doc,
-            )
-
-            # creation event on rule
-            objectlist_local_rule = self._rule_monitoring(
-                hostname,
-                mon_machine_id,
-                device_type,
-                serial,
-                firmware,
-                status,
-                alarm_msg,
-                doc,
-                localrule=True,
-            )
-            if objectlist_local_rule:
-                # A rule is defined for this device on this machine
-                self._action_new_event(
-                    objectlist_local_rule,
-                    xmppobject,
-                    msg_from,
-                    sessionid,
-                    mon_machine_id,
-                    id_device_reg,
-                    doc,
-                    status_event=1,
-                    hostname=hostname,
-                )
-            else:
-                # Check if there is a general rule for this device
-                objectlist_local_rule = self._rule_monitoring(
-                    hostname,
-                    mon_machine_id,
-                    device_type,
-                    serial,
-                    firmware,
-                    status,
-                    alarm_msg,
-                    doc,
-                    localrule=False,
-                )
-                if objectlist_local_rule:
-                    self._action_new_event(
-                        objectlist_local_rule,
-                        xmppobject,
-                        msg_from,
-                        sessionid,
-                        mon_machine_id,
-                        id_device_reg,
-                        doc,
-                        status_event=1,
-                        hostname=hostname,
-                    )
-            logger.debug("==================================")
-            return id_device_reg
-        except Exception as e:
-            logger.error(str(e))
-            self.logger.error("\n%s" % (traceback.format_exc()))
-            return -1
-
-    @DatabaseHelper._sessionm
-    def setMonitoring_event(
-        self,
-        session,
-        machines_id,
-        id_device,
-        id_rule,
-        cmd,
-        type_event="log",
-        status_event=1,
-    ):
-        try:
-            new_Monitoring_event = Mon_event()
-            new_Monitoring_event.machines_id = machines_id
-            new_Monitoring_event.id_rule = id_rule
-            new_Monitoring_event.id_device = id_device
-            new_Monitoring_event.type_event = type_event
-            new_Monitoring_event.cmd = cmd
-            session.add(new_Monitoring_event)
-            session.commit()
-            session.flush()
-            return new_Monitoring_event.id
-        except Exception as e:
-            logger.error(str(e))
-            return -1
-
-    @DatabaseHelper._sessionm
-    def get_info_event(self, session, id_device, outformat=None):
-        def is_number_string(s):
-            """Returns True is string is a number."""
-            try:
-                float(s)
-                return True
-            except ValueError:
-                return False
-
-        def is_integer_string():
-            if is_number_string():
-                try:
-                    int(s)  # pylint: disable=undefined-variable
-                    return True
-                except ValueError:
-                    return False
-            else:
-                return False
-
-        def is_float_string():
-            if is_number_string():
-                try:
-                    int(s)  # pylint: disable=undefined-variable
-                    return False
-                except ValueError:
-                    return True
-            else:
-                return False
-
-        keys = [
-            "mon_event_id",
-            "mon_event_status_event",
-            "mon_event_type_event",
-            "mon_event_cmd",
-            "mon_event_id_rule",
-            "mon_event_machines_id",
-            "mon_event_id_device",
-            "mon_event_parameter_other",
-            "mon_event_ack_user",
-            "mon_event_ack_date",
-            "mon_rules_id",
-            "mon_rules_hostname",
-            "mon_rules_device_type",
-            "mon_rules_binding",
-            "mon_rules_succes_binding_cmd",
-            "mon_rules_no_success_binding_cmd",
-            "mon_rules_error_on_binding",
-            "mon_rules_type_event",
-            "mon_rules_user",
-            "mon_rules_comment",
-            "mon_machine_id",
-            "mon_machine_machines_id",
-            "mon_machine_date",
-            "mon_machine_hostname",
-            "mon_machine_statusmsg",
-            "mon_devices_id",
-            "mon_devices_mon_machine_id",
-            "mon_devices_device_type",
-            "mon_devices_serial",
-            "mon_devices_firmware",
-            "mon_devices_status",
-            "mon_devices_alarm_msg",
-            "mon_devices_doc",
-        ]
-
-        sql = """
-            SELECT
-            mon_event.id as mon_event_id,
-            mon_event.status_event as mon_event_status_event,
-            mon_event.type_event as mon_event_type_event,
-            mon_event.cmd as mon_event_cmd,
-            mon_event.id_rule as mon_event_id_rule ,
-            mon_event.machines_id as mon_event_machines_id,
-            mon_event.id_device as mon_event_id_device,
-            mon_event.parameter_other as mon_event_parameter_other,
-            mon_event.ack_user as mon_event_ack_user,
-            mon_event.ack_date as mon_event_ack_date,
-            mon_rules.id as mon_rules_id ,
-            mon_rules.hostname as mon_rules_hostname,
-            mon_rules.device_type as mon_rules_device_type,
-            mon_rules.binding as mon_rules_binding,
-            mon_rules.succes_binding_cmd as mon_rules_succes_binding_cmd,
-            mon_rules.no_success_binding_cmd as mon_rules_no_success_binding_cmd,
-            mon_rules.error_on_binding as mon_rules_error_on_binding,
-            mon_rules.type_event as mon_rules_type_event,
-            mon_rules.user as mon_rules_user,
-            mon_rules.comment as mon_rules_comment,
-            mon_machine.id as mon_machine_id,
-            mon_machine.machines_id as mon_machine_machines_id,
-            mon_machine.date as mon_machine_date,
-            mon_machine.hostname as mon_machine_hostname,
-            mon_machine.statusmsg as mon_devices_id,
-            mon_devices.id as mon_devices_id,
-            mon_devices.mon_machine_id as mon_devices_mon_machine_id ,
-            mon_devices.device_type as mon_devices_device_type,
-            mon_devices.serial as mon_devices_serial,
-            mon_devices.firmware as mon_devices_firmware,
-            mon_devices.status asmon_devices_status,
-            mon_devices.alarm_msg as mon_devices_alarm_msg,
-            mon_devices.doc as mon_devices_doc
-            FROM
-                xmppmaster.mon_event
-                    JOIN
-                xmppmaster.mon_rules ON xmppmaster.mon_rules.id = xmppmaster.mon_event.id_rule
-                    JOIN
-                xmppmaster.mon_machine ON xmppmaster.mon_machine.id = xmppmaster.mon_event.machines_id
-                    JOIN
-                xmppmaster.mon_devices ON xmppmaster.mon_devices.id = xmppmaster.mon_event.id_device
-            WHERE
-                xmppmaster.mon_event.id = %s;""" % (
-            id_device
-        )
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        python_dict = {}
-        tupleresult = [i for i in result]
-        if tupleresult:
-            for count, value in enumerate(tupleresult[0]):
-                tp = type(value)
-                if tp == datetime or tp == datetime.time:
-                    value = value.strftime("%Y-%m-%d %H:%M:%S")
-                python_dict[keys[count]] = value
-        if outformat is None:
-            return python_dict
-        # serialization for remplace in script
-        if outformat == "json_string":
-            return json.dumps(python_dict)
-        elif outformat == "pickle_string":
-            import pickle
-
-            return pickle.dumps(python_dict)
-        elif outformat == "cgi_string":
-            import urllib.request
-            import urllib.parse
-            import urllib.error
-
-            return urllib.parse.urlencode(python_dict)
-        elif outformat == "bash_string":
-            # creation string parameter for bash script.
-            return self._template_bash_string_event(python_dict)
-        elif outformat == "python_string":
-            # creation string parameter for bash script.
-            return self._template_python_string_event(python_dict)
-        elif outformat == "html_string":
-            # return string html format event
-            return self._template_html_event(python_dict)
-        else:
-            return ""
-
-    def replace_in_file_exist_template(self, srcfile, destfile, oldvalue, newvalue):
-        fin = open(srcfile, "rt")
-        data = fin.read()
-        data = data.replace(oldvalue, newvalue)
-        fin.close()
-        fin = open(srcfile, "wt")
-        fin.write(data)
-        fin.close()
-
-    def replace_in_file_template(self, srcfile, destfile, oldvalue, newvalue):
-        fin = open(srcfile, "rt")
-        fout = open(destfile, "wt")
-        # for each line in the input file
-        for line in fin:
-            # read replace the string and write to output file
-            fout.write(line.replace(oldvalue, newvalue))
-        # close input and output files
-        fin.close()
-        fout.close()
-
-    def _template_bash_string_event(self, python_dict):
-        bash_string = ""
-        for t in python_dict:
-            bash_string = bash_string + "%s=%s\n" % (t, python_dict[t])
-        return bash_string
-
-    def _template_python_string_event(self, python_dict):
-        # creation string parameter for bash script.
-        python_string = ""
-        for t in python_dict:
-            valor = python_dict[t]
-            if isinstance(valor, str):
-                if is_number_string(valor):  # pylint: disable=undefined-variable
-                    python_string = python_string + "%s = %s \n" % (t, valor)
-                else:
-                    valor = python_dict[t].replace('"', '\\"')
-                    python_string = python_string + '%s = "%s" \n' % (t, valor)
-            else:
-                python_string = python_string + "%s = %s \n" % (t, valor)
-            python_string = python_string.replace('"None"', "None")
-            python_string = python_string.replace('"false"', "False")
-            python_string = python_string.replace('"true"', "True")
-            python_string = python_string.replace('"null"', "None")
-            python_string = python_string.replace('"NULL"', "None")
-        return python_string
-
-    def _template_html_event(self, dictresult):
-        templateevent = """<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8" />
-<title></title>
-<style type="text/css">
-table {
-border:3px solid #6495ed;
-border-collapse:collapse;
-width:90%;
-margin:auto;
-}
-thead, tfoot {
-background-color:#D0E3FA;
-background-image:url(sky.jpg);
-border:1px solid #6495ed;
-}
-tbody {
-background-color:#FFFFFF;
-border:1px solid #6495ed;
-}
-th {
-font-family:monospace;
-border:1px dotted #6495ed;
-padding:5px;
-background-color:#EFF6FF;
-width:25%;
-}
-td {
-font-family:sans-serif;
-font-size:80%;
-border:1px solid #6495ed;
-padding:5px;
-text-align:left;
-}
-caption {
-font-family:sans-serif;
-}
-
-</style>
-</head>
-<body>
-
-<h1>ALERT @mon_devices_device_type@ : e.
-</h1>
-<h2>MAchine @mon_machine_hostname@</h2>
-
-<!-- DEVICE INFORMATION -->
-<!-- mon_devices_mon_machine_id = @mon_devices_mon_machine_id@ -->
-<!-- mon_devices_doc = @mon_devices_doc@ -->
-<!-- mon_devices_status = @mon_devices_status@ -->
-<!-- mon_devices_device_type = @mon_devices_device_type@ -->
-<!-- mon_devices_firmware = @mon_devices_firmware@ -->
-<!-- mon_devices_alarm_msg = @mon_devices_alarm_msg@ -->
-<!-- mon_devices_serial = @mon_devices_serial@ -->
-<!-- mon_devices_id = @mon_devices_id@ -->
-<table>
-  <!-- <caption>Device information</caption> -->
-   <thead>
-        <tr>
-            <th colspan="5">DEVICE</th>
-        </tr>
-    </thead>
-  <tbody>
-    <tr>
-      <th scope="col">status</th>
-      <th scope="col">firmware</th>
-      <th scope="col">serial</th>
-      <th scope="col">alarm_msg</th>
-      <th scope="col">retour</th>
-    </tr>
-    <tr>
-      <td>@mon_devices_status@</td>
-      <td>@mon_devices_firmware@</td>
-      <td>@mon_devices_serial@</td>
-      <td>@mon_devices_alarm_msg@</td>
-      <td><code>@mon_devices_doc@</code></td>
-    </tr>
-  </tbody>
-</table>
-
-<!-- MACHINES INFORMATION -->
-<!-- mon_machine_hostname = @mon_machine_hostname@
-mon_machine_statusmsg =@mon_machine_statusmsg@
-mon_machine_date = @mon_machine_date@
-mon_machine_id = @mon_machine_id@
-mon_machine_machines_id = @mon_machine_machines_id@ -->
-
-<table>
-  <!-- <caption>Device information</caption> -->
-   <thead>
-        <tr>
-            <th colspan="2">MACHINE</th>
-        </tr>
-    </thead>
-  <tbody>
-    <tr>
-      <th scope="col">host</th>
-      <th scope="col">date</th>
-    </tr>
-    <tr>
-
-      <td>@mon_machine_hostname@</td>
-      <td>@mon_machine_date@</td>
-    </tr>
-  </tbody>
-</table>
-
-<!-- EVENT INFORMATION -->
-<!-- mon_event_type_event = @mon_event_type_event@
-mon_event_id = @mon_event_id@
-mon_event_cmd = @mon_event_cmd@
-mon_event_status_event = @mon_event_status_event@
-mon_event_machines_id = @mon_event_machines_id@
-mon_event_id_device = @mon_event_id_device@
-mon_event_id_rule = @mon_event_id_rule@
-mon_event_ack_date = @mon_event_ack_date@
-mon_event_parameter_other = @mon_event_parameter_other@
-mon_event_ack_user = @mon_event_ack_user@ -->
-
-<!-- RULES INFORMATION -->
-<!-- mon_rules_user = @mon_rules_user@
-mon_rules_error_on_binding = @mon_rules_error_on_binding@
-mon_rules_id = @mon_rules_id@
-mon_rules_hostname = @mon_rules_hostname@
-mon_rules_succes_binding_cmd = @mon_rules_succes_binding_cmd@
-mon_rules_comment = @mon_rules_comment@
-mon_rules_binding = @mon_rules_binding@
-mon_rules_type_event = @mon_rules_type_event@
-mon_rules_device_type = @mon_rules_device_type@
-mon_rules_no_success_binding_cmd = @mon_rules_no_success_binding_cmd@ -->
-
-<table>
-  <!-- <caption>Device information</caption> -->
-   <thead>
-        <tr>
-            <th colspan="4">RULES</th>
-        </tr>
-    </thead>
-  <tbody>
-    <tr>
-      <th scope="col">Type</th>
-      <th scope="col">comments</th>
-      <th scope="col">BINDING</th>
-    </tr>
-    <tr>
-      <td>@mon_rules_type_event@</td>
-      <td>@mon_rules_comment@</td>
-      <td><code>@mon_rules_binding@</code></td>
-    </tr>
-  </tbody>
-</table>
-
-</body>
-</html>"""
-        for t in dictresult:
-            search = "@%s@" % t
-            templateevent = templateevent.replace(search, str(dictresult[t]))
-        return templateevent
-
-    def _action_new_event(
-        self,
-        objectlist_local_rule,
-        xmppobject,
-        msg_from,
-        sessionid,
-        id_machine,
-        id_device,
-        doc,
-        status_event=1,
-        hostname=None,
-    ):
-        if objectlist_local_rule:
-            # apply binding to find out if an alert or event is defined
-            for z in objectlist_local_rule:
-                self.logger.debug(
-                    "event type : %s on device %s"
-                    % (str(z["type_event"]), str(z["device_type"]))
-                )
-                bindingcmd = ""
-                msg, result = self.__binding_application_check(
-                    doc, z["binding"], z["device_type"]
-                )
-                if result == -1:
-                    if (
-                        z["error_on_binding"] is None
-                        or z["error_on_binding"].strip() == ""
-                    ):
-                        # aucun trairement sur error
-                        continue
-                elif result == 1:
-                    # alert True
-                    # create event if action associated to true
-                    if (
-                        z["succes_binding_cmd"] is None
-                        or z["succes_binding_cmd"].strip() == ""
-                    ):
-                        # aucun trairement sur success binding
-                        continue
-                    # 1 event est a prendre en compte.
-                    bindingcmd = z["succes_binding_cmd"]
-                elif result == 0:
-                    # alert False
-                    # create event if action associated to False
-                    if (
-                        z["no_success_binding_cmd"] is None
-                        or z["no_success_binding_cmd"].strip() == ""
-                    ):
-                        continue
-                    bindingcmd = z["no_success_binding_cmd"]
-                else:
-                    # cas pas encore prevu
-                    self.logger.warning(
-                        "No treatment on" "missing on def binding action%s " % (
-                            z)
-                    )
-                    continue
-
-                idevent = self.setMonitoring_event(
-                    id_machine,
-                    id_device,
-                    z["id"],
-                    bindingcmd,
-                    type_event=z["type_event"],
-                    status_event=1,
-                )
-                # traitement event
-                script_monitoring = os.path.join(
-                    "/", "var", "lib", "pulse2", "script_monitoring"
-                )
-                if not os.path.exists(script_monitoring):
-                    os.makedirs(script_monitoring)
-                tmpprocessmonitoring = os.path.join(
-                    "/", "var", "lib", "pulse2", "tmpprocessmonitoring"
-                )
-                if not os.path.exists(tmpprocessmonitoring):
-                    os.makedirs(tmpprocessmonitoring)
-                namescript = "%s_%s_%s_%s" % (
-                    id_device,
-                    z["type_event"],
-                    getRandomName(  # pylint: disable=undefined-variable
-                        5, pref=datetime.now().strftime("%a_%d%b%Y_%Hh%M")),
-                    bindingcmd,
-                )
-                dest_script = os.path.join(tmpprocessmonitoring, namescript)
-
-                if bindingcmd != "":
-                    src_script = os.path.join(script_monitoring, bindingcmd)
-                    if (
-                        z["type_event"] == "script_python"
-                        and os.path.isfile(src_script)
-                        and bindingcmd.endswith("py")
-                    ):
-                        # on doit executer le script python
-                        # le sript python doit contenir
-                        # import suivant
-                        # import pickle
-                        # et le texte suivant pour template.
-                        # serialisationpickleevent = "@@@@@event@@@@@"
-                        # variable messagefrom = "@@@@@msgfrom@@@@@"
-                        # le script possede toutes les donne pour pouvoir
-                        # effectier 1 traitement
-
-                        # on copy le script dans tmpprocessmonitoring le script
-                        # python pour cet event.
-                        serializeinformation = self.get_info_event(
-                            idevent, outformat="pickle_string"
-                        )
-
-                        self.replace_in_file_template(
-                            src_script,
-                            dest_script,
-                            "@@@@@event@@@@@",
-                            serializeinformation,
-                        )
-                        self.replace_in_file_exist_template(
-                            dest_script, dest_script, "@@@@@msgfrom@@@@@", str(
-                                msg_from)
-                        )
-                        self.replace_in_file_exist_template(
-                            dest_script,
-                            dest_script,
-                            "@@@@@binding@@@@@",
-                            str(bindingcmd),
-                        )
-                        pid = subprocess.Popen(  # pylint: disable=undefined-variable
-                            ["python", dest_script],
-                            stdin=None,
-                            stdout=None,
-                            stderr=None,
-                        ).pid
-                        self.logger.debug(
-                            "call script python pid %s : %s " % (
-                                pid, dest_script)
-                        )
-                        self.update_status_event(idevent)
-
-                    elif (
-                        z["type_event"] == "email"
-                        and os.path.isfile(src_script)
-                        and bindingcmd.endswith("py")
-                    ):
-                        # on doit executer le script python
-                        # le sript python doit contenir la texte suivant pour template.
-                        # serialisationpickleevent = "@@@@@event@@@@@"
-
-                        # on copy le script dans tmpprocessmonitoring le script
-                        # python pour cet event.
-                        serializeinformation = self.get_info_event(
-                            idevent, outformat="html_string"
-                        )
-                        self.replace_in_file_template(
-                            src_script,
-                            dest_script,
-                            "@@@@@event@@@@@",
-                            serializeinformation,
-                        )
-                        self.replace_in_file_exist_template(
-                            dest_script,
-                            dest_script,
-                            "@@@@@to_addrs_string@@@@@",
-                            z["user"],
-                        )
-                        self.replace_in_file_exist_template(
-                            dest_script, dest_script, "@@@@@msgfrom@@@@@", str(
-                                msg_from)
-                        )
-                        self.replace_in_file_exist_template(
-                            dest_script,
-                            dest_script,
-                            "@@@@@binding@@@@@",
-                            str(bindingcmd),
-                        )
-                        # pid =subprocess.Popen(["python", dest_script]).pid
-                        pid = subprocess.Popen(  # pylint: disable=undefined-variable
-                            ["python", dest_script],
-                            stdin=None,
-                            stdout=None,
-                            stderr=None,
-                        ).pid
-                        self.logger.debug(
-                            "call script pid %s  : %s " % (pid, dest_script)
-                        )
-
-                    elif z["type_event"] == "json_string" and os.path.isfile(
-                        src_script
-                    ):
-                        serializeinformation_json = ""
-                        serializeinformation_json = self.get_info_event(
-                            idevent, outformat="json_string"
-                        )
-                        self.replace_in_file_template(
-                            src_script,
-                            dest_script,
-                            "@@@@@event@@@@@",
-                            serializeinformation_json,
-                        )
-                        self.replace_in_file_exist_template(
-                            dest_script, dest_script, "@@@@@msgfrom@@@@@", str(
-                                msg_from)
-                        )
-                        self.replace_in_file_exist_template(
-                            dest_script,
-                            dest_script,
-                            "@@@@@binding@@@@@",
-                            str(bindingcmd),
-                        )
-                        os.chmod(dest_script, stat.S_IEXEC)  # pylint: disable=undefined-variable
-                        pid = subprocess.Popen(  # pylint: disable=undefined-variable
-                            dest_script, stdin=None, stdout=None, stderr=None
-                        ).pid
-                        self.logger.debug(
-                            "call script python pid %s : %s " % (
-                                pid, dest_script)
-                        )
-                    elif z["type_event"] == "xmppmsg":
-                        # send message user a jid reception
-                        # comment le json du message a envoyer
-                        destinataire = ""
-                        if z["user"] != "" and "@" in z["user"]:
-                            # message to user
-                            destinataire = z["user"]
-                        elif z["user"] == "this":
-                            destinataire = xmppobject.boundjid.bare
-                        else:
-                            destinataire = str(msg_from)
-                        if destinataire != "":
-                            serializeinformation = self.get_info_event(
-                                idevent, outformat="pickle_string"
-                            )
-                            datal = pickle.loads(serializeinformation)  # pylint: disable=undefined-variable
-                            datal["mon_rules_comment"] = ""
-                            serializeinformation_json = json.dumps(
-                                datal, indent=4)
-                            z["comment"] = z["comment"].replace(
-                                "@@@@@event@@@@@", serializeinformation_json
-                            )
-                            z["comment"] = z["comment"].replace(
-                                "@@@@@session_id@@@@@", str(sessionid)
-                            )
-                            z["comment"] = z["comment"].replace(
-                                "@@@@@msgfrom@@@@@", str(msg_from)
-                            )
-                            z["comment"] = z["comment"].replace(
-                                "@@@@@binding@@@@@", bindingcmd
-                            )
-                            # z['comment'] json message
-                            xmppobject.send_message(
-                                mto=str(msg_from), mbody=z["comment"], mtype="chat"
-                            )
-                            self.logger.debug("msg to %s" % (str(msg_from)))
-
-    def __binding_application_check(self, datastring, bindingstring, device_type):
-        resultbinding = None
-        try:
-            data = json.loads(datastring)
-        except Exception as e:
-            msg = (
-                "[binding error device rule %s] : data from message"
-                " monitoring format json error %s" % (device_type, str(e))
-            )
-            logger.error("%s" % msg)
-            return (msg, -1)
-        try:
-            logger.debug("compile")
-            code = compile(bindingstring, "<string>", "exec")
-            exec(code)
-        except KeyError as e:
-            msg = (
-                "[binding error device rule %s] : key %s in "
-                "binding:\n%s\nis missing. Check your binding on data\n%s"
-                % (device_type, str(e), bindingstring, json.dumps(data, indent=4))
-            )
-            logger.error("%s" % msg)
-            return (msg, -1)
-        except Exception as e:
-            msg = (
-                "[binding device rule %s error %s] in binding:\n%s\\ "
-                "on data\n%s"
-                % (device_type, str(e), bindingstring, json.dumps(data, indent=4))
-            )
-            logger.error("%s" % msg)
-            return (msg, -1)
-        msg = "[ %s : result binding %s for binding:\n%s\\ " "on data\n%s" % (
-            device_type,
-            resultbinding,
-            bindingstring,
-            json.dumps(data, indent=4),
-        )
-        logger.debug("%s" % msg)
-        return (msg, resultbinding)
-
-    @DatabaseHelper._sessionm
-    def remise_status_event(self, session, id_rule, status_event, hostname):
-        try:
-            sql = """UPDATE `xmppmaster`.`mon_event`
-                        JOIN
-                    xmppmaster.mon_machine ON xmppmaster.mon_machine.id = xmppmaster.mon_event.machines_id
-                SET
-                    `xmppmaster`.`mon_event`.`status_event` = '%s'
-                WHERE
-                        xmppmaster.mon_machine.hostname LIKE '%s'
-                    AND
-                        xmppmaster.mon_event.id_rule = %s;""" % (
-                status_event,
-                hostname,
-                id_rule,
-            )
-
-            result = session.execute(sql)
-            session.commit()
-            session.flush()
-        except Exception as e:
-            logger.error(str(e))
-            return -1
-
-    def __binding_application(self, datastring, bindingstring, device_type):
-        resultbinding = None
-        try:
-            data = json.loads(datastring)
-        except Exception as e:
-            return (
-                "[binding error device rule %s] : data from message"
-                " monitoring format json error %s" % (device_type, str(e))
-            )
-
-        try:
-            code = compile(bindingstring, "<string>", "exec")
-            exec(code)
-        except KeyError as e:
-            resultbinding = (
-                "[binding error device rule %s] : key %s in "
-                "binding:\n%s\nis missing. Check your binding on data\n%s"
-                % (device_type, str(e), bindingstring, json.dumps(data, indent=4))
-            )
-        except Exception as e:
-            resultbinding = (
-                "[binding device rule %s error %s] in binding:\n%s\\ "
-                "on data\n%s"
-                % (device_type, str(e), bindingstring, json.dumps(data, indent=4))
-            )
-        return resultbinding
-
-    @DatabaseHelper._sessionm
-    def getlistMonitoring_devices_type(self, session, enable=1):
-        sql = """ SELECT DISTINCT
-                    LOWER(device_type)
-                FROM
-                    xmppmaster.mon_device_service
-                WHERE
-                    enable = 1;"""
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        return [i[0].lower() for i in result]
-
-    @DatabaseHelper._sessionm
-    def _rule_monitoring(
-        self,
-        session,
-        hostname_machine,
-        hostname,
-        id_machine,
-        platform,
-        agenttype,
-        mon_machine_id,
-        device_type,
-        serial,
-        firmware,
-        status,
-        alarm_msg,
-        doc,
-        localrule=True,
-    ):
-        result = None
-        sql = """ SELECT
-                    *
-                FROM
-                    xmppmaster.mon_rules
-                WHERE
-                    enable = 1 AND
-                    ('%s' REGEXP hostname or NULLIF(hostname, "") is null) AND
-                    ('%s' REGEXP os or NULLIF(os, "") is null) AND
-                    (type_machine like '%s' or NULLIF(type_machine, "") is Null ) AND
-                    device_type LIKE '%s';""" % (
-            hostname_machine,
-            platform,
-            agenttype,
-            device_type,
-        )
-        # logger.debug("sql %s"%sql)
-        result = session.execute(sql)
-        session.commit()
-        session.flush()
-        if result:
-            return [
-                {
-                    "id": i[0],
-                    "hostname": i[2],
-                    "device_type": i[3],
-                    "binding": i[4],
-                    "succes_binding_cmd": i[5],
-                    "no_success_binding_cmd": i[6],
-                    "error_on_binding": i[7],
-                    "type_event": i[8],
-                    "user": i[9],
-                    "comment": i[10],
-                }
-                for i in result
-            ]
-        else:
-            return []
-
-    @DatabaseHelper._sessionm
-    def analyse_mon_rules(
-        self,
-        session,
-        mon_machine_id,
-        device_type,
-        serial,
-        firmware,
-        status,
-        alarm_msg,
-        doc,
-    ):
-        # search rule for device and machine
-        pass
-
-    @DatabaseHelper._sessionm
-    def setMonitoring_panels_template(
-        self,
-        session,
-        name_graphe,
-        template_json,
-        type_graphe,
-        parameters="{}",
-        status=True,
-        comment="",
-    ):
-        """
-        This function allows to record panel graph template
-        Args:
-            session: The sqlalchemy session
-            name_graphe: The name of graph
-            template_json: The panel template in json format
-            type_graphe: The type of graph
-            parameters: The optional parameters json string  { "key":"value",...}
-            status: Can be True, False or None
-            comment:
-        Returns:
-            It returns the id of the machine
-        """
-        try:
-            new_Monitoring_panels_template = Mon_panels_template()
-            new_Monitoring_panels_template.name_graphe = name_graphe
-            new_Monitoring_panels_template.template_json = template_json
-            new_Monitoring_panels_template.type_graphe = type_graphe
-            new_Monitoring_panels_template.parameters = parameters
-            new_Monitoring_panels_template.status = status
-            new_Monitoring_panels_template.comment = comment
-            session.add(new_Monitoring_panels_template)
-            session.commit()
-            session.flush()
-            return new_Monitoring_panels_template.id
-        except Exception as e:
-            logger.error(str(e))
-            return -1
-
-    @DatabaseHelper._sessionm
-    def getMonitoring_panels_template(self, session, status=True):
-        """
-        This function allows to get panel graph template
-        Args:
-            session: The sqlalchemy session
-            status: The default value is True
-                    Can be 1, 0 or None
-                    False : list of template panels status False
-                    True : list of template panels status True
-                    None: list of all template panels
-        Returns:
-            It returns the list of template panels
-        """
-        try:
-            list_panels_template = []
-            if status:
-                result_panels_template = (
-                    session.query(Mon_panels_template)
-                    .filter(and_(Mon_panels_template.status == 1))
-                    .all()
-                )
-            elif status is False:
-                result_panels_template = (
-                    session.query(Mon_panels_template)
-                    .filter(and_(Mon_panels_template.status == 0))
-                    .all()
-                )
-            else:
-                result_panels_template = session.query(
-                    Mon_panels_template).all()
-            session.commit()
-            session.flush()
-            for graphe_template in result_panels_template:
-                res = {
-                    "id": graphe_template.id,
-                    "name_graphe": graphe_template.name_graphe,
-                    "template_json": graphe_template.template_json,
-                    "type_graphe": graphe_template.type_graphe,
-                    "parameters": graphe_template.parameters,
-                    "status": graphe_template.status,
-                    "comment": graphe_template.comment,
-                }
-                list_panels_template.append(res)
-        except Exception as e:
-            logger.error(str(e))
-        return list_panels_template
-
-    @DatabaseHelper._sessionm
-    def get_mon_events(self, session, start=0, max=-1, filter="", entities=[]):
-        """Get monitoring events informations
-
-        Args:
-            session (SqlAlchemy session):Managed by DatabaseHelper._sessionm decorator
-            start (int, optionnal): Represents the starting offset for a sql limit clause
-            max (int, optionnal): Represents the number of result returned by the function
-            filter (str): if not empty this string is searched into each event
-            entities (list): the list of entities the user can reach
-        Returns:
-            dict: All the events found for the limit and filter clause. The dict has the following shape:
-            result = {
-                'total': 1,
-                'datas' : [
-                    {dict representing the event 1},
-                    {dict representing the event 2},
-                    ...
-                ]
-            }
-        """
-
-        try:
-            start = int(start)
-        except ValueError:
-            start = -1
-
-        try:
-            max = int(max)
-        except ValueError:
-            max = -1
-
-        event_types = ["log", "ack"]
-        count = 0
-        query = (
-            session.query(Mon_event, Mon_devices,
-                          Mon_rules, Mon_machine, Machines)
-            .outerjoin(Mon_devices, Mon_event.id_device == Mon_devices.id)
-            .outerjoin(Mon_rules, Mon_event.id_rule == Mon_rules.id)
-            .outerjoin(Mon_machine, Mon_event.machines_id == Mon_machine.id)
-            .outerjoin(Machines, Mon_machine.machines_id == Machines.id)
-            .join(Glpi_entity, Machines.glpi_entity_id == Glpi_entity.id)
-            .filter(
-                and_(Mon_event.status_event == 1,
-                     Mon_event.type_event.in_(event_types),
-                     Glpi_entity.glpi_id.in_(entities))
-            )
-        )
-
-        if filter != "":
-            query = query.filter(
-                or_(
-                    Machines.hostname.contains(filter),
-                    Machines.jid.contains(filter),
-                    Mon_machine.date.contains(filter),
-                    Mon_machine.statusmsg.contains(filter),
-                    Mon_devices.alarm_msg.contains(filter),
-                    Mon_rules.comment.contains(filter),
-                    Mon_rules.device_type.contains(filter),
-                    Mon_devices.firmware.contains(filter),
-                    Mon_devices.serial.contains(filter),
-                    Mon_devices.status.contains(filter),
-                    Mon_event.type_event.contains(filter),
-                )
-            )
-
-        count = query.count()
-        query = query.order_by(desc(Mon_machine.date))
-
-        if start != -1:
-            query = query.offset(start)
-        if max != -1:
-            query = query.limit(max)
-
-        query = query.all()
-
-        result = {"total": count, "datas": []}
-        if query:
-            for event, device, rule, mon_machine, machine in query:
-                tmp = {
-                    "event_id": event.id,
-                    "event_status": (
-                        event.status_event if event.status_event is not None else ""
-                    ),
-                    "event_type_event": (
-                        event.type_event if event.type_event is not None else ""
-                    ),
-                    "event_cmd": event.cmd if event.cmd is not None else "",
-                    "rule_id": rule.id,
-                    "rule_hostname": rule.hostname if rule.hostname is not None else "",
-                    "rule_device_type": (
-                        rule.device_type if rule.device_type is not None else ""
-                    ),
-                    "rule_binding": rule.binding if rule.binding is not None else "",
-                    "rule_succes_binding_cmd": (
-                        rule.succes_binding_cmd
-                        if rule.succes_binding_cmd is not None
-                        else ""
-                    ),
-                    "rule_error_on_binding": (
-                        rule.error_on_binding
-                        if rule.error_on_binding is not None
-                        else ""
-                    ),
-                    "rule_user": rule.user if rule.user is not None else "",
-                    "rule_comment": rule.comment if rule.comment is not None else "",
-                    "mon_machine_date": (
-                        mon_machine.date.strftime("%m-%d-%Y %H:%M:%S")
-                        if mon_machine.date is not None
-                        else ""
-                    ),
-                    "machine_hostname": (
-                        machine.hostname if machine.hostname is not None else ""
-                    ),
-                    "machine_jid": machine.jid if machine.jid is not None else "",
-                    "machine_enabled": (
-                        machine.enabled if machine.enabled is not None else ""
-                    ),
-                    "machine_uuid": (
-                        machine.uuid_inventorymachine
-                        if machine.uuid_inventorymachine is not None
-                        else ""
-                    ),
-                    "mon_machine_statusmsg": (
-                        mon_machine.statusmsg
-                        if mon_machine.statusmsg is not None
-                        else ""
-                    ),
-                    "device_type": (
-                        device.device_type if device.device_type is not None else ""
-                    ),
-                    "device_serial": device.serial if device.serial is not None else "",
-                    "device_firmware": (
-                        device.firmware if device.firmware is not None else ""
-                    ),
-                    "device_status": device.status if device.status is not None else "",
-                    "device_alarm_msg": (
-                        device.alarm_msg if device.alarm_msg is not None else ""
-                    ),
-                    "device_doc": device.doc if device.doc is not None else "",
-                }
-                result["datas"].append(tmp)
-        return result
-
-    @DatabaseHelper._sessionm
-    def get_mon_events_history(self, session, start, max, filter):
-        """Get monitoring events informations
-        Params:
-            - sqlalchemy session: managed by DatabaseHelper._sessionm decorator
-            - int start: represents the starting offset for a sql limit clause
-            - int max: represents the number of result returned by the function
-            - string filter: if not empty this string is searched into each event
-        Returns:
-            dict events: The events history found for the limit and filter clause. The
-            dict has the following shape:
-            result = {
-                'total': 1,
-                'datas' : [
-                    {dict representing the event 1},
-                    {dict representing the event 2},
-                    ...
-                ]
-            }
-        """
-
-        try:
-            start = int(start)
-        except ValueError:
-            start = -1
-
-        try:
-            max = int(max)
-        except ValueError:
-            max = -1
-
-        event_types = ["log", "ack"]
-        count = 0
-        query = (
-            session.query(Mon_event, Mon_devices,
-                          Mon_rules, Mon_machine, Machines)
-            .outerjoin(Mon_devices, Mon_event.id_device == Mon_devices.id)
-            .outerjoin(Mon_rules, Mon_event.id_rule == Mon_rules.id)
-            .outerjoin(Mon_machine, Mon_event.machines_id == Mon_machine.id)
-            .outerjoin(Machines, Mon_machine.machines_id == Machines.id)
-            .filter(
-                and_(Mon_event.status_event == 0,
-                     Mon_event.type_event.in_(event_types))
-            )
-        )
-
-        if filter != "":
-            query = query.filter(
-                or_(
-                    Machines.hostname.contains(filter),
-                    Machines.jid.contains(filter),
-                    Mon_machine.date.contains(filter),
-                    Mon_machine.statusmsg.contains(filter),
-                    Mon_devices.alarm_msg.contains(filter),
-                    Mon_rules.comment.contains(filter),
-                    Mon_rules.device_type.contains(filter),
-                    Mon_devices.firmware.contains(filter),
-                    Mon_devices.serial.contains(filter),
-                    Mon_devices.status.contains(filter),
-                    Mon_event.type_event.contains(filter),
-                    Mon_event.ack_user.contains(filter),
-                    Mon_event.ack_date.contains(filter),
-                )
-            )
-
-        count = query.count()
-        query = query.order_by(desc(Mon_machine.date))
-
-        if start != -1:
-            query = query.offset(start)
-        if max != -1:
-            query = query.limit(max)
-
-        query = query.all()
-
-        result = {"total": count, "datas": []}
-        if query:
-            for event, device, rule, mon_machine, machine in query:
-                tmp = {
-                    "event_id": event.id,
-                    "event_status": (
-                        event.status_event if event.status_event is not None else ""
-                    ),
-                    "event_type_event": (
-                        event.type_event if event.type_event is not None else ""
-                    ),
-                    "event_cmd": event.cmd if event.cmd is not None else "",
-                    "ack_user": event.ack_user if event.ack_user is not None else "",
-                    "ack_date": (
-                        event.ack_date.strftime("%m-%d-%Y %H:%M:%S")
-                        if event.ack_date is not None
-                        else ""
-                    ),
-                    "rule_id": rule.id,
-                    "rule_hostname": rule.hostname if rule.hostname is not None else "",
-                    "rule_device_type": (
-                        rule.device_type if rule.device_type is not None else ""
-                    ),
-                    "rule_binding": rule.binding if rule.binding is not None else "",
-                    "rule_succes_binding_cmd": (
-                        rule.succes_binding_cmd
-                        if rule.succes_binding_cmd is not None
-                        else ""
-                    ),
-                    "rule_error_on_binding": (
-                        rule.error_on_binding
-                        if rule.error_on_binding is not None
-                        else ""
-                    ),
-                    "rule_user": rule.user if rule.user is not None else "",
-                    "rule_comment": rule.comment if rule.comment is not None else "",
-                    "mon_machine_date": (
-                        mon_machine.date.strftime("%m-%d-%Y %H:%M:%S")
-                        if mon_machine.date is not None
-                        else ""
-                    ),
-                    "machine_hostname": (
-                        machine.hostname if machine.hostname is not None else ""
-                    ),
-                    "machine_jid": machine.jid if machine.jid is not None else "",
-                    "machine_enabled": (
-                        machine.enabled if machine.enabled is not None else ""
-                    ),
-                    "machine_uuid": (
-                        machine.uuid_inventorymachine
-                        if machine.uuid_inventorymachine is not None
-                        else ""
-                    ),
-                    "mon_machine_statusmsg": (
-                        mon_machine.statusmsg
-                        if mon_machine.statusmsg is not None
-                        else ""
-                    ),
-                    "device_type": (
-                        device.device_type if device.device_type is not None else ""
-                    ),
-                    "device_serial": device.serial if device.serial is not None else "",
-                    "device_firmware": (
-                        device.firmware if device.firmware is not None else ""
-                    ),
-                    "device_status": device.status if device.status is not None else "",
-                    "device_alarm_msg": (
-                        device.alarm_msg if device.alarm_msg is not None else ""
-                    ),
-                    "device_doc": device.doc if device.doc is not None else "",
-                }
-                result["datas"].append(tmp)
-        return result
-
-    @DatabaseHelper._sessionm
-    def acquit_mon_event(self, session, id, user):
-        """Disables the selected event specified by its id.
-        params:
-            - sqlalchemy session : managed by DatabaseHelper._sessionm decorator
-            - int id : monitoring event id
-            - string user: user name (not used yet)
-        returns:
-            string "success" if the modification successed or "failure" in the other case
-        """
-        try:
-            id = int(id)
-        except BaseException:
-            return "failure"
-        try:
-            session.query(Mon_event).filter(Mon_event.id == id).update(
-                {
-                    Mon_event.status_event: 0,
-                    Mon_event.ack_user: user,
-                    Mon_event.ack_date: datetime.now(),
-                }
-            )
-            session.commit()
-            session.flush()
-            return "success"
-        except BaseException:
-            return "failure"
-
-    @DatabaseHelper._sessionm
     def get_count_success_rate_for_dashboard(self, session, entities=[]):
         """
         Calculate the success rate for deployments for the six last weeks socped for specified entities
@@ -13744,7 +11361,25 @@ FROM uptime_machine_summary where entity_id in %s"""%entities
         return arsListInfos
 
     @DatabaseHelper._sessionm
-    def get_machines_for_ban(self, session, jid_ars, start=0, end=-1, filter=""):
+    def get_machines_ban_state(self, session, jid_ars, start=0, end=-1, filter=""):
+        """
+        List the machines of a relay with their ban state.
+
+        The machines attached to the relay are listed, plus the banned jids
+        of this relay which are no longer in the machines table.
+
+        Args:
+            jid_ars (str): jid of the relay
+            start (int): offset of the first returned element
+            end (int): max number of returned elements (no limit if <= 0)
+            filter (str): text searched in the hostname
+
+        Returns:
+            dict: {"total": int,
+                   "datas": [{"jid": str, "hostname": str, "banned": bool,
+                              "date": str or None, "reason": str or None,
+                              "enabled": bool}]}
+        """
         try:
             start = int(start)
         except BaseException:
@@ -13755,47 +11390,66 @@ FROM uptime_machine_summary where entity_id in %s"""%entities
         except BaseException:
             end = -1
 
-        subquery = (
-            session.query(self.Ban_machines.jid)
-            .filter(self.Ban_machines.ars_server == jid_ars)
-            .subquery()
+        machines = (
+            session.query(Machines.jid, Machines.hostname, Machines.enabled)
+            .filter(
+                and_(
+                    Machines.agenttype == "machine",
+                    Machines.groupdeploy == jid_ars,
+                )
+            )
+            .all()
         )
 
-        query = session.query(Machines.jid, Machines.hostname)
-
-        if filter != "":
-            query = query.filter(
-                and_(
-                    Machines.agenttype == "machine",
-                    Machines.groupdeploy == jid_ars,
-                    Machines.hostname.contains(filter),
-                    not_(Machines.jid.in_(subquery)),
-                )
+        bans = (
+            session.query(
+                self.Ban_machines.jid,
+                self.Ban_machines.reason,
+                self.Ban_machines.start_date,
             )
+            .filter(self.Ban_machines.ars_server == jid_ars)
+            .all()
+        )
+        banned = {element.jid: element for element in bans}
 
-        else:
-            query = query.filter(
-                and_(
-                    Machines.agenttype == "machine",
-                    Machines.groupdeploy == jid_ars,
-                    not_(Machines.jid.in_(subquery)),
-                )
+        rows = {}
+        online = set()
+        for element in machines:
+            rows[element.jid] = element.hostname
+            if element.enabled:
+                online.add(element.jid)
+        for jid in banned:
+            if jid is not None and jid not in rows:
+                rows[jid] = jid.split("@")[0].split(".")[0]
+
+        datas = []
+        search = str(filter).lower() if filter else ""
+        for jid, hostname in rows.items():
+            hostname = hostname or ""
+            if search and search not in hostname.lower():
+                continue
+            ban = banned.get(jid)
+            datas.append(
+                {
+                    "jid": jid,
+                    "hostname": hostname,
+                    "banned": ban is not None,
+                    "date": str(ban.start_date)
+                    if ban is not None and ban.start_date is not None
+                    else None,
+                    "reason": ban.reason if ban is not None else None,
+                    "enabled": jid in online,
+                }
             )
+        datas.sort(key=lambda element: (element["hostname"].lower(), element["jid"]))
 
-        count = query.count()
+        result = {"total": len(datas), "datas": []}
 
-        query = query.offset(start)
+        start = max(start, 0)
         if end > 0:
-            query = query.limit(end)
-
-        query = query.all()
-
-        result = {"total": count, "datas": []}
-
-        if query is not None:
-            for element in query:
-                result["datas"].append(
-                    {"jid": element.jid, "name": element.hostname})
+            result["datas"] = datas[start: start + end]
+        else:
+            result["datas"] = datas[start:]
 
         return result
 
@@ -13868,72 +11522,31 @@ FROM uptime_machine_summary where entity_id in %s"""%entities
             connection.close()
 
     @DatabaseHelper._sessionm
-    def get_machines_to_unban(self, session, jid_ars, start=0, end=-1, filter=""):
-        try:
-            start = int(start)
-        except BaseException:
-            start = 0
+    def ban_machines(self, session, jid_ars, machines):
+        """
+        Ban machines of a relay.
+
+        Only the jids which are machines attached to the relay and which
+        are not already banned are kept.
+
+        Args:
+            jid_ars (str): jid of the relay
+            machines (list): jids of the machines to ban
+
+        Returns:
+            dict: {"jid_ars": str, "jid_machines": [jids actually banned]}
+        """
+        result = {"jid_ars": jid_ars, "jid_machines": []}
+        if not isinstance(machines, list) or not machines:
+            return result
 
         try:
-            end = int(end)
-        except BaseException:
-            end = -1
-
-        subquery = (
-            session.query(self.Ban_machines.jid)
-            .filter(self.Ban_machines.ars_server == jid_ars)
-            .subquery()
-        )
-
-        query = session.query(Machines.jid, Machines.hostname)
-
-        if filter != "":
-            query = query.filter(
-                and_(
-                    Machines.agenttype == "machine",
-                    Machines.groupdeploy == jid_ars,
-                    Machines.hostname.contains(filter),
-                    Machines.jid.in_(subquery),
-                )
-            )
-
-        else:
-            query = query.filter(
-                and_(
-                    Machines.agenttype == "machine",
-                    Machines.groupdeploy == jid_ars,
-                    Machines.jid.in_(subquery),
-                )
-            )
-
-        count = query.count()
-
-        query = query.offset(start)
-        if end > 0:
-            query = query.limit(end)
-
-        query = query.all()
-
-        result = {"total": count, "datas": []}
-
-        if query is not None:
-            for element in query:
-                result["datas"].append(
-                    {"jid": element.jid, "name": element.hostname})
-
-        return result
-
-    @DatabaseHelper._sessionm
-    def ban_machines(self, session, jid_ars, machines, dates=[], reasons=[]):
-        if machines != "all" or isinstance(machines, list) and "all" not in machines:
-            _list = machines
-
-        else:
-            subquery = (
-                session.query(self.Ban_machines.jid)
-                .filter(self.Ban_machines.ars_server == jid_ars)
-                .subquery()
-            )
+            already_banned = [
+                element.jid
+                for element in session.query(self.Ban_machines.jid)
+                .filter(self.Ban_machines.jid.in_(machines))
+                .all()
+            ]
 
             machines_list = (
                 session.query(Machines.jid)
@@ -13941,57 +11554,74 @@ FROM uptime_machine_summary where entity_id in %s"""%entities
                     and_(
                         Machines.groupdeploy == jid_ars,
                         Machines.agenttype == "machine",
-                        not_(Machines.jid.in_(subquery)),
+                        Machines.jid.in_(machines),
                     )
                 )
                 .all()
             )
 
             _list = []
-            if machines_list is not None:
-                _list = [element.jid for element in machines_list]
+            for element in machines_list:
+                if element.jid not in already_banned and element.jid not in _list:
+                    _list.append(element.jid)
 
-        for machine in _list:
-            new_ban = self.Ban_machines()
-            new_ban.jid = machine
-            new_ban.ars_server = jid_ars
-            try:
+            for machine in _list:
+                new_ban = self.Ban_machines()
+                new_ban.jid = machine
+                new_ban.ars_server = jid_ars
                 session.add(new_ban)
-            except BaseException:
-                continue
-        try:
             session.commit()
             session.flush()
-        except BaseException:
-            pass
+            result["jid_machines"] = _list
+        except Exception as e:
+            session.rollback()
+            logging.getLogger().error(
+                "ban_machines: ban not saved for relay %s: %s" % (jid_ars, str(e))
+            )
 
-        return {"jid_ars": jid_ars, "jid_machines": _list}
+        return result
 
     @DatabaseHelper._sessionm
-    def unban_machines(self, session, jid_ars, machines, dates=[], reasons=[]):
-        if machines != "all" or isinstance(machines, list) and "all" not in machines:
-            _list = machines
+    def unban_machines(self, session, jid_ars, machines):
+        """
+        Unban machines of a relay.
 
-        else:
-            _list = machines
-        query = session.query(self.Ban_machines).filter(
-            self.Ban_machines.ars_server == jid_ars
-        )
+        Only the rows of this relay whose jid is in the given list are
+        removed.
 
-        # Before deleting, we need to select machines info to send to the relay
-        machines_list = query.all()
-        if machines_list is not None:
-            _list = [element.jid for element in machines_list]
+        Args:
+            jid_ars (str): jid of the relay
+            machines (list): jids of the machines to unban
+
+        Returns:
+            dict: {"jid_ars": str, "jid_machines": [jids actually unbanned]}
+        """
+        result = {"jid_ars": jid_ars, "jid_machines": []}
+        if not isinstance(machines, list) or not machines:
+            return result
 
         try:
-            query.delete()
-        except BaseException:
-            pass
-        finally:
+            query = session.query(self.Ban_machines).filter(
+                and_(
+                    self.Ban_machines.ars_server == jid_ars,
+                    self.Ban_machines.jid.in_(machines),
+                )
+            )
+
+            _list = [element.jid for element in query.all()]
+            if _list:
+                query.delete(synchronize_session=False)
             session.commit()
             session.flush()
+            result["jid_machines"] = _list
+        except Exception as e:
+            session.rollback()
+            logging.getLogger().error(
+                "unban_machines: unban not saved for relay %s: %s"
+                % (jid_ars, str(e))
+            )
 
-        return {"jid_ars": jid_ars, "jid_machines": _list}
+        return result
 
     # Update machine scheduling
     def __updatemachine(self, object_update_machine):
@@ -14211,56 +11841,55 @@ FROM uptime_machine_summary where entity_id in %s"""%entities
         result = [rowproxy._asdict() for rowproxy in resultquery]
         return result
 
-    @DatabaseHelper._sessionm
-    def get_oumachine_list_from_machines(self, session):
-        """Get all ous listed in machines table (in ad_ou_machine and ad_ou_user fields)
-        Returns list: all unique OUs found in the table
-        """
-        query = (
-            session.query(Machines.ad_ou_machine).group_by(
-                Machines.ad_ou_machine).all()
-        )
-        result = []
-        if query is not None:
-            for ou in query:
-                if ou[0] != "":
-                    if ou[0] not in result:
-                        result.append(ou[0].replace("@@", "/"))
-        return result
+    # Value listed per kiosk profile source, and the join it needs
+    MACHINE_OU_SOURCES = {
+        "ou_user": ("REPLACE(m.ad_ou_user, '@@', '/')", ""),
+        "ou_machine": ("REPLACE(m.ad_ou_machine, '@@', '/')", ""),
+    }
+
+    # Machines (alias m) of the GLPI entities :entity_ids and of their sub-entities
+    ENTITY_SUBTREE_MACHINES_SQL = """
+          FROM local_glpi_entities root
+          JOIN local_glpi_entities e
+            ON e.id = root.id
+            OR LEFT(e.completename, CHAR_LENGTH(root.completename) + 3)
+               = CONCAT(root.completename, ' > ')
+          JOIN local_glpi_machines lgm
+            ON lgm.entities_id = e.id
+           AND lgm.is_deleted = 0
+           AND lgm.is_template = 0
+          JOIN machines m
+            ON m.uuid_inventorymachine REGEXP '^UUID[0-9]+$'
+           AND lgm.id = CAST(SUBSTRING(m.uuid_inventorymachine, 5) AS UNSIGNED)
+          {join}
+         WHERE root.id IN :entity_ids
+    """
 
     @DatabaseHelper._sessionm
-    def get_ouuser_list_from_machines(self, session):
-        """Get all ous listed in machines table (in ad_ou_machine and ad_ou_user fields)
-        Returns list: all unique OUs found in the table
-        """
-        query = session.query(Machines.ad_ou_user).group_by(
-            Machines.ad_ou_user).all()
-        result = []
-        if query is not None:
-            for ou in query:
-                if ou[0] != "":
-                    if ou[0] not in result:
-                        result.append(ou[0].replace("@@", "/"))
-        return result
+    def get_machine_ids_of_entities(self, session, entity_ids):
+        """Ids of the machines of the GLPI entities and of their sub-entities."""
+        entity_ids = [int(entity_id) for entity_id in entity_ids or []]
+        if not entity_ids:
+            return []
+        sql = text(
+            f"SELECT DISTINCT m.id{self.ENTITY_SUBTREE_MACHINES_SQL.format(join='')}"
+        ).bindparams(bindparam("entity_ids", expanding=True))
+        return [row.id for row in session.execute(sql, {"entity_ids": entity_ids})]
 
     @DatabaseHelper._sessionm
-    def get_users_from_ou_from_machines(self, session, ou):
-        """Get all users listed in machines table corresponding to ad_ou_user = ou
-        Params:
-            ou (str) : The location where the users are searched
-        Returns list: all unique OUs found in the table
-        """
-        result = []
-        query = (
-            session.query(Machines.lastuser)
-            .filter(Machines.ad_ou_user == ou)
-            .group_by(Machines.lastuser)
-            .all()
-        )
-
-        if query is not None:
-            result = [user[0] for user in query]
-        return result
+    def get_ou_list_from_machines(self, session, source, entity_ids):
+        """Values of a kiosk profile source (a key of MACHINE_OU_SOURCES) found on
+        the machines of the GLPI entities and of their sub-entities; OUs as A/B/C."""
+        value, join = self.MACHINE_OU_SOURCES[source]
+        entity_ids = [int(entity_id) for entity_id in entity_ids or []]
+        if not entity_ids:
+            return []
+        sql = text(
+            f"SELECT DISTINCT {value} AS value"
+            f"{self.ENTITY_SUBTREE_MACHINES_SQL.format(join=join)}"
+            f" AND {value} <> '' ORDER BY value"
+        ).bindparams(bindparam("entity_ids", expanding=True))
+        return [row.value for row in session.execute(sql, {"entity_ids": entity_ids})]
 
     @DatabaseHelper._sessionm
     def get_ou_list_from_entity(self, session):

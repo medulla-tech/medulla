@@ -40,7 +40,7 @@ if (!function_exists('store_os_label')) {
         if (!isset($map[$os])) {
             return '<span style="font-size:11px;color:#888;">' . htmlspecialchars($label) . '</span>';
         }
-        $img = '<img src="modules/store/graph/img/os/' . $map[$os] . '.svg" width="18" height="18" '
+        $img = '<img src="img/os/' . $map[$os] . '.svg" width="18" height="18" '
              . 'title="' . htmlspecialchars($label) . '" alt="' . htmlspecialchars($label) . '" '
              . 'style="vertical-align:middle;margin:0 3px;opacity:.7;"/>';
         if ($href !== null && $href !== '') {

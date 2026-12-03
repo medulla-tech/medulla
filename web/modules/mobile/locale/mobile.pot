@@ -707,10 +707,6 @@ msgstr ""
 msgid "Owner Real Name"
 msgstr ""
 
-#: modules/mobile/mobile/ajaxGlpiDevicesList.php:349
-msgid "Backup status"
-msgstr ""
-
 #: modules/mobile/mobile/ajaxGlpiDevicesList.php:359
 msgid "Urbackup"
 msgstr ""

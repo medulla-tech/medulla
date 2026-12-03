@@ -2054,10 +2054,6 @@ msgstr "Priorité normale"
 msgid "Install Spooling"
 msgstr "Création de la file d'attente"
 
-#: modules/msc/msc/launch.php:477
-msgid "Syncthing deployment"
-msgstr "Déploiement en pair-à-pair"
-
 #: modules/msc/msc/launch.php:531
 msgid "Reconfigure"
 msgstr "Reconfigurer"

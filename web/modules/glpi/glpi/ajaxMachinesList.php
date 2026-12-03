@@ -115,7 +115,6 @@ $glpiAction = new ActionItem(_("GLPI Inventory"), "glpitabs", "inventory", "inve
 
 
 if (in_array("xmppmaster", $_SESSION["supportModList"])) {
-    $monitoring = new ActionItem(_("Monitoring"), "monitoringview", "monit", "computers", "xmppmaster", "xmppmaster");
     $vncClientAction = new ActionPopupItem(_("Remote control"), "vnc_client", "guaca", "computer", "base", "computers");
 
 
@@ -143,7 +142,6 @@ $DeployQuickxmpp->setWidth(600);
 // with check presence xmpp
 $vncClientActiongriser = new EmptyActionItem1(_("Remote control"), "vnc_client", "guacag", "computer", "base", "computers");
 
-$actionMonitoring = array();
 $actionInventory = array();
 $actionConsole = array();
 $action_deploy_msc = array();
@@ -180,7 +178,6 @@ $chaine = array(
         'ad_ou_user'            => _T("AD user OU", 'xmppmaster'),
         'kiosk_presence'        => _T("Kiosk enabled", 'xmppmaster'),
         'lastuser'              => _T("Last user connected", 'xmppmaster'),
-        'keysyncthing'          => _T("Syncthing ID", 'xmppmaster'),
         'regedit'               => _T("Registry keys", 'xmppmaster'),
         'id'                    => _T("Machine ID", 'xmppmaster'),
         'uuid_inventorymachine' => _T("GLPI ID", 'xmppmaster'),
@@ -228,7 +225,6 @@ $orderkey = array( "glpi_owner",
             "classutil",
             "uuid_serial_machine",
             "agenttype",
-            "keysyncthing",
             "groupdeploy",
             "glpi_owner_realname",
             "glpi_owner_firstname",
@@ -260,7 +256,7 @@ $tooltipGroups = [
     _T("Network", "xmppmaster") => ['ip_xmpp', 'ippublic', 'macaddress', 'subnetxmpp', 'listipadress', 'mask', 'broadcast', 'gateway'],
     _T("Agent", "xmppmaster") => ['agenttype', 'classutil', 'groupdeploy', 'enabled', 'need_reconf', 'kiosk_presence', 'lastuser'],
     _T("Entity", "xmppmaster") => ['entityname', 'entitypath', 'entityid', 'locationname', 'locationpath', 'locationid'],
-    _T("Other", "xmppmaster") => ['glpi_description', 'glpi_owner', 'glpi_owner_firstname', 'glpi_owner_realname', 'ad_ou_machine', 'ad_ou_user', 'keysyncthing', 'regedit'],
+    _T("Other", "xmppmaster") => ['glpi_description', 'glpi_owner', 'glpi_owner_firstname', 'glpi_owner_realname', 'ad_ou_machine', 'ad_ou_user', 'regedit'],
 ];
 
 for ($index = 0; $index < safeCount($datas['hostname']); $index++) {
@@ -297,7 +293,6 @@ foreach($datas['enabled'] as $valeue) {
         $action_deploy_msc[] = $mscAction; //deployement
     }
     $actionxmppquickdeoloy[] = $DeployQuickxmpp; //Quick action presence ou non presence.
-    $actionMonitoring[] = $monitoring;
     if ($valeue == 1) {
         $presencesClass[] = "machineNamepresente";
         if (isExpertMode()) {
@@ -395,17 +390,12 @@ foreach($machines1['list_reg_columns_name'] as $columnamekey) {
 
 if (in_array("xmppmaster", $_SESSION["supportModList"])) {
     $n->addActionItemArray($actionInventory);
-    $n->addActionItemArray($actionMonitoring);
 }
 
 if (in_array("extticket", $_SESSION["supportModList"])) {
     $n->addActionItemArray($actionExtTicket);
 }
 if (in_array("xmppmaster", $_SESSION["supportModList"])) {
-    if (in_array("backuppc", $_SESSION["supportModList"])) {
-        $n->addActionItem(new ActionItem(_("Backup status"), "hostStatus", "backuppc", "backuppc", "backuppc", "backuppc"));
-    }
-
     if ($msc_vnc_show_icon) {
         $n->addActionItemArray($actionVncClient);
     };

@@ -58,11 +58,6 @@ $page->setFile("modules/kiosk/kiosk/ajaxAddProfile.php");
 $page->setOptions(array("AJAX" => true, "visible" => false));
 $submod->addPage($page);
 
-$page = new Page("ajaxGetUsersForOu");
-$page->setFile("modules/kiosk/kiosk/ajaxGetUsersForOu.php");
-$page->setOptions(array("AJAX" => true, "visible" => false));
-$submod->addPage($page);
-
 $page = new Page("ajaxSources");
 $page->setFile("modules/kiosk/kiosk/ajaxSources.php");
 $page->setOptions(array("AJAX" => true, "visible" => false));
@@ -80,20 +75,6 @@ $submod->addPage($page);
 $page = new Page("deleteProfile", _T('Delete Profile', 'kiosk'));
 $page->setFile("modules/kiosk/kiosk/deleteProfile.php");//, array("expert" => True)
 $page->setOptions(array("visible" => False, "noHeader" => True, "AJAX" => True));
-$submod->addPage($page);
-
-$page = new Page("acknowledges", _T('Installation Requests', 'kiosk'));
-$page->setFile("modules/kiosk/kiosk/acknowledges.php");
-$submod->addPage($page);
-
-$page = new Page("ajaxAcknowledges", _T('Installation Requests', 'kiosk'));
-$page->setFile("modules/kiosk/kiosk/ajaxAcknowledges.php");
-$page->setOptions(array("visible" => false, "AJAX" => true, 'noHeader' => false));
-$submod->addPage($page);
-
-$page = new Page("modifyAcknowledge", _T('Modify Installation Authorisations', 'kiosk'));
-$page->setFile("modules/kiosk/kiosk/modifyAcknowledge.php");
-$page->setOptions(array("visible" => false, "AJAX" => true, 'noHeader' => false));
 $submod->addPage($page);
 
 $mod->addSubmod($submod);

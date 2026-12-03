@@ -95,7 +95,7 @@ $categories = [
             [
                 'label' => 'GLPI',
                 'patterns' => ['/glpi/i'],
-                'exclude' => ['grafana', 'provisioning_glpi', 'syncthing'],
+                'exclude' => ['provisioning_glpi'],
             ],
             [
                 'label' => 'ITSMNG',
@@ -177,16 +177,8 @@ $categories = [
         'label' => 'Intégrations & opérations',
         'entries' => [
             [
-                'label' => 'Syncthing (serveur d’annonce)',
-                'patterns' => ['/syncthing/i'],
-            ],
-            [
                 'label' => 'Prise en main distante (Guacamole / Rustdesk)',
                 'patterns' => ['/guacamole/i', '/rustdesk/i', '/remote/i'],
-            ],
-            [
-                'label' => 'Monitoring (Grafana / autre)',
-                'patterns' => ['/grafana/i', '/monitor/i'],
             ],
             [
                 'label' => 'Mastering',
@@ -213,7 +205,6 @@ $categories = [
             [
                 'label' => 'XMPP',
                 'patterns' => ['/xmpp/i'],
-                'exclude' => ['grafana_api', 'syncthing'],
             ],
             [
                 'label' => 'LOG',

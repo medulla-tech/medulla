@@ -95,7 +95,6 @@ $logAction = new ActionItem(_("View deployment details"), "viewlogs", "logfile",
 $mscAction = new ActionItem(_("Software deployment"), "msctabs", "install", "computer", "base", "computers");
 
 if (in_array("xmppmaster", $_SESSION["supportModList"])) {
-    $monitoring = new ActionItem(_("Monitoring"), "monitoringview", "monit", "computers", "xmppmaster", "xmppmaster");
     $vncClientAction = new ActionPopupItem(_("Remote control"), "vnc_client", "guaca", "computer", "base", "computers");
     $mscNoAction = new EmptyActionItem1(_("Software deployment"), "msctabs", "installg", "computer", "base", "computers");
 
@@ -117,7 +116,6 @@ $DeployQuickxmpp->setWidth(600);
 // with check presence xmpp
 $vncClientActiongriser = new EmptyActionItem1(_("Remote control"), "vnc_client", "guacag", "computer", "base", "computers");
 
-$actionMonitoring = array();
 $actionInventory = array();
 $action_logs_msc = array();
 $action_deploy_msc = array();
@@ -147,7 +145,6 @@ foreach($datas['uuid'] as $uuid) {
         $cnstr .= "ad_ou_user : \t ". ($xmppdatas['UUID'.$uuid]['ad_ou_user'] ?? '') ."\n";
         $cnstr .= "ad_ou_machine : \t ". ($xmppdatas['UUID'.$uuid]['ad_ou_machine'] ?? '') ."\n";
         $cnstr .= "need_reconf : \t ". ($xmppdatas['UUID'.$uuid]['need_reconf'] ?? '') ."\n";
-        $cnstr .= "keysyncthing : \t ". ($xmppdatas['UUID'.$uuid]['keysyncthing'] ?? '') ."\n";
         $cnstr .= "groupdeploy : \t ". ($xmppdatas['UUID'.$uuid]['groupdeploy'] ?? '') ."\n";
         $cnstr .= "subnetxmpp : \t ". ($xmppdatas['UUID'.$uuid]['subnetxmpp'] ?? '') ."\n";
         $cnstr .= "ip_xmpp : \t ". ($xmppdatas['UUID'.$uuid]['ip_xmpp'] ?? '') ."\n";
@@ -172,7 +169,6 @@ foreach($datas['uuid'] as $uuid) {
         $actionxmppquickdeoloy[] = $DeployQuickxmpp;
         $action_deploy_msc[] = $mscAction;
         $action_logs_msc[]   = $logAction;
-        $actionMonitoring[] = $monitoring;
         if ($datas['presence'][$raw]) {
             if (isExpertMode()) {
                 $actionConsole[] = $inventconsole;
@@ -339,17 +335,12 @@ if(array_key_exists("reg", $datas)) {
 
 if (in_array("xmppmaster", $_SESSION["supportModList"])) {
     $n->addActionItemArray($actionInventory);
-    $n->addActionItemArray($actionMonitoring);
 }
 
 if (in_array("extticket", $_SESSION["supportModList"])) {
     $n->addActionItemArray($actionExtTicket);
 }
 if (in_array("xmppmaster", $_SESSION["supportModList"])) {
-    if (in_array("backuppc", $_SESSION["supportModList"])) {
-        $n->addActionItem(new ActionItem(_("Backup status"), "hostStatus", "backuppc", "backuppc", "backuppc", "backuppc"));
-    }
-
     if ($msc_vnc_show_icon) {
         $n->addActionItemArray($actionVncClient);
     };

@@ -95,7 +95,6 @@ $logAction = new ActionItem(_("View deployment details"), "viewlogs", "logfile",
 $mscAction = new ActionItem(_("Software deployment"), "msctabs", "install", "computer", "base", "computers");
 
 if (in_array("xmppmaster", $_SESSION["supportModList"])) {
-    $monitoring = new ActionItem(_("Monitoring"), "monitoringview", "monit", "computers", "xmppmaster", "xmppmaster");
     $vncClientAction = new ActionPopupItem(_("Remote control"), "vnc_client", "guaca", "computer", "base", "computers");
     $mscNoAction = new EmptyActionItem1(_("Software deployment"), "msctabs", "installg", "computer", "base", "computers");
 
@@ -118,7 +117,6 @@ $DeployQuickxmppNoAction = new EmptyActionItem1(_("Quick action"), "deployquick"
 // with check presence xmpp
 $vncClientActiongriser = new EmptyActionItem1(_("Remote control"), "vnc_client", "guacag", "computer", "base", "computers");
 
-$actionMonitoring = array();
 $actionInventory = array();
 $action_logs_msc = array();
 $action_deploy_msc = array();
@@ -152,14 +150,13 @@ $tooltipLabels = [
     'lastuser'       => _T("Last user connected", 'xmppmaster'),
     'ad_ou_machine'  => _T("AD machine OU", 'xmppmaster'),
     'ad_ou_user'     => _T("AD user OU", 'xmppmaster'),
-    'keysyncthing'   => _T("Syncthing ID", 'xmppmaster'),
 ];
 
 $tooltipGroups = [
     _T("Identity", "xmppmaster")  => ['jid', 'platform', 'archi'],
     _T("Network", "xmppmaster")   => ['ip_xmpp', 'ippublic', 'macaddress', 'subnetxmpp', 'gateway'],
     _T("Agent", "xmppmaster")     => ['agenttype', 'classutil', 'groupdeploy', 'need_reconf', 'kiosk_presence', 'lastuser'],
-    _T("Other", "xmppmaster")     => ['ad_ou_machine', 'ad_ou_user', 'keysyncthing'],
+    _T("Other", "xmppmaster")     => ['ad_ou_machine', 'ad_ou_user'],
 ];
 
 foreach($datas['uuid'] as $uuid) {
@@ -201,7 +198,6 @@ foreach($datas['uuid'] as $uuid) {
         $actionxmppquickdeoloy[] = ($hasAgent) ? $DeployQuickxmpp : $DeployQuickxmppNoAction;
         $action_deploy_msc[] = ($hasAgent) ? $mscAction : $mscNoAction;
         $action_logs_msc[]   = $logAction;
-        $actionMonitoring[] = $monitoring;
         if ($datas['presence'][$raw]) {
             if (isExpertMode()) {
                 $actionConsole[] = $inventconsole;
@@ -342,17 +338,12 @@ if(array_key_exists("reg", $datas)) {
 
 if (in_array("xmppmaster", $_SESSION["supportModList"])) {
     $n->addActionItemArray($actionInventory);
-    $n->addActionItemArray($actionMonitoring);
 }
 
 if (in_array("extticket", $_SESSION["supportModList"])) {
     $n->addActionItemArray($actionExtTicket);
 }
 if (in_array("xmppmaster", $_SESSION["supportModList"])) {
-    if (in_array("backuppc", $_SESSION["supportModList"])) {
-        $n->addActionItem(new ActionItem(_("Backup status"), "hostStatus", "backuppc", "backuppc", "backuppc", "backuppc"));
-    }
-
     if ($msc_vnc_show_icon) {
         $n->addActionItemArray($actionVncClient);
     };

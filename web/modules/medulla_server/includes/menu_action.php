@@ -59,7 +59,6 @@ $paramArray = array('cn' => $_SESSION['cn'], 'objectUUID' => $_SESSION['objectUU
 
 $inventAction = new ActionItem(_T("Inventory", "pulse2"), "invtabs", "inventory", "inventory", "base", "computers");
 $extticketAction = new ActionItem(_T("extTicket issue"), "extticketcreate", "extticket", "computer", "base", "computers");
-$backupAction = new ActionItem(_T("Backup status"), "hostStatus", "backuppc", "backuppc", "backuppc", "backuppc");
 $urbackupAction = new ActionItem(_("Urbackup"), "checkMachine", "urbackup", "urbackup", "urbackup", "urbackup");
 $imgAction = new ActionItem(_T("Imaging management", "pulse2"), "imgtabs", "imaging", "computer", "base", "computers");
 
@@ -90,12 +89,12 @@ if (in_array("xmppmaster", $_SESSION["supportModList"]) && isset($_GET['cmd_id']
     $actions = array();
 } else {
     if (in_array("xmppmaster", $_SESSION["supportModList"])) {
-        $actions = array($inventAction, $extticketAction, $backupAction, $urbackupAction,
+        $actions = array($inventAction, $extticketAction, $urbackupAction,
                             $vncClientAction, $mscAction,
                             $imgAction,$inventconsole,
                             $DeployQuickxmpp);
     } else {
-        $actions = array($inventAction, $extticketAction, $backupAction, $urbackupAction, $vncClientAction, $mscAction, $imgAction);
+        $actions = array($inventAction, $extticketAction, $urbackupAction, $vncClientAction, $mscAction, $imgAction);
     }
 }
 
@@ -112,7 +111,6 @@ function modIsActive($action)
         "inv" => "inventory",
         "vnc" => "msc",
         "msc" => "msc",
-        "hos" => "backuppc",
         "cre" => "extticket",
         "console" => "xmppmaster",
         "xmpp" => "xmppmaster",

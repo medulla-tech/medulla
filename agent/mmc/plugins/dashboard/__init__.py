@@ -19,7 +19,6 @@ from mmc.plugins.dashboard.panel import (
     ProcessPanel,
     ComputersOnlinePanel,
     UpdatePanel,
-    BackupPanel,
     SuccessRatePanel,
     DeploymentsLaunchedPanel,
     AgentsPanel,
@@ -57,7 +56,6 @@ def activate():
     DM.register_panel(ShortcutsPanel("shortcuts"))
     DM.register_panel(ProcessPanel("process"))
     DM.register_panel(ComputersOnlinePanel("computersOnline"))
-    DM.register_panel(BackupPanel("backup"))
     DM.register_panel(UpdatePanel("product_updates"))
     DM.register_panel(SuccessRatePanel("successRate"))
     DM.register_panel(DeploymentsLaunchedPanel("deploymentsLaunched"))

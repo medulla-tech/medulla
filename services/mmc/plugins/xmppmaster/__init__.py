@@ -52,15 +52,12 @@ from mmc.plugins.xmppmaster.master.agentmaster import (
     send_message_json,
     callvncchangepermsbymaster,
     callInstallKey,
-    callremotefile,
-    calllocalfile,
     callremotecommandshell,
     calllistremotefileedit,
     callremotefileeditaction,
     callremoteXmppMonitoring,
 )
 import inspect
-from .master.lib.manage_grafana import manage_grafana
 
 
 VERSION = "1.0.0"
@@ -68,6 +65,8 @@ APIVERSION = "4:1:3"
 
 
 logger = logging.getLogger()
+
+JID_MACHINE_RE = re.compile(r"[A-Za-z0-9._-]+@[A-Za-z0-9._-]+(/[^\s/@]+)?")
 
 
 # #############################################################
@@ -434,10 +433,6 @@ class RpcProxy(RpcProxyI):
         )
 
 
-    def syncthingmachineless(grp, cmd):
-        return XmppMasterDatabase().syncthingmachineless(grp, cmd)
-
-
     def getLogxmpp(self,
         start_date, end_date, typelog, action, module, user, how, who, why, headercolumn
     ):
@@ -486,36 +481,6 @@ class RpcProxy(RpcProxyI):
         if 'liste_entities_user' in infos:
             entities = infos['liste_entities_user']
         return xmlrpcCleanup(XmppMasterDatabase().get_computer_count_for_dashboard(entities))
-
-    @with_optional_xmpp_context
-    def get_mon_events(self, start, maxperpage, filter:str="", ctx=None):
-        """Get monitoring events
-
-        Args:
-            self (RpcProxy): RpcProxy Object Instance
-            start (int): Offset to select datas (not declared as int in the prototype, because if the data cames from rpc, it could be an int casted as str)
-            maxperpage (int): Limit to select datas (not declared as int in the prototype, because if the data cames from rpc, it could be an int casted as str)
-            filter (str, optionnal): Criterion to search on result
-            ctx (Contexte_XmlRpc_surcharge_info_Glpi = None, optionnal): The user context to get his entities list
-
-        Returns:
-            dict: Dict of event found. The dict will have the shape:
-            {
-                'total': 1, # Count of event found
-                'datas' : [
-                    {dict representing the event 1}, # Event 1
-                    {dict representing the event 2}, # Event 2
-                    ...
-                ]
-            }
-            """
-        infos=ctx.get_session_info()['mondict']
-        entities = []
-        if 'liste_entities_user' in infos:
-            entities = infos['liste_entities_user']
-
-        result = XmppMasterDatabase().get_mon_events(start, maxperpage, filter, entities)
-        return result
 
     @with_optional_xmpp_context
     def get_count_success_rate_for_dashboard(self, ctx=None):
@@ -616,14 +581,6 @@ class RpcProxy(RpcProxyI):
         )
 
 
-    def create_local_dir_transfert(self, pathroot, hostname):
-        dirmachine = os.path.join(pathroot, hostname)
-        if not os.path.exists(dirmachine):
-            os.makedirs(dirmachine)
-            os.chmod(dirmachine, 0o777)
-        return localfile(dirmachine)
-
-
     def getGuacamoleRelayServerMachineUuid(self, uuid):
         return XmppMasterDatabase().getGuacamoleRelayServerMachineUuid(uuid)
 
@@ -683,7 +640,6 @@ class RpcProxy(RpcProxyI):
         rebootrequired,
         shutdownrequired,
         limit_rate_ko,
-        syncthing,
         params,
     ):
         return XmppMasterDatabase().addlogincommand(
@@ -697,7 +653,6 @@ class RpcProxy(RpcProxyI):
             rebootrequired,
             shutdownrequired,
             limit_rate_ko,
-            syncthing,
             params,
         )
 
@@ -713,7 +668,6 @@ class RpcProxy(RpcProxyI):
         rebootrequired,
         shutdownrequired,
         limit_rate_ko,
-        syncthing,
         params,
     ):
         return XmppMasterDatabase().update_login_command(
@@ -727,7 +681,6 @@ class RpcProxy(RpcProxyI):
             rebootrequired,
             shutdownrequired,
             limit_rate_ko,
-            syncthing,
             params,
         )
 
@@ -819,10 +772,6 @@ class RpcProxy(RpcProxyI):
 
     def getdeployment(self, command_id, filter="", start=0, limit=-1):
         return XmppMasterDatabase().getdeployment(command_id, filter, start, limit)
-
-
-    def stat_syncthing_transfert(self, group_id, command_id):
-        return XmppMasterDatabase().stat_syncthing_transfert(group_id, command_id)
 
 
     def getstatdeployfromcommandidstartdate(self, command_id, datestart):
@@ -1312,14 +1261,6 @@ class RpcProxy(RpcProxyI):
 
 
 #############
-def createdirectoryuser(directory):
-    if not os.path.exists(directory):
-        os.makedirs(directory)
-        os.chmod(directory, 0o777)
-        return True
-    return False
-
-
 def callInstallKeyAM(jidAM, jidARS):
     if jidARS != "" and jidAM != "":
         callInstallKey(jidAM, jidARS)
@@ -1368,14 +1309,6 @@ def callvncchangeperms(uuid, askpermission):
             "callvncchangepermsbymaster for machine %s : jid xmpp missing" % uuid
         )
         return "jid missing"
-
-
-def localfile(currentdir):
-    return calllocalfile(currentdir)
-
-
-def remotefile(currentdir, jidmachine):
-    return callremotefile(jidmachine, currentdir)
 
 
 def listremotefileedit(jidmachine):
@@ -1501,7 +1434,7 @@ def runXmppCommand(cmd, machine, information=""):
             "base64": False,
         }
         a = XmppSimpleCommand(machine, data, 70)
-        d = a.t2.join()
+        d = a.t2.join()  # pylint: disable=assignment-from-no-return
         print(type(a.result))
     return a.result
 
@@ -1514,7 +1447,7 @@ def runXmppScript(cmd, machine):
         "base64": False,
     }
     a = XmppSimpleCommand(machine, data, 70)
-    d = a.t2.join()
+    d = a.t2.join()  # pylint: disable=assignment-from-no-return
     return a.result
 
 
@@ -2018,22 +1951,6 @@ def get_packages_list(jid, CGIGET=""):
     return _result
 
 
-def getPanelsForMachine(hostname):
-    return manage_grafana(hostname).grafanaGetPanels()
-
-
-def getPanelImage(hostname, panel_title, from_timestamp, to_timestamp):
-    return manage_grafana(hostname).grafanaGetPanelImage(
-        panel_title, from_timestamp, to_timestamp
-    )
-
-
-def getPanelGraph(hostname, panel_title, from_timestamp, to_timestamp):
-    return manage_grafana(hostname).grafanaGetPanelGraph(
-        panel_title, from_timestamp, to_timestamp
-    )
-
-
 def getLastOnlineStatus(jid):
     result = XmppMasterDatabase().last_event_presence_xmpp(jid)
     try:
@@ -2042,14 +1959,6 @@ def getLastOnlineStatus(jid):
         return False
 
 
-def get_mon_events_history(start, maxperpage, filter):
-    result = XmppMasterDatabase().get_mon_events_history(start, maxperpage, filter)
-    return result
-
-
-def acquit_mon_event(id, user):
-    result = XmppMasterDatabase().acquit_mon_event(id, user)
-    return result
 
 
 def dir_exists(path):
@@ -2118,7 +2027,7 @@ def delete_cluster(id):
     result = XmppMasterDatabase().delete_cluster(id)
     return result
 
-def delete_cluster(id):
+def delete_cluster(id):  # pylint: disable=function-redefined
     result = XmppMasterDatabase().delete_cluster(id)
     return result
 
@@ -2173,13 +2082,8 @@ def get_minimal_relays_list(mode):
     return XmppMasterDatabase().get_minimal_relays_list(mode)
 
 
-def get_machines_for_ban(jid_ars, start=0, end=-1, filter=""):
-    result = XmppMasterDatabase().get_machines_for_ban(jid_ars, start, end, filter)
-    return result
-
-
-def get_machines_to_unban(jid_ars, start=0, end=-1, filter=""):
-    result = XmppMasterDatabase().get_machines_to_unban(jid_ars, start, end, filter)
+def get_machines_ban_state(jid_ars, start=0, end=-1, filter=""):
+    result = XmppMasterDatabase().get_machines_ban_state(jid_ars, start, end, filter)
     return result
 
 
@@ -2189,25 +2093,75 @@ def get_idmachine_from_name(name):
 
 
 def ban_machines(subaction, jid_ars, machines):
-    sessionid = name_random(8, "banmachines")
-    boundjidbare = "master@pulse/MASTER"
-    # datasend = {
-    # "action": "banmachines",
-    # "from": ObjectXmpp().boundjid.bare,
-    # "sessionid": sessionid,
-    # "data": {"subaction": subaction, "jid_ars": jid_ars, "jid_machines": machines},
-    # "base64": False,
-    # }
-    datasend = {
-        "action": "banmachines",
-        "from": boundjidbare,
-        "sessionid": sessionid,
-        "data": {"subaction": subaction, "jid_ars": jid_ars, "jid_machines": machines},
-        "base64": False,
-    }
-    callXmppPlugin("banmachines", datasend)
+    """
+    Ban or unban machines of a relay.
 
-    return True
+    Args:
+        subaction (str): "direct_ban" or "direct_unban"
+        jid_ars (str): jid of the relay
+        machines (list): jids of the machines
+
+    Returns:
+        dict: {"jid_ars": str, "jid_machines": [jids actually processed]}
+        False if the request is refused
+    """
+    if subaction not in ("direct_ban", "direct_unban"):
+        logger.error("ban_machines: unknown subaction %s" % subaction)
+        return False
+
+    if not isinstance(machines, list) or not machines:
+        logger.error("ban_machines: no machine given for relay %s" % jid_ars)
+        return False
+
+    for jid in machines:
+        if not isinstance(jid, str) or JID_MACHINE_RE.fullmatch(jid) is None:
+            logger.error(
+                "ban_machines: request refused for relay %s, invalid jid %r"
+                % (jid_ars, jid)
+            )
+            return False
+
+    relay = (
+        XmppMasterDatabase().getMachinefromjid(jid_ars)
+        if isinstance(jid_ars, str)
+        else {}
+    )
+    if (
+        not relay
+        or relay.get("jid") != jid_ars
+        or relay.get("agenttype") != "relayserver"
+    ):
+        logger.error("ban_machines: %r is not a relay" % jid_ars)
+        return False
+
+    if subaction == "direct_ban":
+        result = XmppMasterDatabase().ban_machines(jid_ars, machines)
+    else:
+        result = XmppMasterDatabase().unban_machines(jid_ars, machines)
+
+    if not result["jid_machines"]:
+        return result
+
+    send_message_json(
+        jid_ars,
+        {
+            "action": "banmachines",
+            "sessionid": name_random(8, "banmachines"),
+            "ret": 0,
+            "base64": False,
+            "data": {
+                "subaction": subaction,
+                "jid_ars": jid_ars,
+                "jid_machines": result["jid_machines"],
+            },
+        },
+    )
+    logger.info(
+        "ban_machines: %s sent to relay %s for %s"
+        % (subaction, jid_ars, ", ".join(result["jid_machines"]))
+    )
+
+    return result
 
 
 def reload_deploy(

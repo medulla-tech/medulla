@@ -299,24 +299,15 @@ msgid "Config file"
 msgstr "Archivo de configuración"
 
 #: modules/xmppmaster/xmppmaster/ajaxlistconffile.php:113
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsingne.php:210
-#: modules/xmppmaster/xmppmaster/ajaxxmpprefreshfilesremotene.php:60
 #: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php:88
 #: modules/xmppmaster/xmppmaster/ajaxFilterfileconf.php:66
-#: modules/xmppmaster/xmppmaster/ajaxxmpprefreshfilesremote.php:60
-#: modules/xmppmaster/xmppmaster/ajax_refresh_files_remote.php:65
 #, php-format
 msgid "Sorry, the remote machine [%s] takes too much time to answer."
 msgstr "Lo sentimos, la máquina remota [%s] tarda demasiado en responder."
 
 #: modules/xmppmaster/xmppmaster/ajaxlistconffile.php:115
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsingne.php:212
-#: modules/xmppmaster/xmppmaster/ajaxxmpprefreshfilesremotene.php:62
 #: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php:90
 #: modules/xmppmaster/xmppmaster/ajaxFilterfileconf.php:68
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:292
-#: modules/xmppmaster/xmppmaster/ajaxxmpprefreshfilesremote.php:62
-#: modules/xmppmaster/xmppmaster/ajax_refresh_files_remote.php:68
 #, php-format
 msgid "Error : %s"
 msgstr "Error : %s"
@@ -822,35 +813,6 @@ msgstr "Ordenadores en línea"
 msgid "Offline computers"
 msgstr "Ordenadores sin conexión"
 
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsingne.php:162
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:252
-msgid "File manager"
-msgstr "Gestor de archivos"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsingne.php:447
-msgid "Copy remote folder"
-msgstr "Copiar carpeta remota"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsingne.php:451
-msgid "to local folder"
-msgstr "a la carpeta local"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsingne.php:477
-msgid "The folder copy has been requested successfully"
-msgstr "La copia de la carpeta se ha solicitado correctamente"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsingne.php:501
-msgid "Copy remote file"
-msgstr "Copiar archivo remoto"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsingne.php:507
-msgid "to local File"
-msgstr "al archivo local"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsingne.php:531
-msgid "The file copy has been requested successfully"
-msgstr "La copia del fichero se ha solicitado correctamente"
-
 #: modules/xmppmaster/xmppmaster/ajaxXmppMachinesList.php:39
 #: modules/xmppmaster/xmppmaster/ajaxXmppMachinesList.php:40
 msgid "xmppconsole"
@@ -1021,9 +983,7 @@ msgstr "Detalles de la máquina"
 
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:309
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:796
-#: modules/xmppmaster/xmppmaster/ajaxxmppplugindownload.php:42
 #: modules/xmppmaster/xmppmaster/monitoring/detail.php:32
-#: modules/xmppmaster/xmppmaster/ajaxxmppplugindownloadexpert.php:44
 msgid "Machine"
 msgstr "Máquina"
 
@@ -1201,11 +1161,6 @@ msgstr "Archivo"
 msgid "Set"
 msgstr "Establecer"
 
-#: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:791
-#: modules/xmppmaster/xmppmaster/ajaxxmppplugindownload.php:43
-msgid "Download File"
-msgstr "Descargar archivo"
-
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:796
 msgid "Restart"
 msgstr "Reinicie"
@@ -1288,10 +1243,6 @@ msgstr "ranura de restricción"
 msgid "End Date"
 msgstr "Fecha final"
 
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:290
-msgid "Syncthing enabled"
-msgstr "Sincronización activada"
-
 #: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:291
 msgid "Progress"
 msgstr "Progreso"
@@ -1304,43 +1255,11 @@ msgstr "Sí"
 msgid "No"
 msgstr "No"
 
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:321
-msgid "Syncthing Detail"
-msgstr "Sincronización Detalle"
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:326
-msgid "Share name"
-msgstr "Compartir nombre"
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:327
-msgid "Number of participants"
-msgstr "Número de participantes"
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:328
-msgid "Transfer progress"
-msgstr "Progreso de la transferencia"
-
 #: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:329
 #: modules/xmppmaster/xmppmaster/monitoring/ajaxalertshistory.php:28
 #: modules/xmppmaster/xmppmaster/monitoring/ajaxalerts.php:38
 msgid "Detail"
 msgstr "Detalle"
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:339
-msgid "Show Transfer"
-msgstr "Mostrar transferencia"
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:339
-msgid "refresh View"
-msgstr "refrescar Ver"
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:362
-msgid "cluster list"
-msgstr "lista de grupos"
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:363
-msgid "cluster nb ars"
-msgstr "grupo nb ars"
 
 #: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:364
 msgid "machine"
@@ -1725,108 +1644,9 @@ msgstr "Despliegues iniciados en elementos fuera de línea (últimos 3 meses)"
 msgid "Computer Name"
 msgstr "Nombre del equipo"
 
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:290
-#, php-format
-msgid "Sorry, the remote machine [%s] takes too long to answer."
-msgstr "Lo sentimos, la máquina remota [%s] tarda demasiado en responder."
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:341
-msgid "Downloads basket"
-msgstr "Cesta de descargas"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:345
-msgid "Folders"
-msgstr "Carpetas"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:348
-msgid "Remove last folder"
-msgstr "Eliminar la última carpeta"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:349
-msgid "Remove all folders"
-msgstr "Eliminar todas las carpetas"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:354
-msgid "Files"
-msgstr "Archivos"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:357
-msgid "Remove last file"
-msgstr "Eliminar el último archivo"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:358
-msgid "Remove all files"
-msgstr "Eliminar todos los archivos"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:363
-msgid "Downloads basket to"
-msgstr "Cesta de descargas a"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:366
-msgid "Download list selection"
-msgstr "Descargar selección de listas"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:383
-msgid "Local folder"
-msgstr "Carpeta local"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:408
-msgid "Remote tree view"
-msgstr "Vista remota del árbol"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:411
-msgid "root:"
-msgstr "raíz:"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:414
-msgid "Current path: "
-msgstr "Trayectoria actual: "
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:446
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:455
-msgid "Summary download"
-msgstr "Descarga resumida"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:543
-msgid "Computer view"
-msgstr "Vista del ordenador"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:553
 #: modules/xmppmaster/includes/html.inc.php:86
 msgid "Refresh"
 msgstr "Actualizar"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:563
-msgid "History download"
-msgstr "Descarga de historia"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:773
-msgid "Download from"
-msgstr "Descargar desde"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:775
-msgid "Folders list"
-msgstr "Lista de carpetas"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:783
-msgid "Files list"
-msgstr "Lista de archivos"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:791
-msgid "To local folder"
-msgstr "A la carpeta local"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:808
-msgid "Confirm"
-msgstr "Confirmar"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:820
-msgid "The list (folder & files) copy has been requested successfully"
-msgstr "La copia de la lista (carpetas y archivos) se ha solicitado correctamente"
-
-#: modules/xmppmaster/xmppmaster/xmppfilesbrowsing.php:828
-msgid "Cancel"
-msgstr "Cancelar"
 
 #: modules/xmppmaster/xmppmaster/ActionQuickconsole.php:80
 #, php-format
@@ -1856,15 +1676,6 @@ msgstr "Sin restricción de intervalos de despliegue"
 #: modules/xmppmaster/xmppmaster/auditmypastdeploysteam.php:34
 msgid "My past tasks"
 msgstr "Mis tareas anteriores"
-
-#: modules/xmppmaster/xmppmaster/ajaxxmppplugindownload.php:44
-msgid "From"
-msgstr "En"
-
-#: modules/xmppmaster/xmppmaster/ajaxxmppplugindownload.php:46
-#: modules/xmppmaster/xmppmaster/ajaxxmppplugindownloadexpert.php:48
-msgid "To"
-msgstr "A"
 
 #: modules/xmppmaster/xmppmaster/localSidebarxmpp.php:27
 msgid "My tasks"
@@ -1911,13 +1722,6 @@ msgstr "Wake on LAN"
 msgid "List of Uninventoried Machines"
 msgstr "Lista de máquinas sin inventariar"
 
-#: modules/xmppmaster/xmppmaster/localSidebar.php:38
-#: modules/xmppmaster/xmppmaster/monitoring/alerts.php:29
-#: modules/xmppmaster/infoPackage.inc.php:90
-#: modules/xmppmaster/infoPackage.inc.php:94
-msgid "Monitoring Alerts"
-msgstr "Alertas de seguimiento"
-
 #: modules/xmppmaster/xmppmaster/localSidebar.php:42
 #: modules/xmppmaster/infoPackage.inc.php:415
 #: modules/xmppmaster/infoPackage.inc.php:419
@@ -1937,99 +1741,10 @@ msgstr "Resultados de la acción rápida"
 msgid "Current tasks (last 24 hours)"
 msgstr "Tareas en curso (últimas 24 horas)"
 
-#: modules/xmppmaster/xmppmaster/filebrowser.php:62
-msgid "File viewer"
-msgstr "Visor de archivos"
-
 #: modules/xmppmaster/xmppmaster/removeqa.php:35
 #, php-format
 msgid "Delete this Quick Action :%s"
 msgstr "Borrar esta Acción Rápida :%s"
-
-#: modules/xmppmaster/xmppmaster/monitoring/acquit.php:32
-#, php-format
-msgid "Failed acknowledging the alert : %s on device %s_%s (%s)"
-msgstr "Error al reconocer la alerta : %s en el dispositivo %s_%s (%s)"
-
-#: modules/xmppmaster/xmppmaster/monitoring/acquit.php:34
-#, php-format
-msgid "Success acknowledging the alert : %s on device %s_%s (%s)"
-msgstr "Reconocimiento con éxito de la alerta : %s en el dispositivo %s_%s (%s)"
-
-#: modules/xmppmaster/xmppmaster/monitoring/acquit.php:39
-#, php-format
-msgid "Acknowledge this alert : %s on device %s_%s (%s)"
-msgstr "Acuse recibo de esta alerta: %s en el dispositivo %s_%s (%s)"
-
-#: modules/xmppmaster/xmppmaster/monitoring/alerts.php:36
-msgid "Alerts"
-msgstr "Alertas"
-
-#: modules/xmppmaster/xmppmaster/monitoring/alerts.php:37
-msgid "Alerts History"
-msgstr "Historial de alertas"
-
-#: modules/xmppmaster/xmppmaster/monitoring/ajaxalertshistory.php:63
-#: modules/xmppmaster/xmppmaster/monitoring/ajaxalerts.php:65
-msgid "Machine name"
-msgstr "Nombre de la máquina"
-
-#: modules/xmppmaster/xmppmaster/monitoring/ajaxalertshistory.php:67
-#: modules/xmppmaster/xmppmaster/monitoring/ajaxalerts.php:69
-msgid "Date Event"
-msgstr "Fecha Evento"
-
-#: modules/xmppmaster/xmppmaster/monitoring/ajaxalertshistory.php:68
-msgid "Acknowledged by"
-msgstr "Reconocido por"
-
-#: modules/xmppmaster/xmppmaster/monitoring/ajaxalertshistory.php:69
-msgid "Acknowledged date"
-msgstr "Fecha de confirmación"
-
-#: modules/xmppmaster/xmppmaster/monitoring/ajaxalertshistory.php:70
-#: modules/xmppmaster/xmppmaster/monitoring/detail.php:54
-#: modules/xmppmaster/xmppmaster/monitoring/ajaxalerts.php:70
-msgid "Event Type"
-msgstr "Tipo de evento"
-
-#: modules/xmppmaster/xmppmaster/monitoring/ajaxalertshistory.php:71
-#: modules/xmppmaster/xmppmaster/monitoring/ajaxalerts.php:71
-msgid "Machine Message"
-msgstr "Mensaje de la máquina"
-
-#: modules/xmppmaster/xmppmaster/monitoring/ajaxalertshistory.php:72
-#: modules/xmppmaster/xmppmaster/monitoring/detail.php:85
-#: modules/xmppmaster/xmppmaster/monitoring/ajaxalerts.php:72
-msgid "Device"
-msgstr "Dispositivo"
-
-#: modules/xmppmaster/xmppmaster/monitoring/ajaxalertshistory.php:73
-#: modules/xmppmaster/xmppmaster/monitoring/detail.php:89
-#: modules/xmppmaster/xmppmaster/monitoring/ajaxalerts.php:73
-msgid "Device Status"
-msgstr "Estado del dispositivo"
-
-#: modules/xmppmaster/xmppmaster/monitoring/ajaxalertshistory.php:74
-#: modules/xmppmaster/xmppmaster/monitoring/ajaxalerts.php:74
-msgid "Device Message"
-msgstr "Mensaje del dispositivo"
-
-#: modules/xmppmaster/xmppmaster/monitoring/ajaxalertshistory.php:75
-#: modules/xmppmaster/xmppmaster/monitoring/ajaxalerts.php:75
-msgid "Device Serial"
-msgstr "Dispositivo Serie"
-
-#: modules/xmppmaster/xmppmaster/monitoring/ajaxalertshistory.php:76
-#: modules/xmppmaster/xmppmaster/monitoring/detail.php:89
-#: modules/xmppmaster/xmppmaster/monitoring/ajaxalerts.php:76
-msgid "Device Firmware"
-msgstr "Firmware del dispositivo"
-
-#: modules/xmppmaster/xmppmaster/monitoring/detail.php:28
-#: modules/xmppmaster/infoPackage.inc.php:85
-msgid "Alerts Detail"
-msgstr "Alertas Detalle"
 
 #: modules/xmppmaster/xmppmaster/monitoring/detail.php:36
 msgid "Hostname"
@@ -2038,55 +1753,6 @@ msgstr "Nombre de host"
 #: modules/xmppmaster/xmppmaster/monitoring/detail.php:36
 msgid "Date"
 msgstr "Fecha"
-
-#: modules/xmppmaster/xmppmaster/monitoring/detail.php:36
-msgid "Uuid"
-msgstr "Uuid"
-
-#: modules/xmppmaster/xmppmaster/monitoring/detail.php:50
-#: modules/xmppmaster/xmppmaster/monitoring/detail.php:89
-msgid "Event"
-msgstr "Evento"
-
-#: modules/xmppmaster/xmppmaster/monitoring/detail.php:54
-msgid "Event Name"
-msgstr "Nombre del evento"
-
-#: modules/xmppmaster/xmppmaster/monitoring/detail.php:54
-msgid "Event Date"
-msgstr "Fecha del acontecimiento"
-
-#: modules/xmppmaster/xmppmaster/monitoring/detail.php:54
-msgid "Event Status"
-msgstr "Estado del evento"
-
-#: modules/xmppmaster/xmppmaster/monitoring/detail.php:57
-msgid "Acknowledged By"
-msgstr "Reconocido por"
-
-#: modules/xmppmaster/xmppmaster/monitoring/detail.php:61
-msgid "Acknowledged Date"
-msgstr "Fecha de confirmación"
-
-#: modules/xmppmaster/xmppmaster/monitoring/detail.php:89
-msgid "Device Type"
-msgstr "Tipo de dispositivo"
-
-#: modules/xmppmaster/xmppmaster/monitoring/detail.php:89
-msgid "Device Doc"
-msgstr "Dispositivo Doc"
-
-#: modules/xmppmaster/xmppmaster/monitoring/ajaxalerts.php:37
-msgid "Acknowledge"
-msgstr "Acuse recibo"
-
-#: modules/xmppmaster/xmppmaster/monitoring/monconfig.php:33
-msgid "Monitoring Configurator"
-msgstr "Configurador de supervisión"
-
-#: modules/xmppmaster/xmppmaster/ajaxxmppplugindownloadexpert.php:45
-msgid "Download files and folders"
-msgstr "Descargar archivos y carpetas"
 
 #: modules/xmppmaster/xmppmaster/rescheduleconvergence.php:8
 msgid "Convergence has been successfully rescheduled."
@@ -2175,10 +1841,6 @@ msgstr "Gestores de archivos XMPP"
 msgid "XMPP topology Machine"
 msgstr "Topología XMPP Máquina"
 
-#: modules/xmppmaster/infoPackage.inc.php:98
-msgid "Monitoring history"
-msgstr "Historial de seguimiento"
-
 #: modules/xmppmaster/infoPackage.inc.php:118
 msgid "XMPP Machine details"
 msgstr "Detalles de la máquina XMPP"
@@ -2204,10 +1866,6 @@ msgstr "Registros XMPP"
 msgid "XMPP logs on group"
 msgstr "XMPP se registra en el grupo"
 
-#: modules/xmppmaster/infoPackage.inc.php:161
-msgid "XMPP Monitoring view"
-msgstr "Vista de supervisión de XMPP"
-
 #: modules/xmppmaster/infoPackage.inc.php:164
 #: modules/xmppmaster/infoPackage.inc.php:167
 msgid "Remote edit configuration file"
@@ -2228,14 +1886,6 @@ msgstr "Control rápido"
 #: modules/xmppmaster/infoPackage.inc.php:198
 msgid "Custom quick action"
 msgstr "Acción rápida personalizada"
-
-#: modules/xmppmaster/infoPackage.inc.php:203
-msgid "ajax refresh files remote"
-msgstr "ajax refresh files remote"
-
-#: modules/xmppmaster/infoPackage.inc.php:208
-msgid "ajax refresh files local"
-msgstr "ajax refresh files local"
 
 #: modules/xmppmaster/infoPackage.inc.php:252
 msgid "action deploy quick"
@@ -2318,10 +1968,6 @@ msgstr "Lista de ordenadores desplegados por equipo"
 msgid "List of not launched deployments"
 msgstr "Lista de despliegues no lanzados"
 
-#: modules/xmppmaster/infoPackage.inc.php:370
-msgid "Transfert syncthing list no transfered"
-msgstr "Transferir lista de sincronización no transferida"
-
 #: modules/xmppmaster/infoPackage.inc.php:375
 msgid "Switch Relay"
 msgstr "Relé de conmutación"
@@ -2352,14 +1998,6 @@ msgstr "Sin máquinas no inventariadas"
 #: modules/xmppmaster/xmppmaster/ajaxXmppMachinesList.php
 msgid "All connected machines have been inventoried."
 msgstr "Todas las máquinas conectadas han sido inventariadas."
-
-#: modules/xmppmaster/xmppmaster/monitoring/ajaxalerts.php
-msgid "No alerts"
-msgstr "Sin alertas"
-
-#: modules/xmppmaster/xmppmaster/monitoring/ajaxalerts.php
-msgid "No monitoring alerts to display."
-msgstr "No hay alertas de monitoreo para mostrar."
 
 #: modules/xmppmaster/xmppmaster/ajaxFiltercustom.php
 msgid "No quick actions"
@@ -2536,3 +2174,279 @@ msgstr "Número de máquinas vinculadas a este relé."
 
 msgid "Machines attached to this relay that have not yet sent an inventory."
 msgstr "Máquinas vinculadas a este relé que aún no han enviado su inventario."
+
+msgid "Add SSH user to admins group"
+msgstr "Añadir el usuario SSH al grupo de administradores"
+
+msgid "Remove SSH user from admins group"
+msgstr "Quitar el usuario SSH del grupo de administradores"
+
+msgid "Disable fast startup"
+msgstr "Desactivar el inicio rápido"
+
+msgid "Enable fast startup"
+msgstr "Activar el inicio rápido"
+
+msgid "Disable rescue agent"
+msgstr "Desactivar el agente de rescate"
+
+msgid "List Network Connections"
+msgstr "Listar las conexiones de red"
+
+msgid "Reconfigure machine agent"
+msgstr "Reconfigurar el agente de la máquina"
+
+msgid "Reset Medulla Agent base"
+msgstr "Restablecer la base del agente Medulla"
+
+msgid "Restart machine agent"
+msgstr "Reiniciar el agente de la máquina"
+
+msgid "Restart Medulla Agent service"
+msgstr "Reiniciar el servicio del agente Medulla"
+
+msgid "Show connected users list"
+msgstr "Mostrar la lista de usuarios conectados"
+
+msgid "Show last 100 lines of agent logs"
+msgstr "Mostrar las últimas 100 líneas de los registros del agente"
+
+msgid "Show process List"
+msgstr "Mostrar la lista de procesos"
+
+msgid "Show routing table"
+msgstr "Mostrar la tabla de enrutamiento"
+
+msgid "Show services List"
+msgstr "Mostrar la lista de servicios"
+
+msgid "View free disk space"
+msgstr "Ver el espacio libre en disco"
+
+msgid "View task list"
+msgstr "Ver la lista de tareas"
+
+msgid "VNC view all screen"
+msgstr "VNC: ver todas las pantallas"
+
+msgid "VNC view primary screen"
+msgstr "VNC: ver la pantalla principal"
+
+msgid "VNC view secondary screen"
+msgstr "VNC: ver la segunda pantalla"
+
+msgid "VNC view third screen"
+msgstr "VNC: ver la tercera pantalla"
+
+msgid "Deploy updatebackupclient.ini file"
+msgstr "Desplegar el archivo updatebackupclient.ini"
+
+msgid "Add pulseuser account to Administrators group"
+msgstr "Añadir la cuenta pulseuser al grupo Administradores"
+
+msgid "Remove pulseuser account from Administrators group"
+msgstr "Quitar la cuenta pulseuser del grupo Administradores"
+
+msgid "Disable Windows 10 fast startup"
+msgstr "Desactivar el inicio rápido de Windows 10"
+
+msgid "Enable Windows 10 fast startup"
+msgstr "Activar el inicio rápido de Windows 10"
+
+msgid "Disable the rescue agent"
+msgstr "Desactivar el agente de rescate"
+
+msgid "Get list of network connections and ports"
+msgstr "Obtener la lista de conexiones de red y puertos"
+
+msgid "Force the machine agent to reconfigure itself"
+msgstr "Forzar al agente de la máquina a reconfigurarse"
+
+msgid "Force reset of Medulla agent base files"
+msgstr "Forzar el restablecimiento de los archivos de base del agente Medulla"
+
+msgid "Restart the machine agent"
+msgstr "Reiniciar el agente de la máquina"
+
+msgid "Restart Medulla Agent windows service"
+msgstr "Reiniciar el servicio Windows del agente Medulla"
+
+msgid "Restart Medulla Agent linux service"
+msgstr "Reiniciar el servicio Linux del agente Medulla"
+
+msgid "Restart Medulla Agent macos service"
+msgstr "Reiniciar el servicio macOS del agente Medulla"
+
+msgid "Get list of connected users"
+msgstr "Obtener la lista de usuarios conectados"
+
+msgid "Get list of connected users from WMI"
+msgstr "Obtener la lista de usuarios conectados mediante WMI"
+
+msgid "Get the 100 last lines of XMPP agent logs"
+msgstr "Obtener las últimas 100 líneas de los registros del agente XMPP"
+
+msgid "Get list of processes"
+msgstr "Obtener la lista de procesos"
+
+msgid "Get list of processes with PowerShell CIM"
+msgstr "Obtener la lista de procesos con PowerShell CIM"
+
+msgid "View the IP routing table"
+msgstr "Ver la tabla de enrutamiento IP"
+
+msgid "Get list of services"
+msgstr "Obtener la lista de servicios"
+
+msgid "Get list of services from WMI"
+msgstr "Obtener la lista de servicios mediante WMI"
+
+msgid "Get free disk space"
+msgstr "Obtener el espacio libre en disco"
+
+msgid "Get list of tasks"
+msgstr "Obtener la lista de tareas"
+
+msgid "Display all screens"
+msgstr "Mostrar todas las pantallas"
+
+msgid "Display primary screen"
+msgstr "Mostrar la pantalla principal"
+
+msgid "Display secondary screen"
+msgstr "Mostrar la segunda pantalla"
+
+msgid "Display third screen"
+msgstr "Mostrar la tercera pantalla"
+
+msgid "Quick Actions"
+msgstr "Acciones rápidas"
+
+msgid "Quick Actions group"
+msgstr "Acciones rápidas en el grupo"
+
+msgid "OS"
+msgstr "OS"
+
+msgid "Shutdown"
+msgstr "Apagar"
+
+msgid "Reboot"
+msgstr "Reiniciar"
+
+msgid "Run inventory"
+msgstr "Inventario"
+
+msgid "Change VNC settings"
+msgstr "Configuración VNC"
+
+msgid "Ask user approval"
+msgstr "Aprobación del usuario"
+
+msgid "Install ARS key"
+msgstr "Instalar la clave ARS"
+
+msgid "Imaging"
+msgstr "Imaging"
+
+msgid "Custom command"
+msgstr "Comando personalizado"
+
+msgid "Send custom command"
+msgstr "Enviar"
+
+msgid "Monitoring"
+msgstr "Supervisión"
+
+msgid "Process list"
+msgstr "Procesos"
+
+msgid "Disk usage"
+msgstr "Espacio en disco"
+
+msgid "Agent details"
+msgstr "Detalles del agente"
+
+msgid "Offline"
+msgstr "Fuera de línea"
+
+msgid "No machines in this group."
+msgstr "No hay máquinas en este grupo."
+
+msgid "Shutdown all online machines"
+msgstr "Apagar todas las máquinas en línea"
+
+msgid "Reboot all online machines"
+msgstr "Reiniciar todas las máquinas en línea"
+
+msgid "Run inventory on all online machines"
+msgstr "Ejecutar el inventario en todas las máquinas en línea"
+
+msgid "Change VNC settings on all online machines"
+msgstr "Cambiar la configuración de VNC en todas las máquinas en línea"
+
+msgid "Install ARS key on all online machines"
+msgstr "Instalar la clave ARS en todas las máquinas en línea"
+
+msgid "Wake on LAN for all offline machines"
+msgstr "Wake on LAN para todas las máquinas fuera de línea"
+
+msgid "Wake on LAN sent to:"
+msgstr "Wake on LAN enviado a:"
+
+msgid "Reboot sent to:"
+msgstr "Reinicio enviado a:"
+
+msgid "Shutdown sent to:"
+msgstr "Apagado enviado a:"
+
+msgid "VNC settings changed for:"
+msgstr "Configuración de VNC modificada para:"
+
+msgid "SSH key installed on:"
+msgstr "Clave SSH instalada en:"
+
+msgid "All machines are running"
+msgstr "Todas las máquinas están encendidas"
+
+msgid "Wakeonlan on the following machines in progress"
+msgstr "Wake on LAN en curso en las siguientes máquinas"
+
+msgid "No machines are running\nReboot possible only on running machine"
+msgstr "Ninguna máquina está encendida\nEl reinicio solo es posible en una máquina encendida"
+
+msgid "Reboot on the following machines in progress"
+msgstr "Reinicio en curso en las siguientes máquinas"
+
+msgid "All machines are off\nShutdown possible only on running machines"
+msgstr "Todas las máquinas están apagadas\nEl apagado solo es posible en máquinas encendidas"
+
+msgid "shutdown on the following machines in progress"
+msgstr "Apagado en curso en las siguientes máquinas"
+
+msgid "All machines are off\nVNC settings change available only on running machines"
+msgstr "Todas las máquinas están apagadas\nEl cambio de configuración de VNC solo es posible en máquinas encendidas"
+
+msgid "VNC settings change on the following machines in progress"
+msgstr "Cambio de configuración de VNC en curso en las siguientes máquinas"
+
+msgid "No machines are running\nARS key installation possible only on running machine"
+msgstr "Ninguna máquina está encendida\nLa instalación de la clave ARS solo es posible en una máquina encendida"
+
+msgid "ARS key installation on the following machines in progress"
+msgstr "Instalación de la clave ARS en curso en las siguientes máquinas"
+
+#, php-format
+msgid "Inventory request <strong>sent</strong> for %s in entity [%s]"
+msgstr "Solicitud de inventario <strong>enviada</strong> para %s en la entidad [%s]"
+
+#, php-format
+msgid "Inventory request <strong>sent</strong> for %s"
+msgstr "Solicitud de inventario <strong>enviada</strong> para %s"
+
+#, php-format
+msgid "Inventory request <strong>sent</strong> for group [%s] (%d machines)"
+msgstr "Solicitud de inventario <strong>enviada</strong> para el grupo [%s] (%d máquinas)"
+
+msgid "Choose a command"
+msgstr "Elegir un comando"

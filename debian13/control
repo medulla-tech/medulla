@@ -21,8 +21,6 @@ Depends: ${misc:Depends},
          mmc-web-kiosk, python3-mmc-kiosk,
          mmc-web-urbackup, python3-mmc-urbackup,
          mmc-web-dashboard, python3-mmc-dashboard,
-         mmc-web-ppolicy, python3-mmc-ppolicy,
-         mmc-web-services, python3-mmc-services,
          mmc-web-support, python3-mmc-support,
          mmc-web-xmppmaster, python3-mmc-xmppmaster,
          mmc-web-updates, python3-mmc-updates,
@@ -67,7 +65,7 @@ Description: Pulse 2 common dynamic groups database files
 Package: python3-pulse2-common-database-inventory
 Architecture: all
 Section: python
-Depends: ${misc:Depends}, ${python:Depends}, pulse2-common(= ${binary:Version}), python3-pulse2-common-database-dyngroup (= ${binary:Version})
+Depends: ${misc:Depends}, ${python:Depends}, pulse2-common(= ${binary:Version}), python3-pulse2-common-database-dyngroup (= ${binary:Version}), python3-mmc-base (>= 3.1.1-1)
 Description: Pulse 2 common inventory database files
  Pulse 2 is Open Source computer system management for medium and large
  organizations.
@@ -106,13 +104,12 @@ Description: Pulse 2 common imaging database files.
 
 Package: python3-pulse2-common-database-backuppc
 Architecture: all
-Section: python
-Depends: ${misc:Depends}, ${python:Depends}, pulse2-common(= ${binary:Version}), python3-pulse2-common-database (= ${binary:Version})
-Description: Pulse 2 common backuppc database files.
- Pulse 2 is Open Source computer system management for medium and large
- organizations.
+Section: oldlibs
+Depends: ${misc:Depends}
+Description: Pulse 2 common backuppc database files (transitional package)
+ The BackupPC module was removed from Medulla and replaced by UrBackup.
  .
- This package contains Pulse 2 common BackupPC database files.
+ This is an empty transitional package. It can safely be removed.
 
 Package: python3-pulse2-common-database
 Architecture: all
@@ -133,16 +130,6 @@ Description: Pulse 2 common files
  organizations.
  .
  This package contains Pulse 2 common files.
-
-Package: pulse2-inventory-server
-Architecture: all
-Depends: ${misc:Depends}, ${python:Depends}, pulse2-common(= ${binary:Version}), python3-pulse2-common (= ${binary:Version}), python3-pulse2-common-database-inventory (= ${binary:Version}), python3-mmc-base (>= 3.1.1-1), python3-openssl, python3-pyinotify
-Description: Pulse 2 inventory server
- Pulse 2 is Open Source computer system management for medium and large
- organizations.
- .
- This package contains Pulse 2 inventory server. It collects computers
- inventories and insert them into the database.
 
 Package: python3-mmc-pulse2
 Architecture: all
@@ -223,14 +210,12 @@ Description: Pulse 2 imaging plugin for MMC agent
 
 Package: python3-mmc-backuppc
 Architecture: all
-Section: python
-Pre-Depends: backuppc
-Depends: ${misc:Depends}, ${python:Depends}, pulse2-common(= ${binary:Version}), python3-pulse2-common-database-backuppc (= ${binary:Version}), python3-pyquery
-Description: Pulse 2 BackupPC plugin for MMC agent
- Pulse 2 is Open Source computer system management for medium and large
- organizations.
+Section: oldlibs
+Depends: ${misc:Depends}
+Description: Pulse 2 BackupPC plugin for MMC agent (transitional package)
+ The BackupPC module was removed from Medulla and replaced by UrBackup.
  .
- This package contains the BackupPC plugin for MMC agent.
+ This is an empty transitional package. It can safely be removed.
 
 Package: python3-mmc-urbackup
 Replaces: python3-pulse2-common-database-urbackup
@@ -347,12 +332,12 @@ Description: Pulse 2 imaging plugin for MMC web interface
 
 Package: mmc-web-backuppc
 Architecture: all
-Depends: ${misc:Depends}, pulse2-common(= ${binary:Version}), mmc-web-base (>= 3.1.1-1)
-Description: Pulse 2 BackupPC plugin for MMC web interface
- Pulse 2 is Open Source computer system management for medium and large
- organizations.
+Section: oldlibs
+Depends: ${misc:Depends}
+Description: Pulse 2 BackupPC plugin for MMC web interface (transitional package)
+ The BackupPC module was removed from Medulla and replaced by UrBackup.
  .
- This package contains the BackupPC plugin for the MMC web interface.
+ This is an empty transitional package. It can safely be removed.
 
 Package: mmc-web-urbackup
 Architecture: all
@@ -467,11 +452,12 @@ Description: Management Console base plugin
 
 Package: python3-mmc-ppolicy
 Architecture: all
-Section: python
-Depends: ${misc:Depends}, ${python:Depends}, python3-mmc-base (= ${source:Version})
-Suggests: mmc-check-password
-Description: Management Console password policy plugin
- Contains password policy plugin to enforce minimum password security in MMC.
+Section: oldlibs
+Depends: ${misc:Depends}
+Description: Management Console password policy plugin (transitional package)
+ The password policy module was removed from Medulla.
+ .
+ This is an empty transitional package. It can safely be removed.
 
 Package: python3-mmc-dashboard
 Architecture: all
@@ -482,10 +468,12 @@ Description: Management Console dashboard plugin
 
 Package: python3-mmc-services
 Architecture: all
-Section: python
-Depends: ${misc:Depends}, ${python:Depends}, python3-mmc-base (= ${source:Version}), python3-systemd-dbus (>= 0.1), systemd
-Description: Management Console systemd services plugin
- Handles system services through systemd.
+Section: oldlibs
+Depends: ${misc:Depends}
+Description: Management Console systemd services plugin (transitional package)
+ The services module was removed from Medulla.
+ .
+ This is an empty transitional package. It can safely be removed.
 
 Package: python3-mmc-database
 Architecture: all
@@ -496,10 +484,12 @@ Description: Management Console database common files
 
 Package: python3-mmc-report
 Architecture: all
-Section: python
-Depends: ${misc:Depends}, ${python:Depends}, python3-mmc-base (= ${source:Version}), python3-mmc-database (= ${source:Version}), python3-pygal, python3-weasyprint, python3-xlwt
-Description: Generate reports within MMC framework
- Module to generate reports for other modules.
+Section: oldlibs
+Depends: ${misc:Depends}
+Description: Generate reports within MMC framework (transitional package)
+ The report module was removed from Medulla.
+ .
+ This is an empty transitional package. It can safely be removed.
 
 Package: mmc-agent
 Architecture: all
@@ -515,9 +505,12 @@ Description: MMC web interface to interact with a MMC agent
 
 Package: mmc-web-ppolicy
 Architecture: all
-Depends: ${misc:Depends}, mmc-web-base (= ${source:Version})
-Description: Password policy module for MMC
- Module to enforce minimum password security in MMC.
+Section: oldlibs
+Depends: ${misc:Depends}
+Description: Password policy module for MMC (transitional package)
+ The password policy module was removed from Medulla.
+ .
+ This is an empty transitional package. It can safely be removed.
 
 Package: mmc-web-dashboard
 Architecture: all
@@ -533,19 +526,25 @@ Description: Admin module for MMC
 
 Package: mmc-web-services
 Architecture: all
-Depends: ${misc:Depends}, mmc-web-base (= ${source:Version})
-Description: Systemd module for MMC
- Systemd service management module for MMC.
+Section: oldlibs
+Depends: ${misc:Depends}
+Description: Systemd module for MMC (transitional package)
+ The services module was removed from Medulla.
+ .
+ This is an empty transitional package. It can safely be removed.
 
 Package: mmc-web-report
 Architecture: all
-Depends: ${misc:Depends}, mmc-web-base (= ${source:Version})
-Description: Generate reports within MMC framework
- Module to generate reports for other modules.
+Section: oldlibs
+Depends: ${misc:Depends}
+Description: Generate reports within MMC framework (transitional package)
+ The report module was removed from Medulla.
+ .
+ This is an empty transitional package. It can safely be removed.
 
 Package: mmc-web-xmppmaster
 Architecture: all
-Depends: ${misc:Depends}, mmc-web-base (= ${source:Version}), ajax-php-file-manager
+Depends: ${misc:Depends}, mmc-web-base (= ${source:Version})
 Description: Xmpp mmc module
 
 Package: mmc-web-updates

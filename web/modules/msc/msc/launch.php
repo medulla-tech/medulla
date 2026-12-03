@@ -491,13 +491,6 @@ if (isset($_GET['badvanced']) and !isset($_POST['bconfirm'])) {
                     _T('Install Spooling', 'msc'), $rb,array("trid"=>"choixspooling")
                 )
             );
-            // parameter syncthing deployment for groups ONLY
-            if($_GET['action'] == 'groupmsctabs')
-            $f->add(
-                new TrFormElement(
-                    _T('Syncthing deployment', 'msc'), new CheckboxTpl('syncthing')
-                    ), array("value" => quick_get('syncthing', True) == 'on' ? 'checked' : '')
-            );
         }
         if (isExpertMode()){
             if( isset($gid)){
@@ -716,45 +709,6 @@ jQuery("#deployment_intervals").on("keyup",()=>{
         ";
     }
 ?>
-
-jQuery("#syncthing").on("click", updateSyncthing);
-
-function updateSyncthing(){
-  if(jQuery("#syncthing").is(":checked"))
-  {
-    // Desactivate the spooling option
-    jQuery("#Spoolingselect").attr("disabled", true)
-    jQuery("#Spoolingselect").prop("checked", false)
-    jQuery("#tr_spooling").hide()
-    jQuery("#spooling").attr("disabled", true)
-    jQuery("#Spooling").hide()
-
-    //desactivate the bandwidth option
-    jQuery("#limit_rate_ko").attr("disabled", true)
-    jQuery("#tr_bandwidth").hide()
-
-    // Desactivate delay install option
-    jQuery("#Delay_install").attr("disabled", true)
-    jQuery("#Delay_install").prop("checked", false)
-    jQuery("#idexecdate").hide()
-    jQuery("#tr_delay_install").hide()
-
-    // Desactivate spooling option
-    jQuery("#choixmethod").hide()
-    jQuery("#choixspooling").hide()
-    jQuery("#spooling").attr("disabled", true)
-
-  }
-  else{
-    jQuery("#tr_spooling").show()
-    jQuery("#tr_bandwidth").show()
-    jQuery("#tr_delay_install").show()
-    jQuery("#Spoolingselect").attr("disabled", false)
-    jQuery("#limit_rate_ko").attr("disabled", false)
-    jQuery("#Delay_install").attr("disabled", false)
-    jQuery("#spooling").attr("disabled", false)
-  }
-}
 
     function toTimestamp(strDate){
         var datum = Date.parse(strDate);

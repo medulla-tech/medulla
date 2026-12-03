@@ -3,4 +3,3 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from mmc.plugins.xmppmaster.master.lib import utils
-from mmc.plugins.xmppmaster.master.lib import managesession

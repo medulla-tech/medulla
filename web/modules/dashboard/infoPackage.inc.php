@@ -68,13 +68,7 @@ $submod->addPage($page);
 $page = new Page("general_dashboard", _T("General Panel", "dashboard"));
 $submod->addPage($page);
 
-$page = new Page("backup_dashboard", _T("Backup Panel", "dashboard"));
-$submod->addPage($page);
-
 $page = new Page("product_updates_dashboard", _T("Update Panel", "dashboard"));
-$submod->addPage($page);
-
-$page = new Page("alerts", _T("Alerts Panel", "dashboard"));
 $submod->addPage($page);
 
 $page = new Page("successRate_download", _T("Success Rate Panel", "dashboard"));

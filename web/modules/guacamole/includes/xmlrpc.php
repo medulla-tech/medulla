@@ -22,7 +22,7 @@
  * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  */
 //======================================================================
-// Main BackupPC communications functions [HTTP]
+// Main Guacamole communications functions [HTTP]
 //======================================================================
 function xmlrpc_setguacamolelogxmpp(   $text,
                                             $type = "infouser",
