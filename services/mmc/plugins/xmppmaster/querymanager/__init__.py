@@ -39,7 +39,7 @@ def queryGroups():
     # Identification cat
     ret.append(
         [
-            "ActiveDirectory",
+            "Active Directory",
             [["OU user", "ex OU User"], ["OU Machine", "ex OU Machine"]],
         ]
     )

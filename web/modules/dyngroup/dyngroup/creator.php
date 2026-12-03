@@ -144,18 +144,19 @@ if (safeCount($modules) == 1) {
         quickSet('add_req', $default);
     }
 
-    print "<table><tr><td style=\"width:300px;border:0\">" . _T("Choose the module you want to query : ", "dyngroup") . "</td>";
+    print "<table><tr><td style=\"white-space:nowrap;padding-right:30px;border:0\">" . _T("Choose the module you want to query : ", "dyngroup") . "</td>";
 
     $modules = array("glpi", "xmppmaster", "dyngroup");
 
     foreach ($modules as $name) {
+        $label = ($name == "xmppmaster") ? "Active Directory" : $name;
         if ($name == quickGet('add_req')) {
             if($name === "glpi") {
-                print "<td style=\"width:80px;border:0\">$glpidisplayname</td>";
+                print "<td style=\"white-space:nowrap;padding-right:30px;border:0\">$glpidisplayname</td>";
             } elseif($name == "dyngroup") {
-                print "<td style=\"width:80px;border:0\">"._T("Existing group", "dyngroup")."</td>";
+                print "<td style=\"white-space:nowrap;padding-right:30px;border:0\">"._T("Existing group", "dyngroup")."</td>";
             } else {
-                print "<td style=\"width:80px;border:0\">$name</td>";
+                print "<td style=\"white-space:nowrap;padding-right:30px;border:0\">$label</td>";
             }
         } else {
             $_SESSION['request'] = $request->toS();
@@ -171,22 +172,22 @@ if (safeCount($modules) == 1) {
             }
 
             if($name == "glpi") {
-                print "<td style=\"width:80px;border:0\"><a href='" .
+                print "<td style=\"white-space:nowrap;padding-right:30px;border:0\"><a href='" .
                         urlStr("base/computers/$target", $url_params) .
                         "' id='glpi'>$glpidisplayname</a></td>";
             } elseif($name == "dyngroup") {
-                print "<td style=\"width:80px;border:0\"><a href='" .
+                print "<td style=\"white-space:nowrap;padding-right:30px;border:0\"><a href='" .
                         urlStr("base/computers/$target", $url_params) .
                         "' id='dyngroup'>"._T("Existing group", "dyngroup")."</a></td>";
             } else {
-                print "<td style=\"width:80px;border:0\"><a href='" .
+                print "<td style=\"white-space:nowrap;padding-right:30px;border:0\"><a href='" .
                         urlStr("base/computers/$target", $url_params) .
-                        "' id='$name'>$name</a></td>";
+                        "' id='$name'>$label</a></td>";
             }
 
         }
     }
-    print "<td style=\"border:0\"></td></tr></table>";
+    print "<td style=\"width:100%;border:0\"></td></tr></table>";
 }
 
 // criterion selection
