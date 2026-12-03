@@ -5299,7 +5299,7 @@ class XmppMasterDatabase(DatabaseHelper):
         return -1
 
     def get_count(self, q):
-        count_q = q.statement.with_only_columns([func.count()]).order_by(None)
+        count_q = q.statement.with_only_columns(func.count()).order_by(None)
         count = q.session.execute(count_q).scalar()
         return count
 

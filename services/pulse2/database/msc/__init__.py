@@ -551,7 +551,7 @@ class MscDatabase(DatabaseHelper):
         return {row.target_uuid for row in rows}
 
     def get_counta(self, q):
-        count_q = q.statement.with_only_columns([func.count()]).order_by(None)
+        count_q = q.statement.with_only_columns(func.count()).order_by(None)
         count = q.session.execute(count_q).scalar()
         return count
 
