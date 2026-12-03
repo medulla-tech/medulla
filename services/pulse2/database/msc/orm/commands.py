@@ -9,13 +9,13 @@
 
 # big modules
 import logging
-import sqlalchemy
 import datetime
 
 # ORM mappings
 from pulse2.database.msc.orm.commands_on_host import CommandsOnHost, stopCommandOnHost
 from pulse2.database.msc.orm.commands_on_host import CoHManager
 from pulse2.database.msc.orm.target import Target
+from mmc.database.sqlalchemy_session import create_session
 
 
 class Commands(object):
@@ -209,7 +209,7 @@ class Commands(object):
 
     def flush(self):
         """Handle SQL flushing"""
-        session = sqlalchemy.orm.create_session()
+        session = create_session()
         session.add(self)
         session.flush()
         session.close()
@@ -261,7 +261,7 @@ class Commands(object):
 
 def stop_commands_on_host(cohs):
     groups = CoHManager.setCoHsStateStopped(cohs)
-    session = sqlalchemy.orm.create_session()
+    session = create_session()
 
     for cmd_id, count in list(groups.items()):
         cmd = session.query(Commands).get(cmd_id)
@@ -278,7 +278,7 @@ def stopCommand(c_id):
     @returns: the list of all related commands_on_host
     @rtype: list
     """
-    session = sqlalchemy.create_session()
+    session = create_session()
     myCommand = session.query(Commands).get(c_id)
     ret = []
     for cmd in myCommand.getCohIds():

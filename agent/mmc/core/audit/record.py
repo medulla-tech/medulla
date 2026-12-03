@@ -11,7 +11,7 @@ Contains classes that define records for the audit system
 import logging
 import uuid
 
-from sqlalchemy.orm import create_session
+from mmc.database.sqlalchemy_session import create_session
 from sqlalchemy import and_
 from mmc.core.audit.classes import (
     Record,

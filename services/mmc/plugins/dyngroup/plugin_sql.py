@@ -7,7 +7,8 @@ Mapping between SA and SQL ?
 """
 
 from sqlalchemy import create_engine, Table, MetaData
-from sqlalchemy.orm import create_session, registry
+from sqlalchemy.orm import registry
+from mmc.database.sqlalchemy_session import create_session
 
 mapper_registry = registry()
 

@@ -18,7 +18,7 @@ import logging
 
 # SqlAlchemy
 from sqlalchemy import and_, not_
-from sqlalchemy.orm import create_session
+from mmc.database.sqlalchemy_session import create_session
 
 # MMC modules
 from mmc.plugins.base.computers import ComputerManager

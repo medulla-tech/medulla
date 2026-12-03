@@ -33,7 +33,8 @@ from sqlalchemy import (
     text,
     literal,
 )
-from sqlalchemy.orm import create_session, registry, relationship
+from sqlalchemy.orm import registry, relationship
+from mmc.database.sqlalchemy_session import create_session
 from sqlalchemy.exc import NoSuchTableError
 from mmc.support.apirest.glpi import GLPIClient, GLPIClientApiV1, GLPIAPIError
 

@@ -28,7 +28,8 @@ from sqlalchemy import (
     not_,
     distinct,
 )
-from sqlalchemy.orm import create_session, registry
+from sqlalchemy.orm import registry
+from mmc.database.sqlalchemy_session import create_session
 
 # standard modules
 import time

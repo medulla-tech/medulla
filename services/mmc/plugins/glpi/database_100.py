@@ -39,7 +39,8 @@ from sqlalchemy import (
     inspect,
     case,
 )
-from sqlalchemy.orm import create_session, registry, relationship, class_mapper
+from sqlalchemy.orm import registry, relationship, class_mapper
+from mmc.database.sqlalchemy_session import create_session
 from sqlalchemy.exc import NoSuchTableError, NoInspectionAvailable
 from mmc.support.apirest.glpi import GLPIClient, GLPIClientApiV1, GLPIAPIError
 

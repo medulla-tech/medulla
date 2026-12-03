@@ -12,7 +12,7 @@ import logging
 # SqlAlchemy
 from sqlalchemy import and_, or_, asc, select, func
 from sqlalchemy.orm import aliased
-from sqlalchemy.orm import create_session
+from mmc.database.sqlalchemy_session import create_session
 from sqlalchemy.orm.exc import MultipleResultsFound, NoResultFound
 
 # MMC modules

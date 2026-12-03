@@ -11,7 +11,7 @@ Client to connect to the scheduler XMLRPC api from the msc mmc plugin.
 import twisted.web.xmlrpc
 import twisted.internet.defer
 
-from sqlalchemy.orm import create_session
+from mmc.database.sqlalchemy_session import create_session
 import logging
 import re
 

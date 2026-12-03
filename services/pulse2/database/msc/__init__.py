@@ -32,7 +32,8 @@ from sqlalchemy import (
     distinct,text,
     bindparam
 )
-from sqlalchemy.orm import create_session, registry, relationship
+from sqlalchemy.orm import registry, relationship
+from mmc.database.sqlalchemy_session import create_session
 from sqlalchemy.exc import NoSuchTableError, TimeoutError
 from sqlalchemy.orm.exc import NoResultFound
 from sqlalchemy.ext.automap import automap_base

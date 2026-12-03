@@ -37,7 +37,8 @@ from sqlalchemy import (
     not_,
 )
 from sqlalchemy import text
-from sqlalchemy.orm import create_session, registry, relationship, load_only
+from sqlalchemy.orm import registry, relationship, load_only
+from mmc.database.sqlalchemy_session import create_session
 from sqlalchemy.sql.expression import alias as sa_exp_alias
 from sqlalchemy.exc import InvalidRequestError
 from sqlalchemy.ext.automap import automap_base

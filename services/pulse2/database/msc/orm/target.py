@@ -7,9 +7,9 @@
 """ Class to map msc.target to SA
 """
 import re
-import sqlalchemy
 import logging
 from functools import reduce
+from mmc.database.sqlalchemy_session import create_session
 
 re_file_prot = re.compile("^file://")
 re_http_prot = re.compile("^http://")
@@ -21,7 +21,7 @@ class Target(object):
 
     def flush(self):
         """Handle SQL flushing"""
-        session = sqlalchemy.create_session()
+        session = create_session()
         session.add(self)
         session.flush()
         session.close()

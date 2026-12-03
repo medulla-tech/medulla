@@ -17,7 +17,8 @@ import pwd
 import threading
 
 # SqlAlchemy
-from sqlalchemy.orm import create_session, registry, relationship
+from sqlalchemy.orm import registry, relationship
+from mmc.database.sqlalchemy_session import create_session
 from sqlalchemy import (
     Table,
     Column,

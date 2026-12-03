@@ -10,7 +10,8 @@ Pulse2 database handler
 
 # SqlAlchemy
 from sqlalchemy import create_engine, MetaData, Table, Column, Text
-from sqlalchemy.orm import create_session, registry
+from sqlalchemy.orm import registry
+from mmc.database.sqlalchemy_session import create_session
 from sqlalchemy.sql import and_
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.automap import automap_base

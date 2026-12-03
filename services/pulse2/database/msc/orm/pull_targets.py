@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: 2016-2023 Siveo <support@siveo.net>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-from sqlalchemy.orm import create_session
+from mmc.database.sqlalchemy_session import create_session
 
 
 class PullTargets(object):

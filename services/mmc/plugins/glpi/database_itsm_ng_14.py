@@ -39,7 +39,8 @@ from sqlalchemy import (
     inspect,
 )
 
-from sqlalchemy.orm import create_session, registry, relationship, class_mapper
+from sqlalchemy.orm import registry, relationship, class_mapper
+from mmc.database.sqlalchemy_session import create_session
 
 try:
     from sqlalchemy.sql.expression import ColumnOperators
