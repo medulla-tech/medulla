@@ -264,7 +264,7 @@ def stop_commands_on_host(cohs):
     session = create_session()
 
     for cmd_id, count in list(groups.items()):
-        cmd = session.query(Commands).get(cmd_id)
+        cmd = session.get(Commands, cmd_id)
         # update stats
         cmd.sum_running -= count
         cmd.sum_stopped += count
@@ -279,7 +279,7 @@ def stopCommand(c_id):
     @rtype: list
     """
     session = create_session()
-    myCommand = session.query(Commands).get(c_id)
+    myCommand = session.get(Commands, c_id)
     ret = []
     for cmd in myCommand.getCohIds():
         ret.append(cmd)

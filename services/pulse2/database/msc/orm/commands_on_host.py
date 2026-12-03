@@ -303,7 +303,7 @@ class CommandsOnHost(object):
 
 def startCommandOnHost(coh_id):
     session = create_session()
-    myCommandOnHost = session.query(CommandsOnHost).get(coh_id)
+    myCommandOnHost = session.get(CommandsOnHost, coh_id)
     session.close()
 
     if myCommandOnHost.current_state in ("done", "failed", "over_timed"):
@@ -318,7 +318,7 @@ def startCommandOnHost(coh_id):
 
 def stopCommandOnHost(coh_id):
     session = create_session()
-    myCommandOnHost = session.query(CommandsOnHost).get(coh_id)
+    myCommandOnHost = session.get(CommandsOnHost, coh_id)
     session.close()
     myCommandOnHost.setStateStopped()
     myCommandOnHost.next_launch_date = "2031-12-31 23:59:59"
@@ -327,7 +327,7 @@ def stopCommandOnHost(coh_id):
 
 def togglePauseCommandOnHost(coh_id):
     session = create_session()
-    myCommandOnHost = session.query(CommandsOnHost).get(coh_id)
+    myCommandOnHost = session.get(CommandsOnHost, coh_id)
     session.close()
     myCommandOnHost.toggleStatePaused()
 
@@ -345,7 +345,7 @@ class CoHManager:
         """
         session = create_session()
         for coh_id, balance in coh_balances:
-            myCommandOnHost = session.query(CommandsOnHost).get(coh_id)
+            myCommandOnHost = session.get(CommandsOnHost, coh_id)
             if myCommandOnHost:
                 myCommandOnHost.balance = balance
                 session.add(myCommandOnHost)
@@ -362,7 +362,7 @@ class CoHManager:
         """
         session = create_session()
         for id in ids:
-            myCommandOnHost = session.query(CommandsOnHost).get(id)
+            myCommandOnHost = session.get(CommandsOnHost, id)
             if myCommandOnHost:
                 myCommandOnHost.current_state = state
                 session.add(myCommandOnHost)
@@ -389,7 +389,7 @@ class CoHManager:
         """
         session = create_session()
         for id in ids:
-            myCommandOnHost = session.query(CommandsOnHost).get(id)
+            myCommandOnHost = session.get(CommandsOnHost, id)
             if myCommandOnHost:
                 if myCommandOnHost.current_state in ("done", "failed", "over_timed"):
                     continue
@@ -412,7 +412,7 @@ class CoHManager:
         cmd_groups = {}
         session = create_session()
         for id in ids:
-            coh = session.query(CommandsOnHost).get(id)
+            coh = session.get(CommandsOnHost, id)
             if coh:
                 if coh.isStateDone() or coh.isStateFailed() or coh.isStateOverTimed():
                     continue

@@ -221,7 +221,7 @@ class DyngroupDatabase(DatabaseHelper):
         get a user from his id
         """
         session = create_session()
-        user = session.query(Users).get(id)
+        user = session.get(Users, id)
         session.close()
         return user
 
