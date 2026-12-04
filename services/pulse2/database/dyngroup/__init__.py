@@ -22,7 +22,8 @@ from sqlalchemy import (
     bindparam,
     or_,
 )
-from sqlalchemy.orm import create_session, mapper, relation
+from sqlalchemy.orm import registry, relationship
+from mmc.database.sqlalchemy_session import bind_metadata, create_session
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.automap import automap_base
 
@@ -31,6 +32,8 @@ from mmc.database.database_helper import DatabaseHelper
 
 # Imported last
 import logging
+
+mapper_registry = registry()
 
 
 class DyngroupDatabase(DatabaseHelper):
@@ -56,10 +59,11 @@ class DyngroupDatabase(DatabaseHelper):
                 pool_recycle=self.config.dbpoolrecycle,
                 pool_size=self.config.dbpoolsize,
             )
-            self.metadata = MetaData(self.db)
+            self.metadata = MetaData()
+            bind_metadata(self.metadata, self.db)
 
             Base = automap_base()
-            Base.prepare(self.db, reflect=True)
+            Base.prepare(autoload_with=self.db)
 
             # Only federated tables (beginning by local_) are automatically mapped
             # If needed, excludes tables from this list
@@ -74,10 +78,11 @@ class DyngroupDatabase(DatabaseHelper):
             if not self.initMappersCatchException():
                 self.session = None
                 return self.is_activated
-            self.metadata.create_all()
+            self.metadata.create_all(self.db)
             self.session = create_session()
             self.is_activated = True
-            version = self.version.select().execute().fetchone()[0]
+            with self.db.connect() as conn:
+                version = conn.execute(self.version.select()).fetchone()[0]
             self.logger.debug("Dyngroup database connected (version:%s)" % version)
 
         return self.is_activated
@@ -88,21 +93,21 @@ class DyngroupDatabase(DatabaseHelper):
         """
 
         # types
-        self.shareGroupType = Table("ShareGroupType", self.metadata, autoload=True)
-        mapper(ShareGroupType, self.shareGroupType)
-        self.groupType = Table("GroupType", self.metadata, autoload=True)
-        mapper(GroupType, self.groupType)
-        self.userType = Table("UsersType", self.metadata, autoload=True)
-        mapper(UsersType, self.userType)
+        self.shareGroupType = Table("ShareGroupType", self.metadata, autoload_with=self.db)
+        mapper_registry.map_imperatively(ShareGroupType, self.shareGroupType)
+        self.groupType = Table("GroupType", self.metadata, autoload_with=self.db)
+        mapper_registry.map_imperatively(GroupType, self.groupType)
+        self.userType = Table("UsersType", self.metadata, autoload_with=self.db)
+        mapper_registry.map_imperatively(UsersType, self.userType)
 
         # Users
         self.users = Table(
             "Users",
             self.metadata,
             Column("type", Integer, ForeignKey("UsersType.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
-        mapper(Users, self.users)
+        mapper_registry.map_imperatively(Users, self.users)
 
         # Groups
         self.groups = Table(
@@ -111,13 +116,13 @@ class DyngroupDatabase(DatabaseHelper):
             Column("FK_users", Integer, ForeignKey("Users.id")),
             Column("type", Integer, ForeignKey("GroupType.id")),
             Column("parent_id", Integer, ForeignKey("Groups.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
-        mapper(
+        mapper_registry.map_imperatively(
             Groups,
             self.groups,
             properties={
-                "results": relation(Results),
+                "results": relationship(Results),
             },
         )
 
@@ -127,9 +132,9 @@ class DyngroupDatabase(DatabaseHelper):
             self.metadata,
             Column("deployGroupId", Integer, ForeignKey("Groups.id")),
             Column("doneGroupId", Integer, ForeignKey("Groups.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
-        mapper(Convergence, self.convergence)
+        mapper_registry.map_imperatively(Convergence, self.convergence)
 
         # ShareGroup
         self.shareGroup = Table(
@@ -138,9 +143,9 @@ class DyngroupDatabase(DatabaseHelper):
             Column("FK_groups", Integer, ForeignKey("Groups.id")),
             Column("FK_users", Integer, ForeignKey("Users.id")),
             Column("type", Integer, ForeignKey("ShareGroupType.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
-        mapper(ShareGroup, self.shareGroup)
+        mapper_registry.map_imperatively(ShareGroup, self.shareGroup)
 
         # Results
         self.results = Table(
@@ -148,9 +153,9 @@ class DyngroupDatabase(DatabaseHelper):
             self.metadata,
             Column("FK_groups", Integer, ForeignKey("Groups.id")),
             Column("FK_machines", Integer, ForeignKey("Machines.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
-        mapper(Results, self.results)
+        mapper_registry.map_imperatively(Results, self.results)
 
         # ProfilesResults
         self.profilesResults = Table(
@@ -159,38 +164,38 @@ class DyngroupDatabase(DatabaseHelper):
             Column("FK_groups", Integer, ForeignKey("Groups.id")),
             Column("FK_machines", Integer, ForeignKey("Machines.id"), primary_key=True),
         )
-        mapper(ProfilesResults, self.profilesResults)
+        mapper_registry.map_imperatively(ProfilesResults, self.profilesResults)
 
         # ProfilesPackages
         self.profilesPackages = Table(
             "ProfilesPackages",
             self.metadata,
             Column("FK_groups", Integer, ForeignKey("Groups.id"), primary_key=True),
-            autoload=True,
+            autoload_with=self.db,
         )
-        mapper(ProfilesPackages, self.profilesPackages)
+        mapper_registry.map_imperatively(ProfilesPackages, self.profilesPackages)
 
         # ProfilesData
         self.profilesData = Table(
             "ProfilesData",
             self.metadata,
             Column("FK_groups", Integer, ForeignKey("Groups.id"), primary_key=True),
-            autoload=True,
+            autoload_with=self.db,
         )
-        mapper(ProfilesData, self.profilesData)
+        mapper_registry.map_imperatively(ProfilesData, self.profilesData)
 
         # Machines
-        self.machines = Table("Machines", self.metadata, autoload=True)
-        mapper(
+        self.machines = Table("Machines", self.metadata, autoload_with=self.db)
+        mapper_registry.map_imperatively(
             Machines,
             self.machines,
             properties={
-                "results": relation(Results),
+                "results": relationship(Results),
             },
         )
 
         # version
-        self.version = Table("version", self.metadata, autoload=True)
+        self.version = Table("version", self.metadata, autoload_with=self.db)
 
     def getDbConnection(self):
         NB_DB_CONN_TRY = 2
@@ -216,7 +221,7 @@ class DyngroupDatabase(DatabaseHelper):
         get a user from his id
         """
         session = create_session()
-        user = session.query(Users).get(id)
+        user = session.get(Users, id)
         session.close()
         return user
 
@@ -345,14 +350,13 @@ class DyngroupDatabase(DatabaseHelper):
         # Get all Machines id that are not a foreign key in Results
         if uuids:
             todelete = connection.execute(
-                select(
-                    [Machines.id],
+                select(Machines.id).where(
                     and_(
                         Machines.uuid.in_(uuids),
                         not_(
                             or_(
-                                Machines.id.in_(select([Results.FK_machines])),
-                                Machines.id.in_(select([ProfilesResults.FK_machines])),
+                                Machines.id.in_(select(Results.FK_machines)),
+                                Machines.id.in_(select(ProfilesResults.FK_machines)),
                             )
                         ),
                     ),
@@ -360,12 +364,11 @@ class DyngroupDatabase(DatabaseHelper):
             ).fetchall()
         else:
             todelete = connection.execute(
-                select(
-                    [Machines.id],
+                select(Machines.id).where(
                     not_(
                         or_(
-                            Machines.id.in_(select([Results.FK_machines])),
-                            Machines.id.in_(select([ProfilesResults.FK_machines])),
+                            Machines.id.in_(select(Results.FK_machines)),
+                            Machines.id.in_(select(ProfilesResults.FK_machines)),
                         )
                     ),
                 )
@@ -442,9 +445,12 @@ class DyngroupDatabase(DatabaseHelper):
                 "going to update %s name to %s in dyngroup machines cache"
                 % (uuid, machines[uuid])
             )
-            self.machines.update(self.machines.c.uuid == uuid).execute(
-                name=machines[uuid]
-            )
+            with self.db.begin() as conn:
+                conn.execute(
+                    self.machines.update()
+                    .where(self.machines.c.uuid == uuid)
+                    .values(name=machines[uuid])
+                )
 
     def getInfosNameGroup(self, arrayuuidgroup):
         arrayuuidgroup = list({x for x in arrayuuidgroup if x != ""})
@@ -921,9 +927,12 @@ class DyngroupDatabase(DatabaseHelper):
                     "going to update %s name to %s in dyngroup machines cache"
                     % (comp.uuid, comp_dict[comp.uuid])
                 )
-                self.machines.update(self.machines.c.uuid == comp.uuid).execute(
-                    name=comp_dict[comp.uuid]
-                )
+                with self.db.begin() as conn:
+                    conn.execute(
+                        self.machines.update()
+                        .where(self.machines.c.uuid == comp.uuid)
+                        .values(name=comp_dict[comp.uuid])
+                    )
 
             results_ids.append(comp.id)
 

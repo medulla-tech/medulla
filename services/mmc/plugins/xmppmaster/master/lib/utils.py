@@ -27,13 +27,13 @@ import hashlib
 from functools import wraps
 import base64
 from importlib import import_module
+import importlib.util
 import threading
 import socket
 import urllib.request, urllib.parse, urllib.error
 import uuid
 import time
 from datetime import datetime
-import imp
 import requests
 from Cryptodome import Random
 from Cryptodome.Cipher import AES
@@ -205,17 +205,10 @@ def loadModule(filename):
         sys.path.append(searchPath)
         sys.path.append(os.path.normpath(searchPath + "/../"))
     moduleName, ext = os.path.splitext(file)
-    fp, pathName, description = imp.find_module(
-        moduleName,
-        [
-            searchPath,
-        ],
-    )
-    try:
-        module = imp.load_module(moduleName, fp, pathName, description)
-    finally:
-        if fp:
-            fp.close()
+    module_path = os.path.join(searchPath, moduleName + ext)
+    spec = importlib.util.spec_from_file_location(moduleName, module_path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
     return module
 
 
@@ -1373,7 +1366,7 @@ class Converter:
 
     @staticmethod
     def obj_to_str(obj):
-        """Transform conventionnals objects to string object
+        r"""Transform conventionnals objects to string object
         Params:
             obj: the input object can be :
                 - a list,
@@ -1431,7 +1424,7 @@ class Converter:
 
     @staticmethod
     def obj_to_bytes(obj):
-        """Convert conventionnals objects to bytes field
+        r"""Convert conventionnals objects to bytes field
         Params:
             obj: the object we want to convert to bytes field. The object could be
                 - a list

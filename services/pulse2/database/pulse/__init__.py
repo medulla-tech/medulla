@@ -10,7 +10,8 @@ Pulse2 database handler
 
 # SqlAlchemy
 from sqlalchemy import create_engine, MetaData, Table, Column, Text
-from sqlalchemy.orm import create_session, mapper
+from sqlalchemy.orm import registry
+from mmc.database.sqlalchemy_session import bind_metadata, create_session
 from sqlalchemy.sql import and_
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.automap import automap_base
@@ -23,6 +24,8 @@ from pulse2.database.dyngroup.dyngroup_database_helper import DyngroupDatabaseHe
 
 # Imported last
 import logging
+
+mapper_registry = registry()
 
 
 class Pulse2Database(DyngroupDatabaseHelper):
@@ -50,10 +53,11 @@ class Pulse2Database(DyngroupDatabaseHelper):
             pool_recycle=self.config.dbpoolrecycle,
             pool_size=self.config.dbpoolsize,
         )
-        self.metadata = MetaData(self.db)
+        self.metadata = MetaData()
+        bind_metadata(self.metadata, self.db)
 
         Base = automap_base()
-        Base.prepare(self.db, reflect=True)
+        Base.prepare(autoload_with=self.db)
 
         # Only federated tables (beginning by local_) are automatically mapped
         # If needed, excludes tables from this list
@@ -68,13 +72,12 @@ class Pulse2Database(DyngroupDatabaseHelper):
         if not self.initMappersCatchException():
             self.session = None
             return False
-        self.metadata.create_all()
+        self.metadata.create_all(self.db)
         self.session = create_session()
         self.is_activated = True
-        self.logger.debug(
-            "Pulse2 database connected (version:%s)"
-            % (self.version.select().execute().fetchone()[0])
-        )
+        with self.db.connect() as conn:
+            version = conn.execute(self.version.select()).fetchone()[0]
+        self.logger.debug("Pulse2 database connected (version:%s)" % version)
         return True
 
     def initMappers(self):
@@ -88,12 +91,12 @@ class Pulse2Database(DyngroupDatabaseHelper):
             self.metadata,
             Column("entity_uuid", Text, primary_key=True),
             Column("package_server_uuid", Text, primary_key=True),
-            autoload=True,
+            autoload_with=self.db,
         )
-        mapper(PackageServerEntity, self.packageServerEntity)
+        mapper_registry.map_imperatively(PackageServerEntity, self.packageServerEntity)
 
         # version
-        self.version = Table("Version", self.metadata, autoload=True)
+        self.version = Table("Version", self.metadata, autoload_with=self.db)
 
     def getDbConnection(self):
         NB_DB_CONN_TRY = 2

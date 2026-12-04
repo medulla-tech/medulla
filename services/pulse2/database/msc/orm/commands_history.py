@@ -5,8 +5,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 # uses SA to handle sessions
-import sqlalchemy.orm
 from base64 import b64encode
+from mmc.database.sqlalchemy_session import create_session
 
 """ Class to map msc.commands_history to SA
 """
@@ -29,7 +29,7 @@ class CommandsHistory(object):
 
     def flush(self):
         """Handle SQL flushing"""
-        session = sqlalchemy.orm.create_session()
+        session = create_session()
         session.add(self)
         session.flush()
         session.close()

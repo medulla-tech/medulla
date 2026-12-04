@@ -28,13 +28,17 @@ from sqlalchemy import (
     not_,
     distinct,
 )
-from sqlalchemy.orm import create_session, mapper
+from sqlalchemy.orm import registry
+from sqlalchemy.orm.exc import NoResultFound
+from mmc.database.sqlalchemy_session import bind_metadata, create_session
 
 # standard modules
 import time
 import datetime
 import re
 import logging
+
+mapper_registry = registry()
 
 
 MAX_REQ_NUM = 100
@@ -85,13 +89,13 @@ class Inventory(DyngroupDatabaseHelper):
             self.makeConnectionPath(),
             pool_recycle=self.config.dbpoolrecycle,
             pool_size=self.config.dbpoolsize,
-            convert_unicode=True,
             echo=False,
         )
-        self.metadata = MetaData(self.db)
+        self.metadata = MetaData()
+        bind_metadata(self.metadata, self.db)
         if not self.initMappersCatchException():
             return False
-        self.metadata.create_all()
+        self.metadata.create_all(self.db)
         self.is_activated = True
         self.dbversion = self.getInventoryDatabaseVersion()
         self.logger.debug("Inventory finish activation")
@@ -103,10 +107,10 @@ class Inventory(DyngroupDatabaseHelper):
         """
         self.table = {}
         self.klass = {}
-        self.version = Table("Version", self.metadata, autoload=True)
-        self.machine = Table("Machine", self.metadata, autoload=True)
-        self.inventory = Table("Inventory", self.metadata, autoload=True)
-        self.user = Table("User", self.metadata, autoload=True)
+        self.version = Table("Version", self.metadata, autoload_with=self.db)
+        self.machine = Table("Machine", self.metadata, autoload_with=self.db)
+        self.inventory = Table("Inventory", self.metadata, autoload_with=self.db)
+        self.user = Table("User", self.metadata, autoload_with=self.db)
         self.userentities = Table(
             "UserEntities",
             self.metadata,
@@ -120,12 +124,12 @@ class Inventory(DyngroupDatabaseHelper):
             Column("fk_Entity", Integer, ForeignKey("Entity.id"), primary_key=True),
         )
         # Add inventory tables for Search field (used in __filterQuery)
-        self.hardware = Table("Hardware", self.metadata, autoload=True)
-        self.bios = Table("Bios", self.metadata, autoload=True)
-        self.software = Table("Software", self.metadata, autoload=True)
-        self.network = Table("Network", self.metadata, autoload=True)
-        self.controller = Table("Controller", self.metadata, autoload=True)
-        self.registry = Table("Registry", self.metadata, autoload=True)
+        self.hardware = Table("Hardware", self.metadata, autoload_with=self.db)
+        self.bios = Table("Bios", self.metadata, autoload_with=self.db)
+        self.software = Table("Software", self.metadata, autoload_with=self.db)
+        self.network = Table("Network", self.metadata, autoload_with=self.db)
+        self.controller = Table("Controller", self.metadata, autoload_with=self.db)
+        self.registry = Table("Registry", self.metadata, autoload_with=self.db)
 
         noms = self.config.getInventoryNoms()
 
@@ -135,18 +139,18 @@ class Inventory(DyngroupDatabaseHelper):
         self.table["Hardware"] = self.hardware
         self.klass["Hardware"] = Hardware
 
-        mapper(Hardware, self.hardware)
+        mapper_registry.map_imperatively(Hardware, self.hardware)
 
         for item in self.config.getInventoryParts():
             # Declare the SQL table
-            self.table[item] = Table(item, self.metadata, autoload=True)
+            self.table[item] = Table(item, self.metadata, autoload_with=self.db)
             # Create the class that will be mapped
             # This will create the Bios, BootDisk, etc. classes
             # Inherit from DBObj only for __str__ method (debugging purpose)
             exec("class %s(DbObject, DBObj): pass" % item)
             self.klass[item] = eval(item)
             # Map the python class to the SQL table
-            mapper(self.klass[item], self.table[item])
+            mapper_registry.map_imperatively(self.klass[item], self.table[item])
 
             # Declare the has* SQL table
             hasitem = "has" + item
@@ -162,7 +166,7 @@ class Inventory(DyngroupDatabaseHelper):
             if item in noms:
                 for nom in noms[item]:
                     nomitem = "nom" + item + nom
-                    self.table[nomitem] = Table(nomitem, self.metadata, autoload=True)
+                    self.table[nomitem] = Table(nomitem, self.metadata, autoload_with=self.db)
                     # add the needed column in hasTable
                     has_columns.append(
                         Column(
@@ -177,7 +181,7 @@ class Inventory(DyngroupDatabaseHelper):
                     exec("class %s(object): pass" % nomitem)
                     self.klass[nomitem] = eval(nomitem)
                     # Map the python class to the SQL table
-                    mapper(eval(nomitem), self.table[nomitem])
+                    mapper_registry.map_imperatively(eval(nomitem), self.table[nomitem])
 
             self.table[hasitem] = Table(hasitem, self.metadata, *has_columns)
 
@@ -186,7 +190,7 @@ class Inventory(DyngroupDatabaseHelper):
             exec("class %s(object): pass" % hasitem)
             self.klass[hasitem] = eval(hasitem)
             # Map the python class to the SQL table
-            mapper(eval(hasitem), self.table[hasitem])
+            mapper_registry.map_imperatively(eval(hasitem), self.table[hasitem])
 
         # hasInventory don't exists, so we pass by hasNetwork and use the inventory field
         # which mean you have to take care, you can have more than one hasNetwork by Inventory!
@@ -195,11 +199,11 @@ class Inventory(DyngroupDatabaseHelper):
         self.klass["hasInventory"] = self.klass["hasNetwork"]
 
         try:
-            mapper(Machine, self.machine)
-            mapper(InventoryTable, self.inventory)
-            mapper(UserTable, self.user)
-            mapper(UserEntitiesTable, self.userentities)
-            mapper(RightUserEntitiesTable, self.rightuserentities)
+            mapper_registry.map_imperatively(Machine, self.machine)
+            mapper_registry.map_imperatively(InventoryTable, self.inventory)
+            mapper_registry.map_imperatively(UserTable, self.user)
+            mapper_registry.map_imperatively(UserEntitiesTable, self.userentities)
+            mapper_registry.map_imperatively(RightUserEntitiesTable, self.rightuserentities)
         except BaseException:
             pass
 
@@ -210,7 +214,8 @@ class Inventory(DyngroupDatabaseHelper):
 
         @rtype: int
         """
-        return self.version.select().execute().fetchone()[0]
+        with self.db.connect() as conn:
+            return conn.execute(self.version.select()).fetchone()[0]
 
     def inventoryExists(self, ctx, uuid):
         """
@@ -2758,7 +2763,7 @@ class Inventory(DyngroupDatabaseHelper):
                     .filter(self.table["Entity"].c.Label == name)
                     .one()
                 )
-            except sqlalchemy.orm.exc.NoResultFound:
+            except NoResultFound:
                 ens.append(False)
             else:
                 ens.append(toUUID(str(q.id)))

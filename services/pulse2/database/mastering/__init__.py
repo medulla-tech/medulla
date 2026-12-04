@@ -6,9 +6,9 @@
 # SqlAlchemy
 
 from sqlalchemy import create_engine, MetaData, select, func, and_, desc, or_, distinct, Table
-from sqlalchemy.orm import create_session, mapper, relation
+from sqlalchemy.orm import relationship
 from sqlalchemy.exc import DBAPIError
-from sqlalchemy import update
+from sqlalchemy import update, text
 from datetime import date, datetime, timedelta
 # PULSE2 modules
 from mmc.database.database_helper import DatabaseHelper
@@ -24,6 +24,7 @@ import os
 
 from mmc.plugins.xmppmaster.master.lib.utils import name_random
 from mmc.plugins.xmppmaster.master.agentmaster import send_message_json
+from mmc.database.sqlalchemy_session import bind_metadata
 
 logger = logging.getLogger()
 
@@ -45,14 +46,16 @@ class MasteringDatabase(DatabaseHelper):
         print(self.makeConnectionPath())
         if not self.db_check():
             return False
-        self.metadata = MetaData(self.db)
+        self.metadata = MetaData()
+        bind_metadata(self.metadata, self.db)
         if not self.initMappersCatchException():
             self.session = None
             return False
-        self.metadata.create_all()
+        self.metadata.create_all(self.db)
         self.is_activated = True
-        result = self.db.execute("SELECT * FROM mastering.version limit 1;")
-        re = [element.Number for element in result]
+        with self.db.connect() as conn:
+            result = conn.execute(text("SELECT * FROM mastering.version limit 1;"))
+            re = [element.Number for element in result]
         return True
 
     def initMappers(self):
@@ -88,7 +91,7 @@ class MasteringDatabase(DatabaseHelper):
         # The entities are sorted by order desc to get child server (if specified) before the top level.
         sql = """SELECT jid from servers where entity_id in %s order by entity_id desc limit 1"""%entities_str
 
-        query = session.execute(sql).all()
+        query = session.execute(text(sql)).all()
 
         if query == None:
             return ""
@@ -140,8 +143,8 @@ class MasteringDatabase(DatabaseHelper):
         %s
         """%(entity, filter_str, limit_str)
 
-        datas = session.execute(sql).all()
-        count = session.execute("SELECT FOUND_ROWS();").scalar()
+        datas = session.execute(text(sql)).all()
+        count = session.execute(text("SELECT FOUND_ROWS();")).scalar()
 
         if datas is None:
             return result
@@ -224,7 +227,7 @@ class MasteringDatabase(DatabaseHelper):
 
         # Disabled for now
         try:
-            session.execute(sql, binds)
+            session.execute(text(sql), binds)
         except Exception as e:
             logger.error("Failed to execute : %s <=>%s"%(sql, e))
             session.rollback()
@@ -333,8 +336,8 @@ WHERE """
         binds["start"] = start
         binds["end"] = end
 
-        datas = session.execute(sql, binds).all()
-        count = session.execute("SELECT FOUND_ROWS();").scalar()
+        datas = session.execute(text(sql), binds).all()
+        count = session.execute(text("SELECT FOUND_ROWS();")).scalar()
 
         if count == 0:
             return result
@@ -431,8 +434,8 @@ or results.uuid = :uuid2
         binds["start"] = start
         binds["end"] = end
 
-        datas = session.execute(sql, binds).all()
-        count = session.execute("SELECT FOUND_ROWS();").scalar()
+        datas = session.execute(text(sql), binds).all()
+        count = session.execute(text("SELECT FOUND_ROWS();")).scalar()
 
         if count == 0:
             return result
@@ -516,8 +519,8 @@ and uuid = :uuid
         binds["start"] = start
         binds["end"] = end
 
-        datas = session.execute(sql, binds).all()
-        count = session.execute("SELECT FOUND_ROWS();").scalar()
+        datas = session.execute(text(sql), binds).all()
+        count = session.execute(text("SELECT FOUND_ROWS();")).scalar()
 
         if datas is None:
             return result
@@ -622,8 +625,8 @@ WHERE results.action_id = :action_id
         binds["start"] = start
         binds["end"] = end
 
-        datas = session.execute(sql, binds).all()
-        count = session.execute("SELECT FOUND_ROWS();").scalar()
+        datas = session.execute(text(sql), binds).all()
+        count = session.execute(text("SELECT FOUND_ROWS();")).scalar()
 
         if datas is None:
             return result
@@ -671,7 +674,7 @@ WHERE results.action_id = :action_id
         # Retrieve master information
         sql = """select * from masters where id = :master_id"""
         binds = {"master_id": masterId}
-        master = session.execute(sql, binds).first()
+        master = session.execute(text(sql), binds).first()
         if master is None:
             return {"status": 1, "msg": "Master not found"}
 
@@ -686,7 +689,7 @@ WHERE results.action_id = :action_id
             "entity_id": entity
         }
         try:
-            session.execute(sql, binds)
+            session.execute(text(sql), binds)
         except Exception as e:
             session.rollback()
 
@@ -701,7 +704,7 @@ where master_id = :master_id"""
         binds = {
             "master_id": masterId,
         }
-        datas = session.execute(sql, binds).all()
+        datas = session.execute(text(sql), binds).all()
         count = datas[0][0]
 
         if count > 0:
@@ -729,7 +732,7 @@ where master_id = :master_id"""
             "master_id": masterId,
         }
         try:
-            session.execute(sql, binds)
+            session.execute(text(sql), binds)
         except Exception as e:
             session.rollback()
             logger.error("Failed to delete master : %s <=>%s"%(masterId, e))
@@ -748,7 +751,7 @@ where master_id = :master_id"""
         }
 
         try:
-            session.execute(sql, binds)
+            session.execute(text(sql), binds)
         except Exception as e:
             session.rollback()
             return {"status": 1, "msg": "Master not updated"%name}
@@ -774,7 +777,7 @@ where master_id = :master_id"""
         binds = {
             "action_id": _id,
         }
-        count = session.execute(sql, binds).scalar()
+        count = session.execute(text(sql), binds).scalar()
 
         # Count == 0 we can delete it. Else we put it in archived status
         if count == 0:
@@ -786,7 +789,7 @@ where master_id = :master_id"""
         }
 
         try:
-            session.execute(sql, binds)
+            session.execute(text(sql), binds)
         except Exception as e:
             session.rollback()
             logger.error("Failed to delete action : %s <=>%s"%(_id, e))
@@ -824,7 +827,7 @@ where master_id = :master_id"""
         }
 
         try:
-            session.execute(sql, binds)
+            session.execute(text(sql), binds)
         except Exception as e:
             session.rollback()
             logger.error("Failed to delete script : %s <=>%s"%(_id, e))
@@ -870,7 +873,7 @@ and a.date_end > NOW())"""
         }
 
         try:
-            count = session.execute(sql, binds).scalar()
+            count = session.execute(text(sql), binds).scalar()
         except Exception as e:
             logger.error("Failed to check if script is used : %s <=>%s"%(_id, e))
             return False
@@ -912,7 +915,7 @@ and a.date_end > NOW())"""
         }
 
         try:
-            count = session.execute(sql, binds).scalar()
+            count = session.execute(text(sql), binds).scalar()
         except Exception as e:
             logger.error("Failed to check if master is used : %s <=>%s"%(_id, e))
             return False
@@ -1001,7 +1004,7 @@ WHERE entity_id = :entity """
         sql += limit_str
 
         datas = session.execute(sql, binds).all()
-        count = session.execute("SELECT FOUND_ROWS();").scalar()
+        count = session.execute(text("SELECT FOUND_ROWS();")).scalar()
 
         result = {
             "total": count,
@@ -1069,7 +1072,7 @@ WHERE entity_id = :entity """
         }
 
         try:
-            session.execute(sql, binds)
+            session.execute(text(sql), binds)
         except Exception as e:
             session.rollback()
             logger.error("Failed to add mastering script : %s <=>%s"%(name, e))
@@ -1110,7 +1113,7 @@ WHERE entity_id = :entity """
         }
 
         try:
-            session.execute(sql, binds)
+            session.execute(text(sql), binds)
         except Exception as e:
             session.rollback()
             logger.error("Failed to edit mastering script : %s <=>%s"%(name, e))
@@ -1139,7 +1142,7 @@ WHERE entity_id = :entity """
             "entity_id": entity,
         }
 
-        datas = session.execute(sql, binds).all()
+        datas = session.execute(text(sql), binds).all()
 
         result = []
 
@@ -1172,7 +1175,7 @@ WHERE entity_id = :entity """
             "entity_id": entity_id,
             "id":_id
         }
-        datas = session.execute(sql, binds).first()
+        datas = session.execute(text(sql), binds).first()
 
         result = {}
         if datas is None:

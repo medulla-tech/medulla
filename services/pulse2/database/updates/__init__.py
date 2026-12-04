@@ -23,6 +23,7 @@ from pulse2.database.xmppmaster import (
 import logging
 import json
 import re
+from mmc.database.sqlalchemy_session import bind_metadata
 
 logger = logging.getLogger()
 
@@ -815,12 +816,13 @@ class UpdatesDatabase(DatabaseHelper):
 
         if not self.db_check():
             return False
-        self.metadata = MetaData(self.db)
+        self.metadata = MetaData()
+        bind_metadata(self.metadata, self.db)
 
         if not self.initMappersCatchException():
             self.session = None
             return False
-        self.metadata.create_all()
+        self.metadata.create_all(self.db)
         self.is_activated = True
         return True
 
@@ -839,8 +841,8 @@ class UpdatesDatabase(DatabaseHelper):
         The module is open only when ok or stale."""
         try:
             row = session.execute(
-                "SELECT last_attempt_at, last_success_at, last_error"
-                " FROM updates.replication WHERE id = 1"
+                text("SELECT last_attempt_at, last_success_at, last_error"
+                " FROM updates.replication WHERE id = 1")
             ).first()
         except Exception as e:
             session.rollback()

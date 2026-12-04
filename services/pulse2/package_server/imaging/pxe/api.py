@@ -282,10 +282,10 @@ class PXEImagingApi(PXEMethodParser):
         def __sha512_crypt_password(password):
             if not password:
                 return ""
-            import crypt
+            from mmc.support.unixcrypt import crypt
 
             passphrase = "$6$DzmCpUs3$"
-            return crypt.crypt(password, passphrase)
+            return crypt(password, passphrase)
 
         self.api.logClientAction(
             mac, LOG_LEVEL.INFO, LOG_STATE.IDENTITY, "menu identification request"

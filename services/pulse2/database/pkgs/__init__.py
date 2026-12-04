@@ -25,7 +25,8 @@ from sqlalchemy import (
     text,
     bindparam,
 )
-from sqlalchemy.orm import create_session, mapper
+from sqlalchemy.orm import registry
+from mmc.database.sqlalchemy_session import bind_metadata, create_session
 from sqlalchemy.exc import NoSuchTableError, SQLAlchemyError
 from sqlalchemy.ext.automap import automap_base
 import pprint
@@ -59,6 +60,8 @@ from pulse2.database.xmppmaster import XmppMasterDatabase
 import logging
 import os
 import json
+
+mapper_registry = registry()
 
 logger = logging.getLogger()
 
@@ -94,7 +97,6 @@ class PkgsDatabase(DatabaseHelper):
             pool_recycle=self.config.dbpoolrecycle,
             pool_size=self.config.dbpoolsize,
             pool_timeout=self.config.dbpooltimeout,
-            convert_unicode=True,
         )
         self.logger.info(
             "parameters connection pkgs from mmc :  pool_recycle  %s"
@@ -107,10 +109,11 @@ class PkgsDatabase(DatabaseHelper):
         )
         if not self.db_check():
             return False
-        self.metadata = MetaData(self.db)
+        self.metadata = MetaData()
+        bind_metadata(self.metadata, self.db)
 
         Base = automap_base()
-        Base.prepare(self.db, reflect=True)
+        Base.prepare(autoload_with=self.db)
 
         # Only federated tables (beginning by local_) are automatically mapped
         # If needed, excludes tables from this list
@@ -126,7 +129,7 @@ class PkgsDatabase(DatabaseHelper):
             return False
         if not self.initMappersCatchException():
             return False
-        self.metadata.create_all()
+        self.metadata.create_all(self.db)
         # FIXME: should be removed
         self.session = create_session()
         self.is_activated = True
@@ -139,46 +142,46 @@ class PkgsDatabase(DatabaseHelper):
         """
         try:
             # packages
-            self.package = Table("packages", self.metadata, autoload=True)
+            self.package = Table("packages", self.metadata, autoload_with=self.db)
 
             # extensions
-            self.extensions = Table("extensions", self.metadata, autoload=True)
+            self.extensions = Table("extensions", self.metadata, autoload_with=self.db)
 
             # Dependencies
-            self.dependencies = Table("dependencies", self.metadata, autoload=True)
+            self.dependencies = Table("dependencies", self.metadata, autoload_with=self.db)
 
             # Syncthingsync
-            self.syncthingsync = Table("syncthingsync", self.metadata, autoload=True)
+            self.syncthingsync = Table("syncthingsync", self.metadata, autoload_with=self.db)
             # package_pending_exclusions
             self.package_pending_exclusions = Table(
-                "package_pending_exclusions", self.metadata, autoload=True
+                "package_pending_exclusions", self.metadata, autoload_with=self.db
             )
             # pkgs_shares_ars_web
             self.pkgs_shares_ars_web = Table(
-                "pkgs_shares_ars_web", self.metadata, autoload=True
+                "pkgs_shares_ars_web", self.metadata, autoload_with=self.db
             )
 
             # pkgs_shares_ars
             self.pkgs_shares_ars = Table(
-                "pkgs_shares_ars", self.metadata, autoload=True
+                "pkgs_shares_ars", self.metadata, autoload_with=self.db
             )
 
             # pkgs_shares
-            self.pkgs_shares = Table("pkgs_shares", self.metadata, autoload=True)
+            self.pkgs_shares = Table("pkgs_shares", self.metadata, autoload_with=self.db)
 
             # pkgs_rules_algos
             self.pkgs_rules_algos = Table(
-                "pkgs_rules_algos", self.metadata, autoload=True
+                "pkgs_rules_algos", self.metadata, autoload_with=self.db
             )
 
             # pkgs_rules_global
             self.pkgs_rules_global = Table(
-                "pkgs_rules_global", self.metadata, autoload=True
+                "pkgs_rules_global", self.metadata, autoload_with=self.db
             )
 
             # pkgs_rules_local
             self.pkgs_rules_local = Table(
-                "pkgs_rules_local", self.metadata, autoload=True
+                "pkgs_rules_local", self.metadata, autoload_with=self.db
             )
         except NoSuchTableError as e:
             self.logger.error(
@@ -192,17 +195,17 @@ class PkgsDatabase(DatabaseHelper):
         """
         Initialize all SQLalchemy mappers needed for the Pkgs database
         """
-        mapper(Packages, self.package)
-        mapper(Extensions, self.extensions)
-        mapper(Dependencies, self.dependencies)
-        mapper(Syncthingsync, self.syncthingsync)
-        mapper(Package_pending_exclusions, self.package_pending_exclusions)
-        mapper(Pkgs_shares, self.pkgs_shares)
-        mapper(Pkgs_shares_ars, self.pkgs_shares_ars)
-        mapper(Pkgs_shares_ars_web, self.pkgs_shares_ars_web)
-        mapper(Pkgs_rules_algos, self.pkgs_rules_algos)
-        mapper(Pkgs_rules_global, self.pkgs_rules_global)
-        mapper(Pkgs_rules_local, self.pkgs_rules_local)
+        mapper_registry.map_imperatively(Packages, self.package)
+        mapper_registry.map_imperatively(Extensions, self.extensions)
+        mapper_registry.map_imperatively(Dependencies, self.dependencies)
+        mapper_registry.map_imperatively(Syncthingsync, self.syncthingsync)
+        mapper_registry.map_imperatively(Package_pending_exclusions, self.package_pending_exclusions)
+        mapper_registry.map_imperatively(Pkgs_shares, self.pkgs_shares)
+        mapper_registry.map_imperatively(Pkgs_shares_ars, self.pkgs_shares_ars)
+        mapper_registry.map_imperatively(Pkgs_shares_ars_web, self.pkgs_shares_ars_web)
+        mapper_registry.map_imperatively(Pkgs_rules_algos, self.pkgs_rules_algos)
+        mapper_registry.map_imperatively(Pkgs_rules_global, self.pkgs_rules_global)
+        mapper_registry.map_imperatively(Pkgs_rules_local, self.pkgs_rules_local)
 
     ####################################
 
@@ -445,8 +448,8 @@ class PkgsDatabase(DatabaseHelper):
             ;
         """
         # --- Execute SQL ---
-        ret = session.execute(sql)
-        ret_count = session.execute("SELECT FOUND_ROWS();")
+        ret = session.execute(text(sql))
+        ret_count = session.execute(text("SELECT FOUND_ROWS();"))
 
         # --- Prepare result ---
         result["count"] = ret_count.first()[0]
@@ -614,9 +617,9 @@ class PkgsDatabase(DatabaseHelper):
                 offset,
             )
 
-            ret = session.execute(sql)
+            ret = session.execute(text(sql))
             sql_count = "SELECT FOUND_ROWS();"
-            ret_count = session.execute(sql_count)
+            ret_count = session.execute(text(sql_count))
             count = ret_count.first()[0]
 
         else:
@@ -862,7 +865,7 @@ class PkgsDatabase(DatabaseHelper):
                 stringfile,
                 bangtring,
             )
-            result = session.execute(sql)
+            result = session.execute(text(sql))
             session.commit()
             session.flush()
             for extension in result:
@@ -1122,7 +1125,7 @@ class PkgsDatabase(DatabaseHelper):
                 uuidpackage,
                 datadata,
             )
-            session.execute(sql)
+            session.execute(text(sql))
             session.commit()
             session.flush()
 
@@ -1154,7 +1157,7 @@ class PkgsDatabase(DatabaseHelper):
                 `syncthingsync`.`date` < DATE_SUB(NOW(), INTERVAL %d SECOND);"""
             % timeseconde
         )
-        session.execute(sql)
+        session.execute(text(sql))
         session.commit()
         session.flush()
 
@@ -1380,7 +1383,7 @@ class PkgsDatabase(DatabaseHelper):
                         WHERE
                             name LIKE 'no_sharing')
                 ORDER BY level;"""
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         return [x for x in result]
@@ -1465,7 +1468,7 @@ class PkgsDatabase(DatabaseHelper):
             # ─────────────────────────────────────────────
             # Exécution de la requête
             # ─────────────────────────────────────────────
-            result = session.execute(sql)
+            result = session.execute(text(sql))
             session.flush()
 
             # ─────────────────────────────────────────────
@@ -1575,7 +1578,7 @@ class PkgsDatabase(DatabaseHelper):
             # ─────────────────────────────────────────────
             # Exécution de la requête
             # ─────────────────────────────────────────────
-            result = session.execute(sql)
+            result = session.execute(text(sql))
             session.flush()
 
             # ─────────────────────────────────────────────
@@ -1640,7 +1643,7 @@ class PkgsDatabase(DatabaseHelper):
                          AND pkgs.pkgs_rules_global.pkgs_rules_algos_id = 3;"""
                 % objsearch["login"]
             )
-            result = session.execute(sql)
+            result = session.execute(text(sql))
             session.commit()
             session.flush()
             return [x for x in result]
@@ -1820,7 +1823,7 @@ class PkgsDatabase(DatabaseHelper):
                     pkgs.pkgs_shares.enabled = 1;
             """
 
-            result = session.execute(sql)
+            result = session.execute(text(sql))
             session.flush()
 
             # ─────────────────────────────────────────────
@@ -1899,7 +1902,7 @@ class PkgsDatabase(DatabaseHelper):
             logging.getLogger().debug(f"Executing nb_package_in_sharing with {params}")
 
             # Exécution SQL
-            result = session.execute(sql, params).fetchone()
+            result = session.execute(text(sql), params).fetchone()
 
             # Commit après lecture (flush suffirait, mais on garde cohérence avec ton code)
             session.flush()
@@ -1944,7 +1947,7 @@ class PkgsDatabase(DatabaseHelper):
                         uuid = '%s';"""
                 % uuid
             )
-            result = session.execute(sql)
+            result = session.execute(text(sql))
             session.commit()
             session.flush()
             ret = self._return_dict_from_dataset_mysql(result)
@@ -1965,7 +1968,7 @@ class PkgsDatabase(DatabaseHelper):
             list: Une liste de dictionnaires où chaque dictionnaire représente une ligne de résultat.
         """
         return [
-            {column: rowproxy[column] if column in rowproxy.keys() and rowproxy[column] is not None else "" for column in resultproxy.keys()}
+            {column: rowproxy._mapping[column] if column in rowproxy._mapping and rowproxy._mapping[column] is not None else "" for column in resultproxy.keys()}
             for rowproxy in resultproxy
         ]
 
@@ -2001,7 +2004,7 @@ class PkgsDatabase(DatabaseHelper):
                     pkgs.packages.uuid;
             """
 
-            result = session.execute(sql, {"uuid": uuid}).mappings().first()
+            result = session.execute(text(sql), {"uuid": uuid}).mappings().first()
             session.commit()
 
             if not result:
@@ -2055,7 +2058,7 @@ class PkgsDatabase(DatabaseHelper):
                 ORDER BY pkgs.pkgs_rules_local.order;""" % (
             loginname
         )
-        result = session.execute(sql)
+        result = session.execute(text(sql))
         session.commit()
         session.flush()
         ret = []

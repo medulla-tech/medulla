@@ -1,8 +1,8 @@
 # -*- coding: utf-8; -*-
 from sqlalchemy import create_engine, MetaData, select, func, and_, desc, or_, distinct, Table, DateTime, Text
-from sqlalchemy.orm import create_session, mapper, relation
+from sqlalchemy.orm import relationship
 from sqlalchemy.exc import DBAPIError
-from sqlalchemy import update
+from sqlalchemy import update, text
 
 
 
@@ -17,6 +17,7 @@ import json
 import time
 import requests
 import hashlib
+from mmc.database.sqlalchemy_session import bind_metadata
 
 
 
@@ -81,9 +82,10 @@ class MobileDatabase(DatabaseHelper):
 
         try:
             # Prepare metadata and automap base for SQLAlchemy
-            self.metadata = MetaData(self.db)
+            self.metadata = MetaData()
+            bind_metadata(self.metadata, self.db)
             automap = automap_base(metadata=self.metadata)
-            automap.prepare(self.db, reflect=True)
+            automap.prepare(autoload_with=self.db)
             logger.info(f"Tables mappées automatiquement : {list(automap.classes.keys())}")
         except Exception as e:
             logger.error(f"Failed to prepare automap base: {e}")
@@ -109,8 +111,9 @@ class MobileDatabase(DatabaseHelper):
         self.is_activated = True
 
         # Execute a sample query to check the database connection
-        result = self.db.execute("SELECT * FROM mobile.version LIMIT 1;")
-        re = [element.Number for element in result]
+        with self.db.connect() as conn:
+            result = conn.execute(text("SELECT * FROM mobile.version LIMIT 1;"))
+            re = [element.Number for element in result]
         return True
 
     def initMappers(self):

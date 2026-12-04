@@ -36,7 +36,9 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     not_,
 )
-from sqlalchemy.orm import create_session, mapper, relation, load_only
+from sqlalchemy import text
+from sqlalchemy.orm import registry, relationship, load_only
+from mmc.database.sqlalchemy_session import bind_metadata, create_session
 from sqlalchemy.sql.expression import alias as sa_exp_alias
 from sqlalchemy.exc import InvalidRequestError
 from sqlalchemy.ext.automap import automap_base
@@ -45,6 +47,8 @@ from sqlalchemy.ext.automap import automap_base
 # THAT REQUIRE TO BE IN A MMC SCOPE, NOT IN A PULSE2 ONE
 from pulse2.managers.profile import ComputerProfileManager
 from pulse2.managers.location import ComputerLocationManager
+
+mapper_registry = registry()
 
 
 def cmp(a, b):
@@ -84,12 +88,12 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             db_path,
             pool_recycle=self.config.dbpoolrecycle,
             pool_size=self.config.dbpoolsize,
-            convert_unicode=True,
         )
-        self.metadata = MetaData(self.db)
+        self.metadata = MetaData()
+        bind_metadata(self.metadata, self.db)
 
         Base = automap_base()
-        Base.prepare(self.db, reflect=True)
+        Base.prepare(autoload_with=self.db)
 
         # Only federated tables (beginning by local_) are automatically mapped
         # If needed, excludes tables from this list
@@ -103,7 +107,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
 
         if not self.initMappersCatchException():
             return False
-        self.metadata.create_all()
+        self.metadata.create_all(self.db)
         self.r_nomenclatures = {}
         self.nomenclatures = {
             "ImagingLogState": ImagingLogState,
@@ -173,86 +177,86 @@ class ImagingDatabase(DyngroupDatabaseHelper):
         """
         Initialize all SQLalchemy mappers needed for the imaging database
         """
-        self.version = Table("version", self.metadata, autoload=True)
+        self.version = Table("version", self.metadata, autoload_with=self.db)
 
         self.initTables()
-        mapper(BootService, self.boot_service)
-        mapper(BootServiceInMenu, self.boot_service_in_menu)
-        mapper(BootServiceOnImagingServer, self.boot_service_on_imaging_server)
-        mapper(
+        mapper_registry.map_imperatively(BootService, self.boot_service)
+        mapper_registry.map_imperatively(BootServiceInMenu, self.boot_service_in_menu)
+        mapper_registry.map_imperatively(BootServiceOnImagingServer, self.boot_service_on_imaging_server)
+        mapper_registry.map_imperatively(
             ComputerDisk,
             self.computer_disk,
             properties={
-                "partitions": relation(ComputerPartition, cascade="all,delete-orphan")
+                "partitions": relationship(ComputerPartition, cascade="all,delete-orphan")
             },
         )
-        mapper(ComputerPartition, self.computer_partition)
-        mapper(Entity, self.entity)
-        mapper(Image, self.image)
-        mapper(ImageState, self.image_state)
-        mapper(ImageInMenu, self.image_in_menu)
-        mapper(ImageOnImagingServer, self.image_on_imaging_server)
-        mapper(ImagingServer, self.imaging_server)
-        mapper(Internationalization, self.internationalization)
-        mapper(Language, self.language)
-        mapper(ImagingLog, self.imaging_log)
-        mapper(ImagingLogState, self.imaging_log_state)
-        mapper(MasteredOn, self.mastered_on)
-        # , properties = { 'default_item':relation(MenuItem), 'default_item_WOL':relation(MenuItem) } )
-        mapper(Menu, self.menu)
-        # , properties = { 'menu' : relation(Menu) })
-        mapper(MenuItem, self.menu_item)
-        mapper(Partition, self.partition)
-        mapper(PostInstallScript, self.post_install_script)
-        mapper(PostInstallScriptInImage, self.post_install_script_in_image)
-        mapper(
+        mapper_registry.map_imperatively(ComputerPartition, self.computer_partition)
+        mapper_registry.map_imperatively(Entity, self.entity)
+        mapper_registry.map_imperatively(Image, self.image)
+        mapper_registry.map_imperatively(ImageState, self.image_state)
+        mapper_registry.map_imperatively(ImageInMenu, self.image_in_menu)
+        mapper_registry.map_imperatively(ImageOnImagingServer, self.image_on_imaging_server)
+        mapper_registry.map_imperatively(ImagingServer, self.imaging_server)
+        mapper_registry.map_imperatively(Internationalization, self.internationalization)
+        mapper_registry.map_imperatively(Language, self.language)
+        mapper_registry.map_imperatively(ImagingLog, self.imaging_log)
+        mapper_registry.map_imperatively(ImagingLogState, self.imaging_log_state)
+        mapper_registry.map_imperatively(MasteredOn, self.mastered_on)
+        # , properties = { 'default_item':relationship(MenuItem), 'default_item_WOL':relationship(MenuItem) } )
+        mapper_registry.map_imperatively(Menu, self.menu)
+        # , properties = { 'menu' : relationship(Menu) })
+        mapper_registry.map_imperatively(MenuItem, self.menu_item)
+        mapper_registry.map_imperatively(Partition, self.partition)
+        mapper_registry.map_imperatively(PostInstallScript, self.post_install_script)
+        mapper_registry.map_imperatively(PostInstallScriptInImage, self.post_install_script_in_image)
+        mapper_registry.map_imperatively(
             PostInstallScriptOnImagingServer, self.post_install_script_on_imaging_server
         )
-        mapper(SynchroState, self.synchro_state)
-        mapper(
+        mapper_registry.map_imperatively(SynchroState, self.synchro_state)
+        mapper_registry.map_imperatively(
             Target,
             self.target,
-            properties={"disks": relation(ComputerDisk, cascade="all,delete-orphan")},
+            properties={"disks": relationship(ComputerDisk, cascade="all,delete-orphan")},
         )
-        mapper(TargetType, self.target_type)
-        mapper(User, self.user)
-        mapper(Multicast, self.multicast)
-        mapper(Profile, self.profile)
-        mapper(PostInstallInMenu, self.postinstall_in_menu)
-        mapper(PostInstallInProfile, self.postinstall_in_profile)
-        mapper(ProfileInMenu, self.profile_in_menu)
+        mapper_registry.map_imperatively(TargetType, self.target_type)
+        mapper_registry.map_imperatively(User, self.user)
+        mapper_registry.map_imperatively(Multicast, self.multicast)
+        mapper_registry.map_imperatively(Profile, self.profile)
+        mapper_registry.map_imperatively(PostInstallInMenu, self.postinstall_in_menu)
+        mapper_registry.map_imperatively(PostInstallInProfile, self.postinstall_in_profile)
+        mapper_registry.map_imperatively(ProfileInMenu, self.profile_in_menu)
 
     def initTables(self):
         """
         Initialize all SQLalchemy tables
         """
-        self.boot_service = Table("BootService", self.metadata, autoload=True)
+        self.boot_service = Table("BootService", self.metadata, autoload_with=self.db)
 
-        self.entity = Table("Entity", self.metadata, autoload=True)
+        self.entity = Table("Entity", self.metadata, autoload_with=self.db)
 
-        self.language = Table("Language", self.metadata, autoload=True)
+        self.language = Table("Language", self.metadata, autoload_with=self.db)
 
-        self.imaging_log_state = Table("ImagingLogState", self.metadata, autoload=True)
+        self.imaging_log_state = Table("ImagingLogState", self.metadata, autoload_with=self.db)
 
-        self.synchro_state = Table("SynchroState", self.metadata, autoload=True)
+        self.synchro_state = Table("SynchroState", self.metadata, autoload_with=self.db)
 
         self.post_install_script = Table(
-            "PostInstallScript", self.metadata, autoload=True
+            "PostInstallScript", self.metadata, autoload_with=self.db
         )
 
-        self.target_type = Table("TargetType", self.metadata, autoload=True)
+        self.target_type = Table("TargetType", self.metadata, autoload_with=self.db)
 
-        self.user = Table("User", self.metadata, autoload=True)
+        self.user = Table("User", self.metadata, autoload_with=self.db)
 
         self.image = Table(
             "Image",
             self.metadata,
             Column("fk_creator", Integer, ForeignKey("User.id")),
             Column("fk_state", Integer, ForeignKey("ImageState.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
 
-        self.image_state = Table("ImageState", self.metadata, autoload=True)
+        self.image_state = Table("ImageState", self.metadata, autoload_with=self.db)
 
         self.imaging_server = Table(
             "ImagingServer",
@@ -260,7 +264,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             Column("fk_entity", Integer, ForeignKey("Entity.id")),
             Column("fk_default_menu", Integer, ForeignKey("Menu.id")),
             Column("fk_language", Integer, ForeignKey("Language.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.internationalization = Table(
@@ -313,7 +317,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             "MenuItem",
             self.metadata,
             Column("fk_menu", Integer, ForeignKey("Menu.id")),
-            autoload=True,
+            autoload_with=self.db,
             extend_existing=True,
         )
 
@@ -321,7 +325,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             "Partitions",
             self.metadata,
             Column("fk_image", Integer, ForeignKey("Image.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.boot_service_in_menu = Table(
@@ -334,7 +338,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
                 primary_key=True,
             ),
             Column("fk_menuitem", Integer, ForeignKey("MenuItem.id"), primary_key=True),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.boot_service_on_imaging_server = Table(
@@ -350,7 +354,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             # cant declare it implicit as a FK else it make circular
             # dependencies
             Column("fk_imaging_server", Integer, primary_key=True),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.image_in_menu = Table(
@@ -358,7 +362,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             self.metadata,
             Column("fk_image", Integer, ForeignKey("Image.id"), primary_key=True),
             Column("fk_menuitem", Integer, ForeignKey("MenuItem.id"), primary_key=True),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.image_on_imaging_server = Table(
@@ -371,7 +375,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
                 ForeignKey("ImagingServer.id"),
                 primary_key=True,
             ),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.target = Table(
@@ -379,13 +383,13 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             self.metadata,
             Column("fk_entity", Integer, ForeignKey("Entity.id")),
             Column("fk_menu", Integer, ForeignKey("Menu.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
 
-        self.computer_disk = Table("ComputerDisk", self.metadata, autoload=True)
+        self.computer_disk = Table("ComputerDisk", self.metadata, autoload_with=self.db)
 
         self.computer_partition = Table(
-            "ComputerPartition", self.metadata, autoload=True
+            "ComputerPartition", self.metadata, autoload_with=self.db
         )
 
         self.imaging_log = Table(
@@ -393,7 +397,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             self.metadata,
             Column("fk_imaging_log_state", Integer, ForeignKey("ImagingLogState.id")),
             Column("fk_target", Integer, ForeignKey("Target.id")),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.mastered_on = Table(
@@ -403,7 +407,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             Column(
                 "fk_imaging_log", Integer, ForeignKey("ImagingLog.id"), primary_key=True
             ),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.post_install_script_in_image = Table(
@@ -416,7 +420,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
                 ForeignKey("PostInstallScript.id"),
                 primary_key=True,
             ),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.post_install_script_on_imaging_server = Table(
@@ -431,7 +435,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
                 ForeignKey("PostInstallScript.id"),
                 primary_key=True,
             ),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.multicast = Table(
@@ -441,7 +445,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             Column("target_uuid", Text, nullable=False),
             Column("image_uuid", Text, nullable=False),
             Column("image_name", Text, nullable=False),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.profile = Table(
@@ -451,7 +455,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             Column("fk_imagingserver", Integer),
             Column("name", Text, nullable=False),
             Column("description", Text, nullable=True, default=""),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.profile_in_menu = Table(
@@ -459,7 +463,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             self.metadata,
             Column("fk_profile", Integer, ForeignKey("Profile.id"), primary_key=True),
             Column("fk_menuitem", Integer, primary_key=True),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.postinstall_in_menu = Table(
@@ -467,7 +471,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             self.metadata,
             Column("fk_post_install_script", Integer, primary_key=True),
             Column("fk_menuitem", Integer, primary_key=True),
-            autoload=True,
+            autoload_with=self.db,
         )
 
         self.postinstall_in_profile = Table(
@@ -476,7 +480,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
             Column("fk_profile", Integer, ForeignKey("Profile.id"), primary_key=True),
             Column("fk_post_install_script", Integer, primary_key=True),
             Column("order", Integer, nullable=False, default=0),
-            autoload=True,
+            autoload_with=self.db,
         )
 
     def __loadNomenclatureTables(self):
@@ -548,7 +552,8 @@ class ImagingDatabase(DyngroupDatabaseHelper):
 
         @rtype: int
         """
-        return self.version.select().execute().fetchone()[0]
+        with self.db.connect() as conn:
+            return conn.execute(self.version.select()).fetchone()[0]
 
     def getAllKnownLanguages(self):
         session = create_session()
@@ -5072,10 +5077,10 @@ class ImagingDatabase(DyngroupDatabaseHelper):
     def __sha512_crypt_password(self, password):
         if not password:
             return ""
-        import crypt
+        from mmc.support.unixcrypt import crypt
 
         passphrase = "$6$DzmCpUs3$"
-        return crypt.crypt(password, passphrase)
+        return crypt(password, passphrase)
 
     def getPXELogin(self, location_uuid):
         session = create_session()
@@ -6409,7 +6414,7 @@ order by pisii.order""" % (
         )
 
         try:
-            datas = session.execute(sql)
+            datas = session.execute(text(sql))
         except Exception as e:
             session.close()
             return []
@@ -6441,7 +6446,7 @@ where pis.id = %s"""
         )
 
         try:
-            datas = session.execute(sql)
+            datas = session.execute(text(sql))
         except Exception as e:
             session.close()
             return []
@@ -6475,7 +6480,7 @@ order by piip.order"""
         )
 
         try:
-            datas = session.execute(sql)
+            datas = session.execute(text(sql))
         except Exception as e:
             session.close()
             return []
@@ -6534,8 +6539,8 @@ where pisip.fk_profile=%s""" % (
             profile_id
         )
 
-        datas = session.execute(sql_all)
-        selection = session.execute(sql_selected)
+        datas = session.execute(text(sql_all))
+        selection = session.execute(text(sql_selected))
 
         selected = {}
 

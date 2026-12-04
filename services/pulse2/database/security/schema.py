@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from sqlalchemy import Boolean, Column, String, Integer, Text, DateTime, Date, Enum, DECIMAL, ForeignKey, UniqueConstraint
-from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import declarative_base
 from sqlalchemy.orm import relationship
 from mmc.database.database_helper import DBObj
 import datetime

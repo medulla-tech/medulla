@@ -32,7 +32,8 @@ from sqlalchemy import (
     distinct,text,
     bindparam
 )
-from sqlalchemy.orm import create_session, mapper, relation
+from sqlalchemy.orm import registry, relationship
+from mmc.database.sqlalchemy_session import bind_metadata, create_session
 from sqlalchemy.exc import NoSuchTableError, TimeoutError
 from sqlalchemy.orm.exc import NoResultFound
 from sqlalchemy.ext.automap import automap_base
@@ -56,6 +57,8 @@ from pulse2.managers.location import ComputerLocationManager
 
 # Imported last
 import logging
+
+mapper_registry = registry()
 logger=logging.getLogger()
 NB_DB_CONN_TRY = 2
 
@@ -86,14 +89,14 @@ class MscDatabase(DatabaseHelper):
             pool_recycle=self.config.dbpoolrecycle,
             pool_size=self.config.dbpoolsize,
             pool_timeout=self.config.dbpooltimeout,
-            convert_unicode=True,
         )
         if not self.db_check():
             return False
-        self.metadata = MetaData(self.db)
+        self.metadata = MetaData()
+        bind_metadata(self.metadata, self.db)
 
         Base = automap_base()
-        Base.prepare(self.db, reflect=True)
+        Base.prepare(autoload_with=self.db)
 
         # Only federated tables (beginning by local_) are automatically mapped
         # If needed, excludes tables from this list
@@ -109,7 +112,7 @@ class MscDatabase(DatabaseHelper):
             return False
         if not self.initMappersCatchException():
             return False
-        self.metadata.create_all()
+        self.metadata.create_all(self.db)
         # FIXME: should be removed
         self.session = create_session()
         self.is_activated = True
@@ -123,28 +126,28 @@ class MscDatabase(DatabaseHelper):
         try:
             # commands
             self.commands = Table(
-                "commands", self.metadata, autoload=True, extend_existing=True
+                "commands", self.metadata, autoload_with=self.db, extend_existing=True
             )
             # commands_history
             self.commands_history = Table(
-                "commands_history", self.metadata, autoload=True
+                "commands_history", self.metadata, autoload_with=self.db
             )
             # target
-            self.target = Table("target", self.metadata, autoload=True)
+            self.target = Table("target", self.metadata, autoload_with=self.db)
             # pull_targets
-            self.pull_targets = Table("pull_targets", self.metadata, autoload=True)
+            self.pull_targets = Table("pull_targets", self.metadata, autoload_with=self.db)
             # bundle
-            self.bundle = Table("bundle", self.metadata, autoload=True)
+            self.bundle = Table("bundle", self.metadata, autoload_with=self.db)
             # commands_on_host_phase
             self.commands_on_host_phase = Table(
-                "phase", self.metadata, autoload=True, extend_existing=True
+                "phase", self.metadata, autoload_with=self.db, extend_existing=True
             )
             # commands_on_host
             self.commands_on_host = Table(
-                "commands_on_host", self.metadata, autoload=True, extend_existing=True
+                "commands_on_host", self.metadata, autoload_with=self.db, extend_existing=True
             )
             # version
-            self.version = Table("version", self.metadata, autoload=True)
+            self.version = Table("version", self.metadata, autoload_with=self.db)
         except NoSuchTableError as e:
             self.logger.error(
                 "Cant load the msc database : table '%s' does not exists"
@@ -157,13 +160,13 @@ class MscDatabase(DatabaseHelper):
         """
         Initialize all SQLalchemy mappers needed for the msc database
         """
-        mapper(CommandsHistory, self.commands_history)
-        mapper(CommandsOnHostPhase, self.commands_on_host_phase)
-        mapper(PullTargets, self.pull_targets)
-        mapper(CommandsOnHost, self.commands_on_host)
-        mapper(Target, self.target)
-        mapper(Bundle, self.bundle)
-        mapper(Commands, self.commands)
+        mapper_registry.map_imperatively(CommandsHistory, self.commands_history)
+        mapper_registry.map_imperatively(CommandsOnHostPhase, self.commands_on_host_phase)
+        mapper_registry.map_imperatively(PullTargets, self.pull_targets)
+        mapper_registry.map_imperatively(CommandsOnHost, self.commands_on_host)
+        mapper_registry.map_imperatively(Target, self.target)
+        mapper_registry.map_imperatively(Bundle, self.bundle)
+        mapper_registry.map_imperatively(Commands, self.commands)
         # FIXME: Version is missing
 
     ####################################
@@ -332,7 +335,7 @@ class MscDatabase(DatabaseHelper):
         Force type of command cmd_id, usually used for reschedule
         convergence commands
         """
-        cmd = session.query(Commands).get(cmd_id)
+        cmd = session.get(Commands, cmd_id)
         if cmd:
             self.logger.debug("Force command %s to type %s" % (cmd_id, type))
             cmd.type = type
@@ -348,7 +351,7 @@ class MscDatabase(DatabaseHelper):
         Set command as ready, usually used for reschedule
         convergence commands
         """
-        cmd = session.query(Commands).get(cmd_id)
+        cmd = session.get(Commands, cmd_id)
         if cmd:
             self.logger.debug("Set command %s as ready" % (cmd_id))
             cmd.ready = 1
@@ -368,7 +371,7 @@ class MscDatabase(DatabaseHelper):
         session = create_session()
         session.begin()
         try:
-            bundle = session.query(Bundle).get(bundle_id)
+            bundle = session.get(Bundle, bundle_id)
             if not bundle:
                 self.logger.warn("Unable to find bundle (id=%s)" % bundle_id)
                 return False
@@ -542,12 +545,13 @@ class MscDatabase(DatabaseHelper):
               AND phase.state = 'ready'
               AND commands.end_date >= NOW()
             """).bindparams(bindparam("target_uuids", expanding=True))
-        rows = self.db.execute(query, {"package_id": package_id,
-                                       "target_uuids": list(target_uuids)})
+        with self.db.connect() as conn:
+            rows = conn.execute(query, {"package_id": package_id,
+                                        "target_uuids": list(target_uuids)}).fetchall()
         return {row.target_uuid for row in rows}
 
     def get_counta(self, q):
-        count_q = q.statement.with_only_columns([func.count()]).order_by(None)
+        count_q = q.statement.with_only_columns(func.count()).order_by(None)
         count = q.session.execute(count_q).scalar()
         return count
 
@@ -611,7 +615,8 @@ class MscDatabase(DatabaseHelper):
             command_id,
             uuid,
         )
-        resultsql = self.db.execute(sqlselect)
+        with self.db.connect() as conn:
+            resultsql = conn.execute(text(sqlselect)).fetchall()
         for x in resultsql:
             result["host"] = x.host
             result["target_name"] = x.target_name
@@ -648,7 +653,8 @@ class MscDatabase(DatabaseHelper):
             LIMIT 1;""" % (
             command_id
         )
-        resultsql = self.db.execute(sqlselect)
+        with self.db.connect() as conn:
+            resultsql = conn.execute(text(sqlselect)).fetchall()
         if resultsql is not None:
             dateintervale = [x for x in resultsql]
             if dateintervale:
@@ -718,7 +724,8 @@ class MscDatabase(DatabaseHelper):
             limit,
         )
 
-        resultsql = self.db.execute(sqlselect)
+        with self.db.connect() as conn:
+            resultsql = conn.execute(text(sqlselect)).fetchall()
 
         if resultsql is not None:
             z = [x for x in resultsql][0].listuuid
@@ -745,7 +752,8 @@ class MscDatabase(DatabaseHelper):
             LIMIT 1;""" % (
             command_id
         )
-        resultsql = self.db.execute(sqlselect)
+        with self.db.connect() as conn:
+            resultsql = conn.execute(text(sqlselect)).fetchall()
         if resultsql is not None:
             dateintervale = [x for x in resultsql]
             if dateintervale:
@@ -784,7 +792,8 @@ class MscDatabase(DatabaseHelper):
             dateendstr,
         )
 
-        resultsql = self.db.execute(sqlselect)
+        with self.db.connect() as conn:
+            resultsql = conn.execute(text(sqlselect)).fetchall()
 
         if resultsql is not None:
             z = [x for x in resultsql][0].listhostname
@@ -1126,7 +1135,7 @@ class MscDatabase(DatabaseHelper):
             limitnbr,
         )
         # self.logger.debug("sqlselect %s"%sqlselect)
-        selectedMachines = session.execute(sqlselect)
+        selectedMachines = session.execute(text(sqlselect))
         nb_machine_select_for_deploy_cycle = selectedMachines.rowcount
         if nb_machine_select_for_deploy_cycle == 0:
             self.logger.debug("Aucun deployement for process")
@@ -1213,7 +1222,7 @@ class MscDatabase(DatabaseHelper):
                 list_uuid_machine,
             )
             # self.logger.debug("sql %s"%sql)
-            ret = session.execute(sql)
+            ret = session.execute(text(sql))
             self.logger.debug("update deployement %s" % ret.rowcount)
         session.commit()
         session.flush()
@@ -1501,7 +1510,7 @@ class MscDatabase(DatabaseHelper):
         @type end_date: str
         """
         session = create_session()
-        cmd = session.query(Commands).get(cmd_id)
+        cmd = session.get(Commands, cmd_id)
         if cmd:
             cmd.start_date = start_date
             cmd.end_date = end_date
@@ -1681,14 +1690,15 @@ class MscDatabase(DatabaseHelper):
     def getCommandsonhostsAndSchedulersOnBundle(self, fk_bundle):
         """ """
         conn = self.getDbConnection()
-        c_ids = select(
-            [self.commands.c.id], self.commands.c.fk_bundle == fk_bundle
-        ).execute()
+        c_ids = conn.execute(
+            select(self.commands.c.id).where(self.commands.c.fk_bundle == fk_bundle)
+        )
         c_ids = [x[0] for x in c_ids]
-        result = select(
-            [self.commands_on_host.c.id, self.commands_on_host.c.scheduler],
-            self.commands_on_host.c.fk_commands.in_(c_ids),
-        ).execute()
+        result = conn.execute(
+            select(self.commands_on_host.c.id, self.commands_on_host.c.scheduler).where(
+                self.commands_on_host.c.fk_commands.in_(c_ids)
+            )
+        )
         schedulers = {}
         for row in result:
             coh, scheduler = row
@@ -1706,10 +1716,11 @@ class MscDatabase(DatabaseHelper):
          - values: the related commands_on_host for each scheduler
         """
         conn = self.getDbConnection()
-        result = select(
-            [self.commands_on_host.c.id, self.commands_on_host.c.scheduler],
-            self.commands_on_host.c.fk_commands == c_id,
-        ).execute()
+        result = conn.execute(
+            select(self.commands_on_host.c.id, self.commands_on_host.c.scheduler).where(
+                self.commands_on_host.c.fk_commands == c_id
+            )
+        )
         schedulers = {}
         for row in result:
             coh, scheduler = row
@@ -2668,7 +2679,7 @@ class MscDatabase(DatabaseHelper):
 
     def getCommandsOnHost(self, ctx, coh_id):
         session = create_session()
-        coh = session.query(CommandsOnHost).get(coh_id)
+        coh = session.get(CommandsOnHost, coh_id)
         if coh is None:
             self.logger.warn(
                 "User %s try to access an coh that don't exists '%s'"
@@ -2878,8 +2889,7 @@ class MscDatabase(DatabaseHelper):
         if onlyId:
             connection = self.getDbConnection()
             ret = connection.execute(
-                select(
-                    [self.target.c.target_uuid],
+                select(self.target.c.target_uuid).where(
                     and_(
                         self.commands_on_host.c.fk_commands == cmd_id,
                         self.target.c.id == self.commands_on_host.c.fk_target,

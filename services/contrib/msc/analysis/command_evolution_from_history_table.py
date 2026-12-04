@@ -36,34 +36,31 @@ if len(sys.argv) != 3:
 
 # create connection
 mysql_db = create_engine(sys.argv[1])
-metadata = MetaData(mysql_db)
+metadata = MetaData()
 
-coh_table = Table("commands_on_host", metadata, autoload=True)
+coh_table = Table("commands_on_host", metadata, autoload_with=mysql_db)
 history_table = Table(
     "commands_history",
     metadata,
     Column("fk_commands_on_host", Integer, ForeignKey("commands_on_host.id")),
-    autoload=True,
+    autoload_with=mysql_db,
 )
 
 # prepare command ids
 ids = sys.argv[2].split(",")
 
-hist_data = (
-    select(
-        [
+with mysql_db.connect() as connection:
+    hist_data = connection.execute(
+        select(
             history_table.c.fk_commands_on_host,
             history_table.c.date,
             history_table.c.state,
             history_table.c.error_code,
-        ]
-    )
-    .select_from(history_table.join(coh_table))
-    .where(coh_table.c.fk_commands.in_(ids))
-    .order_by(history_table.c.date)
-    .execute()
-    .fetchall()
-)
+        )
+        .select_from(history_table.join(coh_table))
+        .where(coh_table.c.fk_commands.in_(ids))
+        .order_by(history_table.c.date)
+    ).fetchall()
 
 
 class deployStats:

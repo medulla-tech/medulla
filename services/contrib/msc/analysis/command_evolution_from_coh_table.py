@@ -221,15 +221,16 @@ if options.docs:
 
 # create connection
 mysql_db = create_engine(options.uri)
-metadata = MetaData(mysql_db)
+metadata = MetaData()
+connection = mysql_db.connect()
 
 # declare tables
-command_table = Table("commands", metadata, autoload=True)
-coh_table = Table("commands_on_host", metadata, autoload=True)
-history_table = Table("commands_history", metadata, autoload=True)
+command_table = Table("commands", metadata, autoload_with=mysql_db)
+coh_table = Table("commands_on_host", metadata, autoload_with=mysql_db)
+history_table = Table("commands_history", metadata, autoload_with=mysql_db)
 
 # gather commands
-commandData = (
+commandData = connection.execute(
     command_table.select()
     .where(
         and_(
@@ -237,9 +238,7 @@ commandData = (
             command_table.c.creation_date > options.created_after,
         )
     )
-    .execute()
-    .fetchall()
-)
+).mappings().fetchall()
 
 
 def getStruct():
@@ -300,7 +299,7 @@ def getStruct():
 data = dict()
 
 for command in commandData:
-    cohData = (
+    cohData = connection.execute(
         coh_table.select()
         .where(
             and_(
@@ -314,9 +313,7 @@ for command in commandData:
                 coh_table.c.fk_commands == command["id"],
             )
         )
-        .execute()
-        .fetchall()
-    )
+    ).mappings().fetchall()
     dataCommand = getStruct()
 
     dataCommand["name"] = command["title"]
@@ -336,12 +333,10 @@ for command in commandData:
         else:
             continue
 
-        historyData = (
+        historyData = connection.execute(
             history_table.select()
             .where(history_table.c.fk_commands_on_host == coh["id"])
-            .execute()
-            .fetchall()
-        )
+        ).mappings().fetchall()
 
         dataCommand["coh"][coh["id"]] = list()
 

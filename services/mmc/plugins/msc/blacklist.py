@@ -5,7 +5,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import re
-import sre_constants
 
 
 def dottedQuadToNum(ip):
@@ -181,7 +180,7 @@ def isFqdn(hostname):
     # in NT4 netbios name).
     ret = False
     if re.compile(
-        "^([a-zA-Z0-9][a-zA-Z0-9-_]*[a-zA-Z0-9]\.){1,10}[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9]$"
+        r"^([a-zA-Z0-9][a-zA-Z0-9-_]*[a-zA-Z0-9]\.){1,10}[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9]$"
     ).search(hostname):
         ret = True
     return ret
@@ -227,7 +226,7 @@ def checkWithRegexps(string, regexps):
             if re.compile(regexp).search(string):
                 ret = True
                 break
-        except sre_constants.error:
+        except re.error:
             # The regexp is malformed, ignore it
             pass
     return ret

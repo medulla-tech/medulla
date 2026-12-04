@@ -7,7 +7,10 @@ Mapping between SA and SQL ?
 """
 
 from sqlalchemy import create_engine, Table, MetaData
-from sqlalchemy.orm import create_session, mapper
+from sqlalchemy.orm import registry
+from mmc.database.sqlalchemy_session import bind_metadata, create_session
+
+mapper_registry = registry()
 
 
 class SqlPlugin:
@@ -18,9 +21,10 @@ class SqlPlugin:
     def __init__(self, conf):
         self.config = conf
         self.db = create_engine(self.makeConnectionPath())
-        self.metadata = MetaData(self.db)
+        self.metadata = MetaData()
+        bind_metadata(self.metadata, self.db)
         self.initMappers()
-        self.metadata.create_all()
+        self.metadata.create_all(self.db)
         self.session = create_session()
 
     def makeConnectionPath(self):
@@ -46,8 +50,8 @@ class SqlPlugin:
         """
         Initialize all SQLalchemy mappers needed for the dyngroups database
         """
-        self.sqlDatumSave = Table("SqlDatumSave", self.metadata, autoload=True)
-        mapper(SqlDatumSave, self.sqlDatumSave)
+        self.sqlDatumSave = Table("SqlDatumSave", self.metadata, autoload_with=self.db)
+        mapper_registry.map_imperatively(SqlDatumSave, self.sqlDatumSave)
 
     def hasValue(self, key, user=None):
         datum = (

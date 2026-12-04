@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from pulse2.database.inventory import Inventory
-from sqlalchemy.orm import create_session
+from mmc.database.sqlalchemy_session import create_session
 
 NB_DB_CONN_TRY = 2
 

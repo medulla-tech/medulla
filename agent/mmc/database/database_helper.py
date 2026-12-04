@@ -19,7 +19,7 @@ from mmc.database.sqlalchemy_tests import (
     MAX_VERSION,
     CUR_VERSION,
 )
-from sqlalchemy import func
+from sqlalchemy import func, text
 from sqlalchemy.orm import sessionmaker, Query
 from sqlalchemy.exc import NoSuchTableError
 
@@ -99,7 +99,8 @@ class DatabaseHelper(Singleton):
         try:
             if self.db is not None:
                 if hasattr(self, "version") or hasattr(self, "Version"):
-                    return self.version.select().execute().fetchone()[0]
+                    with self.db.connect() as conn:
+                        return conn.execute(self.version.select()).fetchone()[0]
                 else:
                     return True
             return False
@@ -175,10 +176,17 @@ class DatabaseHelper(Singleton):
             return False
         return True
 
+    def _first_value(self, sql):
+        """Return the first column of the first row of a raw SQL query."""
+        with self.db.connect() as conn:
+            row = conn.execute(text(sql)).fetchone()
+            return list(row._mapping.values())[0]
+
     @property
     def db_version(self):
-        result = self.db.execute("SELECT * FROM version limit 1;")
-        self.version = [element.Number for element in result][0]
+        with self.db.connect() as conn:
+            result = conn.execute(text("SELECT * FROM version limit 1;"))
+            self.version = [element.Number for element in result][0]
         return self.version
 
     # Session decorator to create and close session automatically

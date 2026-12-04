@@ -12,7 +12,7 @@ import logging
 # SqlAlchemy
 from sqlalchemy import and_, or_, asc, select, func
 from sqlalchemy.orm import aliased
-from sqlalchemy.orm import create_session
+from mmc.database.sqlalchemy_session import create_session
 from sqlalchemy.orm.exc import MultipleResultsFound, NoResultFound
 
 # MMC modules
@@ -221,8 +221,8 @@ class DyngroupDatabase(pulse2.database.dyngroup.DyngroupDatabase):
         ie : you will see only the group you can have access!
         """
         group = self.__getGroupInSessionFirstStep(ctx, session, ro)
-        if re.search("\*", name):
-            name = re.sub("\*", "%", name)
+        if re.search(r"\*", name):
+            name = re.sub(r"\*", "%", name)
             group = group.filter(self.groups.c.name.like(name))
         else:
             group = group.filter(self.groups.c.name == name).first()
@@ -1045,11 +1045,13 @@ class DyngroupDatabase(pulse2.database.dyngroup.DyngroupDatabase):
         uuids = [x["uuid"] for x in list(uuids.values())]
         # Delete the selected machines from the Results table
         connection.execute(
-            resultTable.delete(
+            resultTable.delete().where(
                 and_(
                     resultTable.c.FK_groups == group.id,
                     resultTable.c.FK_machines.in_(
-                        select([self.machines.c.id], self.machines.c.uuid.in_(uuids))
+                        select(self.machines.c.id).where(
+                            self.machines.c.uuid.in_(uuids)
+                        )
                     ),
                 )
             )

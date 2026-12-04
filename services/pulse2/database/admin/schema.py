@@ -7,7 +7,7 @@ from sqlalchemy import (
     String,
     Integer,
 )
-from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import declarative_base
 from mmc.database.database_helper import DBObj
 
 Base = declarative_base()

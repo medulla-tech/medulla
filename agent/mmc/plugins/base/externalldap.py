@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: 2016-2023 Siveo <support@siveo.net>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-import imp
+import importlib.util
 import os
 import xmlrpc.client
 from configparser import NoOptionError
@@ -325,8 +325,10 @@ class ExternalLdapProvisioner(ProvisionerI):
                             os.path.dirname(__file__), "provisioning_plugins"
                         )
                         try:
-                            f, p, d = imp.find_module(plugin, [searchpath])
-                            mod = imp.load_module(plugin, f, p, d)
+                            plugin_path = os.path.join(searchpath, plugin + ".py")
+                            spec = importlib.util.spec_from_file_location(plugin, plugin_path)
+                            mod = importlib.util.module_from_spec(spec)
+                            spec.loader.exec_module(mod)
                             klass = mod.PluginEntities
                             found = klass().get(authtoken)
                             if found:

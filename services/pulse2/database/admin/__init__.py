@@ -20,6 +20,7 @@ from typing import List, Dict, Any
 import logging
 import json
 import re
+from mmc.database.sqlalchemy_session import bind_metadata
 
 logger = logging.getLogger()
 
@@ -77,9 +78,10 @@ class AdminDatabase(DatabaseHelper):
 
         try:
             # Prepare metadata and automap base for SQLAlchemy
-            self.metadata = MetaData(self.db)
+            self.metadata = MetaData()
+            bind_metadata(self.metadata, self.db)
             Base = automap_base()
-            Base.prepare(self.db, reflect=True)
+            Base.prepare(autoload_with=self.db)
         except Exception as e:
             logger.error(f"Failed to prepare automap base: {e}")
             return False
@@ -111,12 +113,13 @@ class AdminDatabase(DatabaseHelper):
             return False
 
         # Create all tables defined in metadata
-        self.metadata.create_all()
+        self.metadata.create_all(self.db)
         self.is_activated = True
 
         # Execute a sample query to check the database connection
-        result = self.db.execute("SELECT * FROM admin.version LIMIT 1;")
-        re = [element.Number for element in result]
+        with self.db.connect() as conn:
+            result = conn.execute(text("SELECT * FROM admin.version LIMIT 1;"))
+            re = [element.Number for element in result]
         return True
 
     def initMappers(self):

@@ -14,9 +14,9 @@ from sqlalchemy import (
     distinct,
     Table,
 )
-from sqlalchemy.orm import create_session, mapper, relation
+from sqlalchemy.orm import relationship
 from sqlalchemy.exc import DBAPIError
-from sqlalchemy import update
+from sqlalchemy import update, text
 from sqlalchemy.ext.automap import automap_base
 
 from datetime import date, datetime, timedelta
@@ -29,6 +29,7 @@ from mmc.database.database_helper import DatabaseHelper
 import logging
 import json
 import time
+from mmc.database.sqlalchemy_session import bind_metadata
 
 
 class UrbackupDatabase(DatabaseHelper):
@@ -52,10 +53,11 @@ class UrbackupDatabase(DatabaseHelper):
         )
         if not self.db_check():
             return False
-        self.metadata = MetaData(self.db)
+        self.metadata = MetaData()
+        bind_metadata(self.metadata, self.db)
 
         Base = automap_base()
-        Base.prepare(self.db, reflect=True)
+        Base.prepare(autoload_with=self.db)
 
         # Only federated tables (beginning by local_) are automatically mapped
         # If needed, excludes tables from this list
@@ -70,10 +72,11 @@ class UrbackupDatabase(DatabaseHelper):
         if not self.initMappersCatchException():
             self.session = None
             return False
-        self.metadata.create_all()
+        self.metadata.create_all(self.db)
         self.is_activated = True
-        result = self.db.execute("SELECT * FROM urbackup.version limit 1;")
-        re = [element.Number for element in result]
+        with self.db.connect() as conn:
+            result = conn.execute(text("SELECT * FROM urbackup.version limit 1;"))
+            re = [element.Number for element in result]
         return True
 
     def initMappers(self):
@@ -102,7 +105,7 @@ class UrbackupDatabase(DatabaseHelper):
         try:
             sql="""SELECT state FROM urbackup.client_state WHERE client_id = '%s';"""%(client_id)
 
-            resultquery = session.execute(sql)
+            resultquery = session.execute(text(sql))
             session.commit()
             session.flush()
 
@@ -119,7 +122,7 @@ class UrbackupDatabase(DatabaseHelper):
         try:
             sql="""UPDATE client_state SET state = '%s' WHERE client_id = '%s';"""%(state, client_id)
 
-            session.execute(sql)
+            session.execute(text(sql))
             session.commit()
             session.flush()
 
@@ -135,7 +138,7 @@ class UrbackupDatabase(DatabaseHelper):
         try:
             sql="""INSERT INTO client_state VALUES ('%s', '1', '%s');"""%(client_id, authkey)
 
-            session.execute(sql)
+            session.execute(text(sql))
             session.commit()
             session.flush()
             
@@ -151,12 +154,12 @@ class UrbackupDatabase(DatabaseHelper):
         try:
             sql="""SELECT id, jid, enabled FROM xmppmaster.machines WHERE jid = '%s';"""%(jid)
 
-            resultquery = session.execute(sql)
+            resultquery = session.execute(text(sql))
             session.commit()
             session.flush()
             
             result = [{column: value for column,
-                value in rowproxy.items()}
+                value in rowproxy._mapping.items()}
                         for rowproxy in resultquery]
             
         except Exception as e:
@@ -169,12 +172,12 @@ class UrbackupDatabase(DatabaseHelper):
         try:
             sql="""INSERT INTO all_logs (`msg`, `time`) VALUES ('%s', '%s');"""%(msg, time)
 
-            resultquery = session.execute(sql)
+            resultquery = session.execute(text(sql))
             session.commit()
             session.flush()
             
             result = [{column: value for column,
-                value in rowproxy.items()}
+                value in rowproxy._mapping.items()}
                         for rowproxy in resultquery]
             
             return True
@@ -195,7 +198,7 @@ class UrbackupDatabase(DatabaseHelper):
             
             sql="""SELECT msg, time FROM all_logs;"""
 
-            resultquery = session.execute(sql)
+            resultquery = session.execute(text(sql))
             session.commit()
             session.flush()
             

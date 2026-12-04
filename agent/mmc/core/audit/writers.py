@@ -17,7 +17,8 @@ import pwd
 import threading
 
 # SqlAlchemy
-from sqlalchemy.orm import create_session, mapper, relation
+from sqlalchemy.orm import registry, relationship
+from mmc.database.sqlalchemy_session import bind_metadata, create_session
 from sqlalchemy import (
     Table,
     Column,
@@ -30,6 +31,7 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     MetaData,
     create_engine,
+    inspect,
 )
 
 from mmc.core.audit.classes import (
@@ -50,6 +52,8 @@ from mmc.core.audit.record import AuditRecordDB
 from mmc.core.audit.readers import AuditReaderDB
 from mmc.core.audit.writernull import AuditWriterI
 from mmc.support.mmctools import Singleton
+
+mapper_registry = registry()
 
 
 class AuditWriterDB(Singleton, AuditWriterI):
@@ -82,13 +86,14 @@ class AuditWriterDB(Singleton, AuditWriterI):
         dburl = f"{self.config.auditdbdriver}://{self.config.auditdbuser}:{self.config.auditdbpassword}@{self.config.auditdbhost}:{str(self.config.auditdbport)}/{self.config.auditdbname}"
         if self.config.auditdbdriver == "mysql":
             dburl += "?charset=utf8&use_unicode=0"
-            dboptions = {"pool_recycle": 3600, "convert_unicode": True}
+            dboptions = {"pool_recycle": 3600}
         db = create_engine(dburl, **dboptions)
+        self.db = db
 
         self.metadata = MetaData()
-        self.metadata.bind = db
+        bind_metadata(self.metadata, db)
         self._initTableVersion()
-        mapper(Version, self.version_table)
+        mapper_registry.map_imperatively(Version, self.version_table)
 
     def init(self, driver, user, passwd, host, port, name):
         """
@@ -175,7 +180,7 @@ class AuditWriterDB(Singleton, AuditWriterI):
             self._initTables(version)
             self._initMappers(version)
             self.logger.info("Dropping audit tables as requested")
-            self.metadata.drop_all()
+            self.metadata.drop_all(self.db)
             self.logger.info("Done")
         elif op == "create":
             if self.config.auditdbdriver == "mysql":
@@ -205,7 +210,7 @@ class AuditWriterDB(Singleton, AuditWriterI):
             )
             self._initTables()
             self._initMappers()
-            self.metadata.create_all()
+            self.metadata.create_all(self.db)
             self._populateTables()
             self._updateDatabaseVersion()
             self.logger.info("Done")
@@ -384,7 +389,7 @@ class AuditWriterDB(Singleton, AuditWriterI):
         """
         Return true if the audit database exists, i.e. the version table exists
         """
-        return self.version_table.exists()
+        return inspect(self.db).has_table(self.version_table.name)
 
     def getCurrentVersion(self):
         """
@@ -632,26 +637,26 @@ class AuditWriterDB(Singleton, AuditWriterI):
         """
         Init all mappers for audit database version 2
         """
-        mapper(Event, self.event_table)
-        mapper(Module, self.module_table)
-        mapper(Source, self.source_table)
-        mapper(Initiator, self.initiator_table)
-        mapper(Type, self.type_table)
-        mapper(Object, self.object_table)
-        mapper(Object_Log, self.object_log_table)
-        mapper(Current_Value, self.current_value_table)
-        mapper(Previous_Value, self.previous_value_table)
-        mapper(
+        mapper_registry.map_imperatively(Event, self.event_table)
+        mapper_registry.map_imperatively(Module, self.module_table)
+        mapper_registry.map_imperatively(Source, self.source_table)
+        mapper_registry.map_imperatively(Initiator, self.initiator_table)
+        mapper_registry.map_imperatively(Type, self.type_table)
+        mapper_registry.map_imperatively(Object, self.object_table)
+        mapper_registry.map_imperatively(Object_Log, self.object_log_table)
+        mapper_registry.map_imperatively(Current_Value, self.current_value_table)
+        mapper_registry.map_imperatively(Previous_Value, self.previous_value_table)
+        mapper_registry.map_imperatively(
             Record,
             self.record_table,
             properties={
-                "param_log": relation(Parameters, backref="parameters"),
-                "obj_log": relation(
+                "param_log": relationship(Parameters, backref="parameters"),
+                "obj_log": relationship(
                     Object, secondary=self.object_log_table, lazy=False
                 ),
             },
         )
-        mapper(Parameters, self.param_table)
+        mapper_registry.map_imperatively(Parameters, self.param_table)
 
     # The SA mapper for PostgreSQL is the same than MySQL
     _initMapperspostgresV2 = _initMappersmysqlV2

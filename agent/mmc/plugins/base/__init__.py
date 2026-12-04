@@ -11,7 +11,7 @@ Contains the base plugin for the MMC agent.
 
 import base64
 import copy
-import crypt
+from mmc.support.unixcrypt import crypt
 import hashlib
 import inspect
 import logging
@@ -1030,7 +1030,7 @@ class LdapUserGroupControl:
         length = 2 if method == "crypt" else 20
         ret = ""
         for _ in range(length):
-            ret = ret + random.choice(string.letters + string.digits)
+            ret = ret + random.choice(string.ascii_letters + string.digits)
         return ret
 
     def _generatePassword(self, password, scheme=None):
@@ -1057,10 +1057,11 @@ class LdapUserGroupControl:
             password = password.data.decode("utf-8")
         salt = self._getSalt(scheme)
         if scheme == "crypt":
-            return "{crypt}" + crypt.crypt(password, salt)
-        ctx = _digest(password)
+            return "{crypt}" + crypt(password, salt)
+        salt = salt.encode("utf-8")
+        ctx = _digest(password.encode("utf-8"))
         ctx.update(salt)
-        return "{SSHA}" + base64.encodestring(ctx.digest() + salt)
+        return "{SSHA}" + base64.b64encode(ctx.digest() + salt).decode("ascii")
 
     def _setDefaultConfig(self):
         """
@@ -1989,7 +1990,7 @@ class LdapUserGroupControl:
     def delGroup(self, group):
         r"""
         Remove a group
-        /!\ baseGroupsDN based on INI file
+        /!\\ baseGroupsDN based on INI file
 
         @param group: group name (not full LDAP path)
         @type group: str
