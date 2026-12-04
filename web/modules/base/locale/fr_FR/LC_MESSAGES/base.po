@@ -691,14 +691,6 @@ msgstr "Afficher le résultat"
 msgid "Trouble to get the distant plugins"
 msgstr "Echec de récupération des plugins distants"
 
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:362
-msgid "cluster list"
-msgstr "Liste des clusters"
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:363
-msgid "cluster nb ars"
-msgstr "nb d'ars du cluster"
-
 #: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:364
 msgid "machine"
 msgstr "machine"

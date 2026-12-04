@@ -357,8 +357,11 @@ if (in_array("xmppmaster", $_SESSION["supportModList"] ?? [])) {
 }
 
 $n->addActionItemArray($action_delete);
-$n->addActionItem(new ActionItem(_T("Csv export", "dyngroup"),
-    "csv", "csv", "computer", "base", "computers"));
+if (in_array("glpi", $_SESSION["modulesList"])) {
+    // Custom inventory export (choose the inventory sections)
+    $n->addActionItem(new ActionPopupItem(_T("Csv export", "dyngroup"),
+        "inventory_export", "csv", "computer", "base", "computers", null, 600));
+}
 
 $n->display();
 

@@ -305,7 +305,6 @@ declare -a Serviceeinclude=(
     "php8.2-fpm.service"
     "apache-htcacheclean.service"
     "apache2.service"
-    "syncthing@syncthing-depl.service"
     "syncthing@syncthing.service"
     "ssh.service"
     "slapd.service"

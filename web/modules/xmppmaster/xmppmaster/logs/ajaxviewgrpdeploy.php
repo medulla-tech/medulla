@@ -82,10 +82,6 @@ function installrefresh()
 // The deployment is a convergence
 $isconvergence = is_commands_convergence_type($cmd_id);
 
-
-// Get syncthing stats for this deployment
-$statsyncthing  = xmlrpc_stat_syncthing_transfert($_GET['gid'], $_GET['cmd_id']);
-
 // get contrainte group
 $tab = xmlrpc_get_conrainte_slot_deployment_commands([$cmd_id]);
 $contrainte  = $tab[$cmd_id] ?? "";
@@ -225,9 +221,6 @@ if (gettype($end_date) == "integer" && $timestampnow > $end_date) {
     $end_deploy = true;
 }
 
-// This command gets associated group of cmd_id
-$syncthing_enabled = ($statsyncthing['package'] == "") ? false : true;
-
 echo "<table class='listinfos deploy-info-table' cellspacing='0' cellpadding='5' border='1'>";
 echo "<thead>";
 echo "<tr>";
@@ -247,7 +240,6 @@ echo '<td>'._T("Creator", "xmppmaster").'</td>';
 if($isconvergence != 0) {
     echo '<td>'._T("Convergence", "xmppmaster").'</td>';
 }
-echo '<td>'._T("Syncthing enabled", "xmppmaster").'</td>';
 echo '<td>'._T("Progress", "xmppmaster").'</td>';
 echo "</tr>";
 echo "</thead>";
@@ -265,9 +257,6 @@ echo '<td>'.$creator_user.'</td>';
 if($isconvergence != 0) {
     echo "<td><img class='icon-inline' src='img/other/convergence.svg'/></td>";
 }
-
-
-echo ($syncthing_enabled) ? '<td>'._T("Yes", "xmppmaster").'</td>' : '<td>'._T("No", "xmppmaster").'</td>';
 echo '<td>';
 echo '<div class="bars">';
 echo'<span class="deploy-progress-text">Deployment '.$evolution.'%</span>';
@@ -278,100 +267,6 @@ echo '</td>';
 echo "</tr>";
 echo "</tbody>";
 echo '</table>';
-
-if ($statsyncthing['package'] != "") {
-    echo '<h2>'._T("Syncthing Detail", "xmppmaster").'</h2>';
-    //NEW
-    echo "<table class='listinfos' cellspacing='0' cellpadding='5' border='1'>";
-    echo "<thead>";
-    echo '<tr>';
-    echo '<td>'. _T("Share name", "xmppmaster"). '</td>';
-    echo '<td>'. _T("Number of participants", "xmppmaster"). '</td>';
-    echo '<td>'. _T("Transfer progress", "xmppmaster"). '</td>';
-    echo '<td>'. _T("Detail", "xmppmaster").'</td>';
-    echo '</tr>';
-    echo '</thead>';
-
-
-    echo '<tbody>';
-    echo '<tr>';
-    echo '<td>'.$statsyncthing['package'].'</td>';
-    echo '<td>'.$statsyncthing['nbmachine'].'</td>';
-    echo '<td>'.$statsyncthing['progresstransfert'].' %</td>';
-    echo '<td><input id="buttontogglesyncthing" class="btn btn-primary" type="button" value="'._T('Show Transfer', 'xmppmaster').'"> <input id="buttonrefreshsyncthing" class="btn btn-primary" type="button" value="'._T('refresh View', 'xmppmaster').'"></td>';
-    echo '</tr>';
-
-    foreach ($statsyncthing['distibution']['data_dist'] as $arrayval) {
-        echo "<tr>";
-        echo '<td></td>';
-        echo '<td>'.$arrayval[1].'</td>';
-        echo '<td>'.$arrayval[0].'%</td>';
-        echo '<td></td>';
-        echo "</tr>";
-    }
-    echo '</tbody>';
-    echo '</table>';
-
-
-    //OLD
-    echo "<div class='w-full'>";
-    echo "<div>";
-    echo "<div id='tablesyncthing'>";
-    ?>
-    <table id="tablelog" width="100%" border="1" cellspacing="0" cellpadding="1" class="listinfos">
-            <thead>
-                <tr>
-                    <th class="syncthing-col-cluster"><?php echo _('cluster list'); ?></th>
-                    <th class="syncthing-col-small"><?php echo _('cluster nb ars'); ?></th>
-                    <th class="syncthing-col-small"><?php echo _('machine'); ?></th>
-                    <th class="syncthing-col-small"><?php echo _('progress'); ?></th>
-                    <th class="syncthing-col-small"><?php echo _('start'); ?></th>
-                    <th class="syncthing-col-small"><?php echo _('end'); ?></th>
-                </tr>
-            </thead>
-        </table>
-<?php
-        echo "</div>";
-    echo "</div>";
-    echo '</div>';
-}//End syncthing
-?>
-
-<script type="text/javascript">
-function searchlogs(url){
-  jQuery('#tablelog').DataTable({
-    'retrieve': true,
-    "iDisplayLength": 5,
-    "dom": 'rt<"bottom"fp><"clear">',
-    'order': [[ 0, "desc" ]]
-  })
-  .ajax.url(url)
-  .load();
-}
-
-jQuery(function(){
-    searchlogs("modules/xmppmaster/xmppmaster/ajaxsyncthingmachineless.php?grp=<?php echo $_GET['gid']; ?>&cmd=<?php echo $cmd_id ?>")
-} );
-
-jQuery( "#tablesyncthing" ).hide();
-
-jQuery( "#buttonrefreshsyncthing" ).click(function() {
-    document.location.reload();
-});
-
-jQuery( "#buttontogglesyncthing" ).click(function() {
-    jQuery( "#tablesyncthing" ).toggle();
-
-    if(jQuery('#tablesyncthing').is(':visible')){
-      jQuery( "#buttontogglesyncthing" ).val("Hide Transfer");
-    }
-    else{
-      jQuery( "#buttontogglesyncthing" ).val("Show Transfer");
-    }
-});
-</script>
-
-<?php
 
 
 $_GET['id'] = isset($_GET['id']) ? $_GET['id'] : "";

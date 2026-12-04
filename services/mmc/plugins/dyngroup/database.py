@@ -1318,6 +1318,69 @@ class DyngroupDatabase(pulse2.database.dyngroup.DyngroupDatabase):
             ret += [line.deployGroupId, line.doneGroupId]
         return ret
 
+    @staticmethod
+    def _rewrite_convergence_request(request, vendor, software, version):
+        """
+        Replace the software criterion of a convergence group request.
+        Returns None when the request holds anything but one software sub-request.
+        """
+        if any(isinstance(value, (list, dict)) for value in (vendor, software, version)):
+            return None
+        values = ", ".join(
+            str(value).replace(",", "*") if value else "*"
+            for value in (vendor, software, version)
+        )
+        subs = request.split("||")
+        found = [
+            (index, match)
+            for index, match in enumerate(
+                re.match(r"^(\d+==[^=]+::[^=]+==>).*<$", sub, re.DOTALL) for sub in subs
+            )
+            if match
+        ]
+        if len(found) != 1:
+            return None
+        index, match = found[0]
+        subs[index] = "%s%s<" % (match.group(1), values)
+        return "||".join(subs)
+
+    @DatabaseHelper._sessionm
+    def update_convergence_groups_request(
+        self, session, package_id, vendor, software, version
+    ):
+        """
+        Set the software criterion of the deploy and done groups of every
+        convergence on this package. Returns the number of groups modified.
+        """
+        group_ids = []
+        for line in session.query(Convergence).filter_by(packageUUID=package_id):
+            group_ids += [line.deployGroupId, line.doneGroupId]
+        if not group_ids:
+            return 0
+
+        updated = 0
+        try:
+            for group in session.query(Groups).filter(Groups.id.in_(group_ids)):
+                as_bytes = isinstance(group.query, bytes)
+                current = group.query.decode("utf-8") if as_bytes else group.query
+                request = self._rewrite_convergence_request(
+                    current or "", vendor, software, version
+                )
+                if request is None:
+                    self.logger.warning(
+                        "Convergence group %s (package %s): request left untouched: %s"
+                        % (group.id, package_id, current)
+                    )
+                elif request != current:
+                    group.query = request.encode("utf-8") if as_bytes else request
+                    updated += 1
+            if updated:
+                session.commit()
+        except Exception:
+            session.rollback()
+            raise
+        return updated
+
     @DatabaseHelper._sessionm
     def get_convergence_command_id(self, session, gid, package_id):
         query = (

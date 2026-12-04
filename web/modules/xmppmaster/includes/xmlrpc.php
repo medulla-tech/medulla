@@ -133,11 +133,6 @@ function xmlrpc_updateName_Qa_custom_command($login, $os, $namecmd, $customcmd, 
     return xmlCall("xmppmaster.updateName_Qa_custom_command", array($login, $os, $namecmd, $customcmd, $description, $old_namecmd));
 }
 
-function xmlrpc_syncthingmachineless($grp, $cmd)
-{
-    return xmlCall("xmppmaster.syncthingmachineless", array($grp, $cmd));
-}
-
 function xmlrpc_getLogxmpp($start_date = "", $end_date = "", $type = "", $action = "", $module = "", $user = "", $how = "", $who = "", $why = "", $headercolumn = "")
 {
     return xmlCall("xmppmaster.getLogxmpp", array($start_date, $end_date, $type, $action, $module, $user, $how, $who, $why, $headercolumn));
@@ -224,7 +219,6 @@ function xmlrpc_addlogincommand(
     $rebootrequired = 0,
     $shutdownrequired = 0,
     $limit_rate_ko = 0,
-    $syncthing = 0,
     $params = array()
 ) {
 
@@ -248,7 +242,6 @@ function xmlrpc_addlogincommand(
                                                         $rebootrequired,
                                                         $shutdownrequired,
                                                         $limit_rate_ko,
-                                                        $syncthing,
                                                         $params));
 }
 
@@ -263,7 +256,6 @@ function xmlrpc_update_login_command(
     $rebootrequired = 0,
     $shutdownrequired = 0,
     $limit_rate_ko = 0,
-    $syncthing = 0,
     $params = array()
 ) {
 
@@ -287,7 +279,6 @@ function xmlrpc_update_login_command(
                                                         $rebootrequired,
                                                         $shutdownrequired,
                                                         $limit_rate_ko,
-                                                        $syncthing,
                                                         $params));
 }
 
@@ -353,14 +344,6 @@ function xmlrpc_getstatdeploy_from_command_id_and_title_for_convergence($command
 function xmlrpc_getdeployment($command_id, $filter = "", $start, $limit)
 {
     return xmlCall("xmppmaster.getdeployment", array($command_id, $filter, $start, $limit));
-}
-
-function xmlrpc_stat_syncthing_transfert($group_id, $command_id)
-{
-    return xmlCall(
-        "xmppmaster.stat_syncthing_transfert",
-        array($group_id, $command_id)
-    );
 }
 
 function xmlrpc_getstatdeployfromcommandidstartdate($command_id, $date)

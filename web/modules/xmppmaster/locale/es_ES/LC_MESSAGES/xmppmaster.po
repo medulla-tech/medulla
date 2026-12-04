@@ -1243,10 +1243,6 @@ msgstr "ranura de restricción"
 msgid "End Date"
 msgstr "Fecha final"
 
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:290
-msgid "Syncthing enabled"
-msgstr "Sincronización activada"
-
 #: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:291
 msgid "Progress"
 msgstr "Progreso"
@@ -1259,43 +1255,11 @@ msgstr "Sí"
 msgid "No"
 msgstr "No"
 
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:321
-msgid "Syncthing Detail"
-msgstr "Sincronización Detalle"
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:326
-msgid "Share name"
-msgstr "Compartir nombre"
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:327
-msgid "Number of participants"
-msgstr "Número de participantes"
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:328
-msgid "Transfer progress"
-msgstr "Progreso de la transferencia"
-
 #: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:329
 #: modules/xmppmaster/xmppmaster/monitoring/ajaxalertshistory.php:28
 #: modules/xmppmaster/xmppmaster/monitoring/ajaxalerts.php:38
 msgid "Detail"
 msgstr "Detalle"
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:339
-msgid "Show Transfer"
-msgstr "Mostrar transferencia"
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:339
-msgid "refresh View"
-msgstr "refrescar Ver"
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:362
-msgid "cluster list"
-msgstr "lista de grupos"
-
-#: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:363
-msgid "cluster nb ars"
-msgstr "grupo nb ars"
 
 #: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:364
 msgid "machine"
@@ -2003,10 +1967,6 @@ msgstr "Lista de ordenadores desplegados por equipo"
 #: modules/xmppmaster/infoPackage.inc.php:365
 msgid "List of not launched deployments"
 msgstr "Lista de despliegues no lanzados"
-
-#: modules/xmppmaster/infoPackage.inc.php:370
-msgid "Transfert syncthing list no transfered"
-msgstr "Transferir lista de sincronización no transferida"
 
 #: modules/xmppmaster/infoPackage.inc.php:375
 msgid "Switch Relay"

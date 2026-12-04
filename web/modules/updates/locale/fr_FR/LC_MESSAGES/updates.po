@@ -139,10 +139,6 @@ msgstr "Déploiement différé"
 msgid "Deployment Spooled"
 msgstr "Déploiement en file d'attente"
 
-#: modules/updates/includes/html.inc.php:474
-msgid "Deployment Syncthing"
-msgstr "Déploiement via Syncthing"
-
 #: modules/updates/includes/html.inc.php:475
 msgid "Deploy Task Scheduled"
 msgstr "Déploiement planifié"
