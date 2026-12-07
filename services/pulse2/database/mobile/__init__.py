@@ -556,12 +556,12 @@ class MobileDatabase(DatabaseHelper):
             logging.getLogger().info(f"HMDM Users API response type: {type(data)}")
             # Handle both list and dict responses
             if isinstance(data, list):
-                return data
+                return self._sanitize_for_xmlrpc(data)
             elif isinstance(data, dict):
                 # Try 'data' key first, then 'users', then return empty
                 users = data.get('data', data.get('users', []))
                 logging.getLogger().info(f"Extracted {len(users) if isinstance(users, list) else 0} users from dict response")
-                return users if isinstance(users, list) else []
+                return self._sanitize_for_xmlrpc(users) if isinstance(users, list) else []
             return []
         except Exception as e:
             logging.getLogger().error(f"Error fetching HMDM users from {url}: {e}")
