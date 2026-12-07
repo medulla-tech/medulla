@@ -1399,10 +1399,6 @@ mkdir -p %buildroot%_sysconfdir/httpd/conf.d/
 cp -fv %buildroot%_datadir/mmc/conf/apache/pulse.conf %buildroot%_sysconfdir/httpd/conf.d/
 
 
-cp services/contrib/glpi-92.sql %buildroot%_datadir/doc/pulse2/contrib/
-cp services/contrib/glpi-94.sql %buildroot%_datadir/doc/pulse2/contrib/
-cp services/contrib/glpi-95.sql %buildroot%_datadir/doc/pulse2/contrib/
-
 rm -f %buildroot%python3_sitelib/pulse2/apis/clients/mirror.py
 mv %buildroot%python3_sitelib/pulse2/apis/clients/mirror1.py %buildroot%python3_sitelib/pulse2/apis/clients/mirror.py
 
