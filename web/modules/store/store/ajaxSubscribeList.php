@@ -79,12 +79,11 @@ $deployAction = new StoreDeployAction(_T("Deploy", "store"), "deploy", "install"
 $unsubAction = new StoreUnsubAction(_T("Unsubscribe", "store"), "unsubscribe", "ban", "", "store", "store");
 
 foreach ($pageProducts as $prod) {
-    $names[] = "<img style='position:relative; top: 5px;' src='img/other/package.svg' width='25' height='25'/> " .
-               htmlspecialchars($prod['name']);
+    $names[] = store_software_cell($prod['name']);
     $vendors[] = htmlspecialchars($prod['vendor'] !== '' ? $prod['vendor'] : '-');
     $descriptions[] = htmlspecialchars($prod['short_desc'] !== '' ? $prod['short_desc'] : '-');
     $categories[] = htmlspecialchars($prod['category'] !== '' ? $prod['category'] : '-');
-    $versions[] = store_product_version($prod);
+    $versions[] = store_product_version($prod, $catalogOs);
 
     $osList[] = store_os_badges($prod['os'], $catalogOs);
 
