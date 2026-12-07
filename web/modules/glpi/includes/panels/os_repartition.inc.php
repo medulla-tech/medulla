@@ -44,8 +44,15 @@ class os_repartitionPanel extends Panel {
     $uninventorized_text = _T("Uninventoried Machines", "dashboard");
     $uninventorized = get_computer_count_for_dashboard()['total_uninventoried'];
 
-    // Sort by count descending
-    usort($pcs, function($a, $b) { return $b['count'] - $a['count']; });
+    $isUnknownOs = function($os) { return stripos($os, 'Unknown operating system') === 0; };
+
+    // Sort by count descending, unknown OS always last
+    usort($pcs, function($a, $b) use ($isUnknownOs) {
+        $ua = $isUnknownOs($a['os']);
+        $ub = $isUnknownOs($b['os']);
+        if ($ua !== $ub) return $ua <=> $ub;
+        return $b['count'] - $a['count'];
+    });
 
     // Group OS beyond top 5 into "Other" with tooltip grouped by family
     $maxDisplay = 5;
@@ -57,7 +64,8 @@ class os_repartitionPanel extends Panel {
         foreach ($rest as $r) {
             $otherCount += $r['count'];
             $os = $r['os'];
-            if (stripos($os, 'Windows') !== false) $family = 'Windows';
+            if ($isUnknownOs($os)) $family = '';
+            elseif (stripos($os, 'Windows') !== false) $family = 'Windows';
             elseif (stripos($os, 'macOS') !== false || stripos($os, 'OS X') !== false) $family = 'macOS';
             elseif (stripos($os, 'BSD') !== false) $family = 'BSD';
             elseif (stripos($os, 'Android') !== false) $family = 'Android';
@@ -67,7 +75,8 @@ class os_repartitionPanel extends Panel {
         }
         $tooltipHtml = '<table class="ttable">';
         foreach ($families as $familyName => $items) {
-            $tooltipHtml .= '<tr class="ttabletr tt-section"><td class="ttabletd" colspan="2">' . htmlspecialchars($familyName) . '</td></tr>';
+            // Unknown OS: no family title
+            if ($familyName !== '') $tooltipHtml .= '<tr class="ttabletr tt-section"><td class="ttabletd" colspan="2">' . htmlspecialchars($familyName) . '</td></tr>';
             foreach ($items as $item) {
                 $tooltipHtml .= '<tr class="ttabletr"><td class="ttabletd">' . htmlspecialchars($item['label']) . '</td><td class="ttabletd">: ' . $item['count'] . '</td></tr>';
             }

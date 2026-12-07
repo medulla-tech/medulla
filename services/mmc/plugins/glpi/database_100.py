@@ -2611,21 +2611,21 @@ class Glpi100(DyngroupDatabaseHelper):
 
             if displayList:
                 if "manufacturer" in self.config.summary:
-                    datas["manufacturer"] = manufacturer
+                    datas["manufacturer"] = manufacturer  # pylint: disable=used-before-assignment
                 if "model" in self.config.summary:
-                    datas["model"] = model
+                    datas["model"] = model  # pylint: disable=used-before-assignment
                 if "location" in self.config.summary:
-                    datas["location"] = location
+                    datas["location"] = location  # pylint: disable=used-before-assignment
                 if "entity" in self.config.summary:
-                    datas["entity"] = entity
+                    datas["entity"] = entity  # pylint: disable=used-before-assignment
                 if "state" in self.config.summary:
-                    datas["state"] = state
+                    datas["state"] = state  # pylint: disable=used-before-assignment
                 if "inventorynumber" in self.config.summary:
-                    datas["inventorynumber"] = inventorynumber
+                    datas["inventorynumber"] = inventorynumber  # pylint: disable=used-before-assignment
                 if "type" in self.config.summary:
                     datas["type"] = type
                 if "os" in self.config.summary:
-                    datas["os"] = oslocal
+                    datas["os"] = oslocal  # pylint: disable=used-before-assignment
                 if "owner" in self.config.summary:
                     datas["owner"] = owner_login
                 if "owner_firstname" in self.config.summary:
@@ -5014,7 +5014,7 @@ class Glpi100(DyngroupDatabaseHelper):
                 swname = swname[0]
             name = swname[0]
             version = swname[1]
-        return self.getMachineBySoftware(ctx, name, version, count=count)
+        return self.getMachineBySoftware(ctx, name, version, count=count)  # pylint: disable=possibly-used-before-assignment
 
     def getAllHostnames(self, ctx, filt=""):
         """
@@ -6161,7 +6161,7 @@ class Glpi100(DyngroupDatabaseHelper):
 
         return (ret_ifmac, ret_ifaddr, ret_netmask, ret_domain, ret_networkUuids)
 
-    def dict2obj(d):
+    def dict2obj(d):  # pylint: disable=no-self-argument
         """
         Get a dictionnary and return an object
         """
@@ -6178,7 +6178,7 @@ class Glpi100(DyngroupDatabaseHelper):
         ret_gw = []
         ret_nogw = []
         for m in machine_network:
-            m = self.dict2obj(m)
+            m = self.dict2obj(m)  # pylint: disable=too-many-function-args
             if same_network(m.ifaddr, m.gateway, m.netmask):
                 ret_gw.append(m.ifaddr)
             else:
@@ -7516,7 +7516,11 @@ class Glpi100(DyngroupDatabaseHelper):
                 machine["version"] = ".".join(machine["version"])
 
             else:
-                pass
+                # Other systems: name up to its version, version up to "("
+                name = re.split(r"(?:^|\s)(?=[\d(])", machine["os"])[0].strip()
+                machine["os"] = name or machine["os"]
+                if machine["version"]:
+                    machine["version"] = machine["version"].split("(")[0].strip()
 
             final_list = _add_element(machine, final_list)
         return final_list
@@ -8061,7 +8065,7 @@ class Glpi100(DyngroupDatabaseHelper):
         return token
 
     @DatabaseHelper._sessionm
-    def get_user_identifier(self, session, id_user: int) -> str | None:
+    def get_user_identifier(self, session, id_user: int) -> str | None:  # pylint: disable=unsupported-binary-operation
         row = session.execute(
             text("SELECT name FROM glpi_users WHERE id = :id_user"),
             {"id_user": id_user}
@@ -8072,10 +8076,10 @@ class Glpi100(DyngroupDatabaseHelper):
     def get_user_profile_email(self,
                                session,
                                id_user: int,
-                               id_profile: int | None = None,
-                               id_entity: int | None = None,
-                               is_active: int | None = None,
-                               filters: dict | None = None) -> dict:
+                               id_profile: int | None = None,  # pylint: disable=unsupported-binary-operation
+                               id_entity: int | None = None,  # pylint: disable=unsupported-binary-operation
+                               is_active: int | None = None,  # pylint: disable=unsupported-binary-operation
+                               filters: dict | None = None) -> dict:  # pylint: disable=unsupported-binary-operation
         """
         User information + most relevant profile/entity link.
         If Id_Profile and Id_entity are provided, we favor the exact match.
@@ -9687,11 +9691,11 @@ class Peripherals(DbTOA):
     pass
 
 
-class Computersviewitemsprinter(DbTOA):
+class Computersviewitemsprinter(DbTOA):  # pylint: disable=function-redefined
     pass
 
 
-class Computersviewitemsperipheral(DbTOA):
+class Computersviewitemsperipheral(DbTOA):  # pylint: disable=function-redefined
     pass
 
 
