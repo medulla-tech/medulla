@@ -986,13 +986,9 @@ This is the underlying service used by the MMC web interface.
 %attr(0640,root,root) %config(noreplace) %{_sysconfdir}/mmc/agent/keys/privkey.pem
 %attr(0644,root,root) %config(noreplace) %{_sysconfdir}/logrotate.d/mmc-agent
 %attr(0755,root,root) %{_sbindir}/mmc-agent
-%attr(0755,root,root) %{_sbindir}/mmc-add-schema
-%attr(0755,root,root) %{_bindir}/mmc-stats
 %attr(0750,root,root) %dir /var/log/mmc
 %attr(0750,root,root) %dir /var/lib/mmc
-%doc %{_mandir}/man1/mmc-add-schema.1.*
 %doc %{_mandir}/man1/mmc-agent.1.*
-%doc %{_mandir}/man1/mmc-stats.1.*
 %dir %{python3_sitelib}/mmc
 %{python3_sitelib}/mmc/agent.py*
 %{python3_sitelib}/mmc/utils.py*
@@ -1061,7 +1057,6 @@ sed -i 's!%%(basedn)s!%%(baseDN)s!g' %{_sysconfdir}/mmc/plugins/base.ini
 %defattr(-,root,root,0755)
 %attr(0755,root,root) %dir %{_sysconfdir}/mmc/plugins
 %attr(0640,root,root) %config(noreplace) %{_sysconfdir}/mmc/plugins/base.ini
-%attr(0755,root,root) %{_sbindir}/mds-report
 %dir %{python3_sitelib}/mmc
 %dir %{python3_sitelib}/mmc/plugins
 %{python3_sitelib}/mmc/plugins/base
