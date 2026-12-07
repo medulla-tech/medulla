@@ -986,19 +986,12 @@ This is the underlying service used by the MMC web interface.
 %attr(0640,root,root) %config(noreplace) %{_sysconfdir}/mmc/agent/keys/privkey.pem
 %attr(0644,root,root) %config(noreplace) %{_sysconfdir}/logrotate.d/mmc-agent
 %attr(0755,root,root) %{_sbindir}/mmc-agent
-%attr(0755,root,root) %{_sbindir}/mmc-add-schema
-%attr(0755,root,root) %{_bindir}/mmc-helper
-%attr(0755,root,root) %{_bindir}/mmc-stats
 %attr(0750,root,root) %dir /var/log/mmc
 %attr(0750,root,root) %dir /var/lib/mmc
-%doc %{_mandir}/man1/mmc-add-schema.1.*
 %doc %{_mandir}/man1/mmc-agent.1.*
-%doc %{_mandir}/man1/mmc-helper.1.*
-%doc %{_mandir}/man1/mmc-stats.1.*
 %dir %{python3_sitelib}/mmc
 %{python3_sitelib}/mmc/agent.py*
 %{python3_sitelib}/mmc/utils.py*
-%{_docdir}/pulse2/contrib/monit/mmc-agent
 %{_datadir}/mmc/providers.php
 
 #--------------------------------------------------------------------
@@ -1032,7 +1025,6 @@ modules.
 %dir %{python3_sitelib}/mmc/plugins
 %{python3_sitelib}/mmc/plugins/__init__.py*
 
-%{_docdir}/pulse2/contrib/audit
 
 #--------------------------------------------------------------------
 
@@ -1064,7 +1056,6 @@ sed -i 's!%%(basedn)s!%%(baseDN)s!g' %{_sysconfdir}/mmc/plugins/base.ini
 %defattr(-,root,root,0755)
 %attr(0755,root,root) %dir %{_sysconfdir}/mmc/plugins
 %attr(0640,root,root) %config(noreplace) %{_sysconfdir}/mmc/plugins/base.ini
-%attr(0755,root,root) %{_sbindir}/mds-report
 %dir %{python3_sitelib}/mmc
 %dir %{python3_sitelib}/mmc/plugins
 %{python3_sitelib}/mmc/plugins/base
@@ -1179,9 +1170,6 @@ Contains common tools needed by some plugins of mmc-agent package.
 %files -n python3-mmc-plugins-tools
 %defattr(-,root,root,0755)
 %dir %{_libdir}/mmc
-%dir %{_libdir}/mmc/backup-tools
-%{_libdir}/mmc/backup-tools/cdlist
-%{_libdir}/mmc/backup-tools/backup.sh
 
 #--------------------------------------------------------------------
 
@@ -1410,10 +1398,6 @@ cp services/systemd/pulse2-register-pxe.service %buildroot%_prefix/lib/systemd/s
 mkdir -p %buildroot%_sysconfdir/httpd/conf.d/
 cp -fv %buildroot%_datadir/mmc/conf/apache/pulse.conf %buildroot%_sysconfdir/httpd/conf.d/
 
-
-cp services/contrib/glpi-92.sql %buildroot%_datadir/doc/pulse2/contrib/
-cp services/contrib/glpi-94.sql %buildroot%_datadir/doc/pulse2/contrib/
-cp services/contrib/glpi-95.sql %buildroot%_datadir/doc/pulse2/contrib/
 
 rm -f %buildroot%python3_sitelib/pulse2/apis/clients/mirror.py
 mv %buildroot%python3_sitelib/pulse2/apis/clients/mirror1.py %buildroot%python3_sitelib/pulse2/apis/clients/mirror.py

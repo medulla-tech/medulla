@@ -22,10 +22,7 @@
 #
 contribdir = $(datadir)/doc/pulse2/contrib
 
-nobase_dist_contrib_DATA = audit/sql/install.sh \
-						  audit/sql/schema-2.sql \
-						  monit/mmc-agent \
-						  scripts/mmc-check-users-primary-group \
+nobase_dist_contrib_DATA = scripts/mmc-check-users-primary-group \
 						  scripts/usertoken-example \
 						  base/mmc.schema \
 						  base/mmc.ldif \

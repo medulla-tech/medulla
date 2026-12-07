@@ -20,7 +20,7 @@
 # Author(s):
 #   Jean Parpaillon <jparpaillon@mandriva.com>
 #
-pythonmodules = core core.audit core.signals core.tasks \
+pythonmodules = core core.signals core.tasks \
 				support support.apirest support.apirest.glpi client database \
 				plugins plugins.base plugins.dashboard
 

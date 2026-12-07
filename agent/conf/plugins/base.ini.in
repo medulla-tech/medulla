@@ -73,30 +73,10 @@ logfile = /var/log/ldap.log
 # password. The password encryption is done by the LDAP server.
 passwordscheme = passmod
 
-[backup-tools]
-# Path of the backup tools
-path = @libdir@/mmc/backup-tools
-# Where are put the archives
-destpath = /home/archives
-
 # Computer inventory plugin to use (Pulse 2 related option)
 # [computers]
 # method = glpi
 # method = inventory
-
-# Audit system configuration
-# If commented, the audit module will be disabled
-# [audit]
-# method = database
-# dbhost = localhost
-# MySQL and PostgreSQL backends are available
-# dbdriver = postgres
-# dbport = 5432
-# dbdriver = mysql
-# dbport = 3306
-# dbuser = audit
-# dbpassword = audit
-# dbname = audit
 
 # User authentication configuration
 #[authentication]

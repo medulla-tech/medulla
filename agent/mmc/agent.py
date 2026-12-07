@@ -39,7 +39,6 @@ from mmc.site import localstatedir
 from mmc.ssl import makeSSLContext
 from mmc.support.mmctools import Singleton
 from mmc.core.version import getMedullaRevision, getMedullaVersion
-from mmc.core.audit import AuditFactory
 from mmc.core.log import ColoredFormatter
 
 # from mmc.plugins.xmppmaster.master.lib import convert
@@ -1816,9 +1815,6 @@ class MMCApp(object):
             # child process can know they were spawned by mmc-agent
             os.environ["MMC_AGENT"] = VERSION
 
-            # Start audit system
-            l = AuditFactory().log("MMC-AGENT", "MMC_AGENT_SERVICE_START")
-
             # Ask PluginManager to load MMC plugins
             pm = PluginManager()
             code = pm.loadPlugins()
@@ -1982,9 +1978,6 @@ class MMCApp(object):
                 logger.info("mmc-agent xmppmaster stop...")
                 self.modulexmppmaster.stop()
         logger.info("mmc-agent shutting down, cleaning up...")
-        l = AuditFactory().log("MMC-AGENT", "MMC_AGENT_SERVICE_STOP")
-        l.commit()
-
         self.cleanPid()
 
 
