@@ -33,9 +33,7 @@ import ldap
 import ldif
 from twisted.internet import defer
 
-from mmc.core.audit import AuditFactory as AF
 from mmc.core.version import getMedullaRevision, getMedullaVersion
-from mmc.plugins.base.audit import AA, AT, PLUGIN_NAME
 from mmc.plugins.base.auth import (
     AuthenticationManager,
     AuthenticationToken,
@@ -879,26 +877,6 @@ def getUserDN(uid):
     return ldapObj.searchUserDN(uid)
 
 
-def getLog(*args):
-    return AF().getLog(*args)
-
-
-def getLogById(*args):
-    return AF().getLogById(*args)
-
-
-def getActionType(*args):
-    return AF().getActionType(*args)
-
-
-def hasAuditWorking():
-    """
-    Returns True if the audit module is enabled
-    """
-    config = PluginConfigFactory.new(BasePluginConfig, "base")
-    return config.auditmethod != "none"
-
-
 def getSubscriptionInformation(is_dynamic=False):
     return xmlrpcCleanup(SubscriptionManager().getInformations(is_dynamic))
 
@@ -1202,16 +1180,12 @@ class LdapUserGroupControl:
         """
         userdn = self.searchUserDN(login)
         attr = "loginShell"
-        r = AF().log(
-            PLUGIN_NAME, AA.BASE_ENABLE_USER, [(userdn, AT.USER), (attr, AT.ATTRIBUTE)]
-        )
         s = self.l.search_s(userdn, ldap.SCOPE_BASE)
         c, old = s[0]
         new = old.copy()
         new[attr] = self.defaultShellEnable
         modlist = ldap.modlist.modifyModlist(old, new)
         self.l.modify_s(userdn, modlist)
-        r.commit()
         return 0
 
     def disableUser(self, login):
@@ -1223,16 +1197,12 @@ class LdapUserGroupControl:
         """
         userdn = self.searchUserDN(login)
         attr = "loginShell"
-        r = AF().log(
-            PLUGIN_NAME, AA.BASE_DISABLE_USER, [(userdn, AT.USER), (attr, AT.ATTRIBUTE)]
-        )
         s = self.l.search_s(userdn, ldap.SCOPE_BASE)
         c, old = s[0]
         new = old.copy()
         new["loginShell"] = self.defaultShellDisable
         modlist = ldap.modlist.modifyModlist(old, new)
         self.l.modify_s(userdn, modlist)
-        r.commit()
         return 0
 
     def isEnabled(self, login):
@@ -1342,8 +1312,6 @@ class LdapUserGroupControl:
         @type createHomeDir: bool
         """
         ident = f"uid={ldap.dn.escape_dn_chars(uid)},{self.baseUsersDN}"
-        r = AF().log(PLUGIN_NAME, AA.BASE_ADD_USER, [(ident, AT.USER)])
-
         # Get the homeDir path
         # if ownHomeDir:
         #     homeDir = self.getHomeDir(uid, homeDir, False)
@@ -1481,7 +1449,6 @@ class LdapUserGroupControl:
 
         # Run addUser hook
         self.runHook("base.adduser", uid, password)
-        r.commit()
         # password has been changed, user is created
         return 0 if pwd_change else 5
 
@@ -1525,7 +1492,6 @@ class LdapUserGroupControl:
         @type cn: str
         """
         entry = f"cn={cn},{self.baseGroupsDN}"
-        r = AF().log(PLUGIN_NAME, AA.BASE_ADD_GROUP, [(entry, AT.GROUP)])
         maxgid = self.maxGID()
         gidNumber = maxgid + 1
 
@@ -1552,7 +1518,6 @@ class LdapUserGroupControl:
         attributes = list(list(group_info.items()))
         self.l.add_s(entry, attributes)
 
-        r.commit()
         return self.getGroupEntry(cn)
 
     def getGroupEntry(self, cn, base=None):
@@ -1597,12 +1562,6 @@ class LdapUserGroupControl:
 
         groupdn = f"cn={cngroup},{self.baseGroupsDN}"
         userdn = self.searchUserDN(uiduser)
-        r = AF().log(
-            PLUGIN_NAME,
-            AA.BASE_DEL_USER_FROM_GROUP,
-            [(groupdn, AT.GROUP), (userdn, AT.USER)],
-        )
-
         operations = [(ldap.MOD_DELETE, "memberUid", bytes(uiduser, "utf-8"))]
         if self.posixGroupIsRFC2307bis():
             operations.append((ldap.MOD_DELETE, "uniqueMember", bytes(userdn, "utf-8")))
@@ -1612,8 +1571,6 @@ class LdapUserGroupControl:
         except ldap.NO_SUCH_ATTRIBUTE:
             # There are no member in this group
             pass
-        r.commit()
-
     def delUserFromAllGroups(self, uid):
         """
         Remove an user from all groups in the LDAP
@@ -1726,12 +1683,6 @@ class LdapUserGroupControl:
             uid = uid.encode("utf-8")
         groupdn = f"cn={cngroup},{base}"
         userdn = self.searchUserDN(uid)
-        r = AF().log(
-            PLUGIN_NAME,
-            AA.BASE_ADD_USER_TO_GROUP,
-            [(groupdn, AT.GROUP), (userdn, AT.USER)],
-        )
-
         operations = [(ldap.MOD_ADD, "memberUid", bytes(uid, "utf-8"))]
         if self.posixGroupIsRFC2307bis():
             operations.append((ldap.MOD_ADD, "uniqueMember", bytes(userdn, "utf-8")))
@@ -1742,10 +1693,9 @@ class LdapUserGroupControl:
             # Try to add a the user to one of his/her group
             # Can be safely ignored
             pass
-        r.commit()
         return 0
 
-    def changeUserAttributes(self, uid, attr, attrVal, log=True):
+    def changeUserAttributes(self, uid, attr, attrVal):
         """
         Change an user attribute.
         If an attrVal is empty, the attribute will be removed.
@@ -1759,21 +1709,10 @@ class LdapUserGroupControl:
         @param attrVal: attribute value
         @type  attrVal: object
 
-        @param log: log action or not
-        @type  log: boolean
         """
         userdn = self.searchUserDN(uid)
 
-        # don't log jpeg values
-        attrValue = None if attr == "jpegPhoto" else attrVal
         if attrVal:
-            if log:
-                r = AF().log(
-                    PLUGIN_NAME,
-                    AA.BASE_MOD_USER_ATTR,
-                    [(userdn, AT.USER), (attr, AT.ATTRIBUTE)],
-                    attrValue,
-                )
             if attr == "telephoneNumber" and isinstance(attrVal, list):
                 newAttrVal = []
                 for val in attrVal:
@@ -1792,49 +1731,29 @@ class LdapUserGroupControl:
                 self.l.modify_s(userdn, [(ldap.MOD_REPLACE, attr, attrVal)])
             except Exception as e:
                 logging.getLogger().error(e)
-            if log:
-                r.commit()
         else:
             # Remove the attribute because its value is empty
-            if log:
-                r = AF().log(
-                    PLUGIN_NAME,
-                    AA.BASE_DEL_USER_ATTR,
-                    [(userdn, AT.USER), (attr, AT.ATTRIBUTE)],
-                )
             try:
                 self.l.modify_s(userdn, [(ldap.MOD_DELETE, attr, None)])
-                if log:
-                    r.commit()
             except ldap.NO_SUCH_ATTRIBUTE:
                 # The attribute has been already deleted
                 pass
 
-    def changeGroupAttributes(self, group, attr, attrVal, log=True):
+    def changeGroupAttributes(self, group, attr, attrVal):
         """
         Change a group's attributes
 
         @param group: group name (str)
         @param attr: attribute name (str)
         @param attrVal: attribute value
-        @param log: log action or not (boolean)
         """
         groupdn = f"cn={group},{self.baseGroupsDN}"
 
         if attrVal:
-            if log:
-                r = AF().log(
-                    PLUGIN_NAME,
-                    AA.BASE_MOD_GROUP,
-                    [(groupdn, AT.GROUP), (attr, AT.ATTRIBUTE)],
-                    attrVal,
-                )
             # Convert attrVal to bytes if it's not already
             if isinstance(attrVal, str):
                 attrVal = attrVal.encode("utf-8")
             self.l.modify_s(groupdn, [(ldap.MOD_REPLACE, attr, attrVal)])
-            if log:
-                r.commit()
         else:
             try:
                 self.l.modify_s(groupdn, [(ldap.MOD_DELETE, attr, None)])
@@ -1855,8 +1774,6 @@ class LdapUserGroupControl:
         @type  bind: bool
         """
         userdn = self.searchUserDN(uid)
-        r = AF().log(PLUGIN_NAME, AA.BASE_MOD_USER_PASSWORD, [(userdn, AT.USER)])
-
         # bind the ldap with the user
         if bind:
             ldapConn = LDAPConnection(self.config).get()
@@ -1895,14 +1812,12 @@ class LdapUserGroupControl:
 
         # Run ChangeUserPassword hook
         self.runHook("base.changeuserpassword", uid, passwd)
-        r.commit()
 
     def delUser(self, uid, home):
         """
         Delete an LDAP user and (optionally) their home directory if it exists.
         """
         userdn = self.searchUserDN(uid)
-        r = AF().log(PLUGIN_NAME, AA.BASE_DEL_USER, [(userdn, AT.USER)])
         self.runHook("base.deluser", uid)
 
         if home and self.userHomeAction:
@@ -1929,7 +1844,6 @@ class LdapUserGroupControl:
             # sinon: rien à faire (home absent)
 
         self.delRecursiveEntry(userdn)
-        r.commit()
         return 0
 
     def delRecursiveEntry(self, path):
@@ -2005,9 +1919,7 @@ class LdapUserGroupControl:
         )
         if len(result) > 0:
             return 2
-        r = AF().log(PLUGIN_NAME, AA.BASE_DEL_GROUP, [(groupdn, AT.GROUP)])
         self.l.delete_s(groupdn)
-        r.commit()
         return 0
 
     def getEntry(self, dn):
@@ -2561,11 +2473,9 @@ class LdapUserGroupControl:
         oldHome = self.getDetailedUser(uid)["homeDirectory"][0]
         if newHome != oldHome:
             userdn = self.searchUserDN(uid)
-            r = AF().log(PLUGIN_NAME, AA.BASE_MOVE_USER_HOME, [(userdn, AT.USER)])
             self.changeUserAttributes(uid, "homeDirectory", newHome)
             if self.userHomeAction:
                 shutil.move(oldHome, newHome)
-            r.commit()
 
     def addOu(self, ouname, ldappath):
         """
@@ -2591,11 +2501,6 @@ class LdapUserGroupControl:
             self.logger.info(f"Created OU {addrdn}")
         except ldap.ALREADY_EXISTS:
             pass
-        else:
-            r = AF().log(
-                PLUGIN_NAME, AA.BASE_ADD_OU, [(addrdn, AT.ORGANIZATIONAL_UNIT)]
-            )
-            r.commit()
 
     def createAuthToken(self, user, server, lang):
         if "@" in user:
@@ -3127,10 +3032,6 @@ class RpcProxy(RpcProxyI):
         Callback for authentication.
         """
         ret = token.isAuthenticated()
-        if ret:
-            userdn = LdapUserGroupControl().searchUserDN(token.login)
-            record = AF().log(PLUGIN_NAME, AA.BASE_AUTH_USER, [(userdn, AT.USER)])
-            record.commit()
         return ret
 
     def checkExists(self, uiduser):

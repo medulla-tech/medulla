@@ -987,13 +987,11 @@ This is the underlying service used by the MMC web interface.
 %attr(0644,root,root) %config(noreplace) %{_sysconfdir}/logrotate.d/mmc-agent
 %attr(0755,root,root) %{_sbindir}/mmc-agent
 %attr(0755,root,root) %{_sbindir}/mmc-add-schema
-%attr(0755,root,root) %{_bindir}/mmc-helper
 %attr(0755,root,root) %{_bindir}/mmc-stats
 %attr(0750,root,root) %dir /var/log/mmc
 %attr(0750,root,root) %dir /var/lib/mmc
 %doc %{_mandir}/man1/mmc-add-schema.1.*
 %doc %{_mandir}/man1/mmc-agent.1.*
-%doc %{_mandir}/man1/mmc-helper.1.*
 %doc %{_mandir}/man1/mmc-stats.1.*
 %dir %{python3_sitelib}/mmc
 %{python3_sitelib}/mmc/agent.py*
@@ -1032,7 +1030,6 @@ modules.
 %dir %{python3_sitelib}/mmc/plugins
 %{python3_sitelib}/mmc/plugins/__init__.py*
 
-%{_docdir}/pulse2/contrib/audit
 
 #--------------------------------------------------------------------
 

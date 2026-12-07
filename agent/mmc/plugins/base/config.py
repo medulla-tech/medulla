@@ -11,16 +11,14 @@ Configuration class for the MMC base plugin.
 from mmc.support.config import PluginConfig
 from mmc.plugins.base.ldapconnect import LDAPConnectionConfig
 from mmc.plugins.base.subscription import SubscriptionConfig
-from mmc.core.audit.config import AuditConfig
 
 
 class BasePluginConfig(
-    PluginConfig, LDAPConnectionConfig, AuditConfig, SubscriptionConfig
+    PluginConfig, LDAPConnectionConfig, SubscriptionConfig
 ):
     def readConf(self):
         PluginConfig.readConf(self)
         LDAPConnectionConfig.readLDAPConf(self, "ldap")
-        AuditConfig.readAuditConf(self, "audit")
         # Selected authentication method
         try:
             self.authmethod = self.get("authentication", "method")
@@ -74,4 +72,3 @@ class BasePluginConfig(
         self.provmethod = None
         self.computersmethod = "none"
         self.passwordscheme = "ssha"
-        self.auditmethod = "none"

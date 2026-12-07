@@ -84,20 +84,6 @@ destpath = /home/archives
 # method = glpi
 # method = inventory
 
-# Audit system configuration
-# If commented, the audit module will be disabled
-# [audit]
-# method = database
-# dbhost = localhost
-# MySQL and PostgreSQL backends are available
-# dbdriver = postgres
-# dbport = 5432
-# dbdriver = mysql
-# dbport = 3306
-# dbuser = audit
-# dbpassword = audit
-# dbname = audit
-
 # User authentication configuration
 #[authentication]
 # Authenticators chain
