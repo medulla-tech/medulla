@@ -169,7 +169,7 @@ function join_value($n)
 $_GET['groupname'] = isset($_GET['groupname']) ? $_GET['groupname'] : null;
 if (in_array("dyngroup", $_SESSION["modulesList"]) and in_array("glpi", $_SESSION["modulesList"]) and isset($_GET['gid'])) {
     // Custom inventory export (choose the inventory sections)
-    $exportUrl = urlStr("base/computers/inventory_export", array('gid' => $_GET['gid'], 'groupname' => $_GET['groupname']));
+    $exportUrl = urlStr("base/computers/inventory_export", array('gid' => $_GET['gid'], 'groupname' => $_GET['groupname']), false);
 ?><a href="#" title="<?php echo _T("Csv export", "dyngroup"); ?>" onclick="PopupWindow(event, '<?php echo htmlspecialchars($exportUrl, ENT_QUOTES, 'UTF-8'); ?>'); return false;"><img src='img/actions/csvexport.svg' alt='export csv' width='25' height='25' /></a>
 <?php } ?>
 
