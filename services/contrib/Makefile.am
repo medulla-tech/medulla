@@ -348,7 +348,6 @@ nobase_dist_contrib_DATA = dyngroup/sql/clean-db.sql \
 	security/sql/schema-004.sql \
 	security/sql/schema-005.sql \
 	store/sql/schema-001.sql \
-	monit/pulse2 \
 	samba/smb.conf \
 	test-xmlrpc.php \
 	test-xmlrpc.examples \

@@ -7,7 +7,6 @@ usr/share/doc/pulse2/contrib/update
 usr/share/doc/medulla/dev
 usr/share/doc/medulla/examples
 usr/share/doc/medulla/install
-usr/share/doc/pulse2/contrib/monit/pulse2
 usr/share/mmc/conf/apache/pulse.conf
 etc/apache2/conf-available/pulse.conf
 usr/share/doc/pulse2/contrib/xmppmaster
@@ -28,7 +27,6 @@ usr/share/doc/pulse2/contrib/inventory
 usr/share/doc/pulse2/contrib/pulse2
 usr/share/doc/pulse2/contrib/pkgs
 usr/share/doc/pulse2/contrib/updates
-usr/share/doc/pulse2/contrib/monit/pulse2
 usr/sbin/pulse2-create-group
 usr/sbin/pulse2-load-defaults
 usr/sbin/pulse2-create-group
