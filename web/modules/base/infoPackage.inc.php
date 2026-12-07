@@ -185,13 +185,6 @@ $page->setFile(
 );
 $submod->addPage($page);
 
-$page = new Page("backup", _("Backup user files"));
-$page->setFile(
-    "modules/base/users/backup.php",
-    array("noHeader" => true,"visible" => false)
-);
-$submod->addPage($page);
-
 $page = new Page("resetpasswd", _("Reset user password"));
 $page->setImg(
     "modules/base/graph/access/img/icn_global_active.gif",

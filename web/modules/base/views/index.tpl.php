@@ -91,8 +91,6 @@ $n->addActionItem(new ActionItem(_("Edit"),"edit","edit","user") );
 //
 $n->addActionItem(new ActionItem(_("MMC rights"),"editacl","editacl","user") );
 $n->addActionItem(new ActionPopupItem(_("Delete"),"delete","delete","user") );
-$n->addActionItem(new ActionPopupItem(_("Backup"),"backup","backup","user") );
-
 $n->setName(_("Users"));
 $n->display();
 

@@ -375,18 +375,6 @@ def activate():
         return False
 
     config = PluginConfigFactory.new(BasePluginConfig, "base")
-    if not os.path.isdir(config.backupdir):
-        logger.error(
-            f"Backup directory {config.backupdir} does not exist or is not a directory"
-        )
-        return False
-
-    if not os.path.exists(os.path.join(config.backuptools, "backup.sh")):
-        logger.error(
-            f"Backup tools in directory {config.backuptools} are not available"
-        )
-        return False
-
     # Create required OUs
     ous = [ldapObj.baseUsersDN, ldapObj.baseGroupsDN, ldapObj.gpoDN]
     for ou in ous:
@@ -708,32 +696,6 @@ def changeUserPasswd(uid, passwd, oldpasswd=None, bind=False):
 def getUserGroups(pattern):
     ldapObj = ldapUserGroupControl()
     return ldapObj.getUserGroups(pattern)
-
-
-# backup fonction
-def backupUser(user, media, login, configFile=f"{mmcconfdir}/plugins/base.ini"):
-    config = PluginConfigFactory.new(BasePluginConfig, "base")
-    cmd = os.path.join(config.backuptools, "backup.sh")
-    ldapObj = ldapUserGroupControl()
-    homedir = ldapObj.getDetailedUser(user)["homeDirectory"][0]
-    mmctools.shlaunchBackground(
-        cmd
-        + " "
-        + user
-        + " "
-        + homedir
-        + " "
-        + config.backupdir
-        + " "
-        + login
-        + " "
-        + media
-        + " "
-        + config.backuptools,
-        f"backup user {user}",
-        mmctools.progressBackup,
-    )
-    return os.path.join(config.backupdir, f"{login}-{user}-{strftime('%Y%m%d')}")
 
 
 # return entire ldap info on uid user

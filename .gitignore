@@ -16,7 +16,6 @@ Makefile.in
 aclocal.m4
 Makefile
 agent/Makefile
-agent/backup-tools/Makefile
 agent/bin/Makefile
 agent/openldap-check-password/.deps/
 agent/init.d/mmc-agent

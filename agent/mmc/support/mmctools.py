@@ -467,7 +467,7 @@ def shlaunch(cmd):
 
 def shlaunchBackground(cmd, desc=None, progressFunc=None, endFunc=None):
     """
-    Follow backup process
+    Run a background shell command and optionally report its output.
 
     The progressFunc in param can follow processus via stdin and stdout.
         - progressFunc is called each time datas are emmited on stdout
@@ -478,7 +478,6 @@ def shlaunchBackground(cmd, desc=None, progressFunc=None, endFunc=None):
     @param desc: description in "background action" (optional)
     @type desc: str
     @param progressFunc: callback function to follow processus evolution.
-        @see: progressBackup for an example
     @type progressFunc: function
     """
     logger = logging.getLogger()
@@ -537,34 +536,6 @@ def getConfigParser(module, path=f"{mmcconfdir}/plugins/"):
 def getConfigFile(module, path=f"{mmcconfdir}/plugins/"):
     """Return the path of the default config file for a plugin"""
     return f"{os.path.join(path, module)}.ini"
-
-
-def progressBackup(self, data):
-    """
-    Specific function to follow backup process.
-    this function is use to follow backup process
-    it's also an example of callback function for shlaunchBackground
-    """
-    pattern = "([0-9]{1,2}).[0-9]{1,2}% done, estimate finish"
-    try:
-        self.volumeNumber  # if first loop
-    except:
-        self.volumeNumber = 1
-        self.currVolume = 1
-
-    sre = re.search("Creation volume ([0-9]+)/([0-9]+)", data)
-    try:
-        self.volumeNumber = sre[2]
-        self.currVolume = sre[1]
-        self.status = f"volume {sre[1]}/{sre[2]}"
-    except:
-        pass
-
-    if sre := re.search(pattern, data):
-        if group := sre[1]:
-            self.progress = int(group) / int(self.volumeNumber) + (
-                (int(self.currVolume) - 1) * 100 / int(self.volumeNumber)
-            )
 
 
 def size_format(b):

@@ -1171,9 +1171,6 @@ Contains common tools needed by some plugins of mmc-agent package.
 %files -n python3-mmc-plugins-tools
 %defattr(-,root,root,0755)
 %dir %{_libdir}/mmc
-%dir %{_libdir}/mmc/backup-tools
-%{_libdir}/mmc/backup-tools/cdlist
-%{_libdir}/mmc/backup-tools/backup.sh
 
 #--------------------------------------------------------------------
 

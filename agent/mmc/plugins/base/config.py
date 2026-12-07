@@ -50,8 +50,6 @@ class BasePluginConfig(
             self.baseComputersDN = self.get("ldap", "baseComputersDN")
         except:
             pass
-        self.backuptools = self.get("backup-tools", "path")
-        self.backupdir = self.get("backup-tools", "destpath")
         self.username = self.getdn("ldap", "rootName")
         self.password = self.getpassword("ldap", "password")
         #########################################################
