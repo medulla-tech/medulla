@@ -12,6 +12,7 @@ import subprocess
 import tempfile
 import threading
 
+from mmc.core.version import getMedullaVersion as getVersion, getMedullaRevision as getRevision
 
 from mmc.support.config import PluginConfigFactory
 from mmc.plugins.kiosk.config import KioskConfig
