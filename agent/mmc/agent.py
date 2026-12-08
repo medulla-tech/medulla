@@ -1753,6 +1753,7 @@ class MMCApp(object):
             self.daemonize()
 
         # Do all kind of initialization
+        ret = 1
         try:
             ret = self.initialize()
         finally:
