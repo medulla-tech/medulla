@@ -81,7 +81,6 @@ install: build
 	cp $(CURDIR)/services/systemd/*.service $(DESTDIR)/usr/lib/systemd/system
 	# Useless files
 	rm -f $(DESTDIR)/usr/share/doc/pulse2/README.win32
-	rm -f $(DESTDIR)/usr/share/mmc/modules/inventory/includes/libchart/doc/DEJAVU_LICENSE
 	mkdir -p $(DESTDIR)/etc/apache2/conf-available/
 	cp $(CURDIR)/web/conf/apache/pulse.conf $(DESTDIR)/etc/apache2/conf-available/
 	#(workaround) Remove schema-018.sql

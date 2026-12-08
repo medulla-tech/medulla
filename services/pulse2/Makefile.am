@@ -21,12 +21,11 @@
 #   Jean Parpaillon <jparpaillon@mandriva.com>
 #
 pythonmodules = apis apis.clients database database.admin database.dyngroup \
-	database.imaging database.inventory database.msc database.kiosk \
+	database.imaging database.msc database.kiosk \
 	database.msc.orm database.pulse database.xmppmaster imaging \
 	imaging_server \
 	managers package_server package_server.assign_algo \
 	package_server.assign_algo.default \
-	package_server.assign_algo.terminal_type \
 	package_server.assign_algo.multi_site \
 	package_server.common package_server.description \
 	package_server.imaging package_server.imaging.api \

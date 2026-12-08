@@ -349,10 +349,6 @@ msgstr "Afficher le contenu du groupe"
 msgid "Display this imaging group's content"
 msgstr "Afficher le contenu de ce groupe d'imaging"
 
-#: modules/dyngroup/dyngroup/ajaxListGroups.php:239
-msgid "Inventory on this group"
-msgstr "Montrer l'inventaire de ce groupe"
-
 #: modules/dyngroup/dyngroup/ajaxListGroups.php:242
 #: modules/dyngroup/dyngroup/display.php:137
 msgid "Edit this group"
@@ -381,10 +377,6 @@ msgstr "Mettre à jour dans ce groupe"
 #: modules/dyngroup/dyngroup/ajaxListGroups.php:261
 msgid "Deploy specific update on this group"
 msgstr "Déployer mise à jour spécifique sur ce groupe"
-
-#: modules/dyngroup/dyngroup/ajaxListGroups.php:265
-msgid "Inventory on this imaging group"
-msgstr "Inventaire de ce groupe d'imaging"
 
 #: modules/dyngroup/dyngroup/ajaxListGroups.php:268
 #: modules/dyngroup/dyngroup/display.php:147

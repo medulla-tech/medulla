@@ -35,10 +35,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
 verifyCSRFToken($_POST);
 
 if ($_POST['group'] == 'green') {
-    $groupname = sprintf (_T("Latest inventory is less than %s days at %s", "inventory"), $_POST['days'], date("Y-m-d H:i:s"));
+    $groupname = sprintf (_T("Latest inventory is less than %s days at %s", "glpi"), $_POST['days'], date("Y-m-d H:i:s"));
 }
 else {
-    $groupname = sprintf (_T("Latest inventory is more than %s days at %s", "inventory"), $_POST['days'], date("Y-m-d H:i:s"));
+    $groupname = sprintf (_T("Latest inventory is more than %s days at %s", "glpi"), $_POST['days'], date("Y-m-d H:i:s"));
 }
 
 $groupmembers = getMachineListByState($_POST['group']);

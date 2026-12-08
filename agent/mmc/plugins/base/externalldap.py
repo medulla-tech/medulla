@@ -3,8 +3,6 @@
 # SPDX-FileCopyrightText: 2016-2023 Siveo <support@siveo.net>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-import importlib.util
-import os
 import xmlrpc.client
 from configparser import NoOptionError
 
@@ -227,20 +225,12 @@ class ExternalLdapProvisionerConfig(ProvisionerConfig):
                         self.section, option
                     )
 
-            PROFILEENTITY = "profile_entity_"
-            for option in self.options(self.section):
-                if option.startswith(PROFILEENTITY):
-                    self.profilesEntity[option.replace(PROFILEENTITY, "").lower()] = (
-                        self.get(self.section, option)
-                    )
-
     def setDefault(self):
         ProvisionerConfig.setDefault(self)
         self.profileAttr = None
         self.profilesAcl = {}
         self.profileGroupMapping = False
         self.profileGroupPrefix = ""
-        self.profilesEntity = {}
 
 
 class ExternalLdapProvisioner(ProvisionerI):
@@ -292,73 +282,6 @@ class ExternalLdapProvisioner(ProvisionerI):
                 )
                 profile = ""
             profile = profile.strip()
-
-            try:
-                entities = self.config.profilesEntity[profile].split()
-                self.logger.info(f"*******ENTITE '{entities}' ")
-            except KeyError:
-                if "default" in self.config.profilesEntity:
-                    entities = self.config.profilesEntity["default"].split()
-                    self.logger.info("Set the default profile to user.")
-                    profile = "default"
-                else:
-                    self.logger.info(
-                        f"No entity defined in configuration file for profile '{profile}'"
-                    )
-                    self.logger.info("Setting user's entity to empty")
-                    entities = []
-            if profile and entities:
-                tmp = []
-                for entity in entities:
-                    if entity.startswith("%") and entity.endswith("%"):
-                        attr = entity.strip("%")
-                        if attr in userentry:
-                            tmp.extend(userentry[attr])
-                        else:
-                            self.logger.info(
-                                f"The user '{uid}' doesn't have an attribute '{attr}'"
-                            )
-
-                    elif entity.startswith("plugin:"):
-                        plugin = entity.replace("plugin:", "")
-                        searchpath = os.path.join(
-                            os.path.dirname(__file__), "provisioning_plugins"
-                        )
-                        try:
-                            plugin_path = os.path.join(searchpath, plugin + ".py")
-                            spec = importlib.util.spec_from_file_location(plugin, plugin_path)
-                            mod = importlib.util.module_from_spec(spec)
-                            spec.loader.exec_module(mod)
-                            klass = mod.PluginEntities
-                            found = klass().get(authtoken)
-                            if found:
-                                self.logger.info(
-                                    f"Plugin '{plugin}' found these entities: {found}"
-                                )
-                            else:
-                                self.logger.info(
-                                    f"Plugin '{plugin}' found no matching entity"
-                                )
-                            tmp.extend(found)
-                        except ImportError:
-                            self.logger.error(
-                                f"The plugin '{plugin}' can't be imported"
-                            )
-                        except Exception as e:
-                            self.logger.error(
-                                f"Error while using the plugin '{plugin}'"
-                            )
-                            self.logger.exception(e)
-
-                    else:
-                        tmp.append(entity)
-                entities = tmp[:]
-                self.logger.info(
-                    f"****Setting user '{uid}' entities corresponding to user profile '{profile}': {entities!s}"
-                )
-                from pulse2.database.inventory import Inventory
-
-                Inventory().setUserEntities(uid, entities)
 
             try:
                 acls = self.config.profilesAcl[profile]
