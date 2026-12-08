@@ -1753,6 +1753,7 @@ class MMCApp(object):
             self.daemonize()
 
         # Do all kind of initialization
+        ret = 1
         try:
             ret = self.initialize()
         finally:
@@ -1832,8 +1833,6 @@ class MMCApp(object):
                 logger.exception("Program exception: " + str(e))
                 logger.debug("The initialisation of the XMLRPC Server returned 1")
                 return 1
-
-            l.commit()
         except Exception:
             logger.error("%s" % (traceback.format_exc()))
         logger.debug("The initialisation of the XMLRPC Server returned 0")
