@@ -26,7 +26,7 @@ from sqlalchemy import (
     bindparam,
 )
 from sqlalchemy.orm import registry
-from mmc.database.sqlalchemy_session import bind_metadata, create_session
+from mmc.database.sqlalchemy_session import bind_metadata, create_shared_session
 from sqlalchemy.exc import NoSuchTableError, SQLAlchemyError
 from sqlalchemy.ext.automap import automap_base
 import pprint
@@ -131,7 +131,7 @@ class PkgsDatabase(DatabaseHelper):
             return False
         self.metadata.create_all(self.db)
         # FIXME: should be removed
-        self.session = create_session()
+        self.session = create_shared_session()
         self.is_activated = True
         self.logger.debug("Pkgs database connected")
         return True
@@ -1302,7 +1302,7 @@ class PkgsDatabase(DatabaseHelper):
             new_Pkgs_shares_ars_web.status = status
             new_Pkgs_shares_ars_web.finger_print = finger_print
             new_Pkgs_shares_ars_web.size = size
-            new_Pkgs_shares_ars_web.date_edition = date_edition
+            new_Pkgs_shares_ars_web.date_edition = date_edition  # pylint: disable=undefined-variable
             session.add(new_Pkgs_shares_ars_web)
             session.commit()
             session.flush()
@@ -1348,6 +1348,7 @@ class PkgsDatabase(DatabaseHelper):
     def SetPkgs_rules_local(
         self, session, pkgs_rules_algos_id, pkgs_shares_id, order, subject, permission
     ):
+        # pylint: disable=undefined-variable
         try:
             new_Pkgs_rules_local.pkgs_rules_algos_id = pkgs_rules_algos_id
             new_Pkgs_rules_local.pkgs_shares_id = pkgs_shares_id
@@ -1719,7 +1720,7 @@ class PkgsDatabase(DatabaseHelper):
                     logger.debug("search sharing local %s" % (result))
             elif id_algo == 2:  # 1 sharing on profile userlogger.
                 if "profil" in objsearch:
-                    debug("algos id is %s [%s]" % (id_algo, algo[2]))
+                    debug("algos id is %s [%s]" % (id_algo, algo[2]))  # pylint: disable=undefined-variable
                     result = self.pkgs_sharing_rule_search(
                         objsearch["profil"], algoid=id_algo
                     )

@@ -15,8 +15,8 @@ replaces MetaData(engine) / metadata.bind = engine.
 import weakref
 
 from sqlalchemy import inspect
-from sqlalchemy.exc import UnboundExecutionError
-from sqlalchemy.orm import Session
+from sqlalchemy.exc import DBAPIError, UnboundExecutionError
+from sqlalchemy.orm import Session, scoped_session
 from sqlalchemy.sql.util import find_tables
 
 _metadata_binds = weakref.WeakKeyDictionary()
@@ -88,7 +88,21 @@ class AutocommitSession(MetadataBoundSession):
         super().flush(objects)
         self._autocommit()
 
+    def release(self):
+        """End the transaction left open by a read, so that the next one sees the current data."""
+        if self._in_explicit_tx() or not self.in_transaction():
+            return
+        if self.new or self.dirty or self.deleted:
+            # Waiting for a flush(), which commits.
+            return
+        try:
+            self._autocommit()
+        except DBAPIError:
+            # Connection lost while idle: drop it, the next statement takes a new one.
+            super().rollback()
+
     def execute(self, statement, *args, **kw):
+        self.release()
         result = super().execute(statement, *args, **kw)
         # ORM results have no returns_rows: they always return rows.
         if not getattr(result, "returns_rows", True):
@@ -101,3 +115,15 @@ def create_session(bind=None, autocommit=True, **kw):
     if autocommit:
         return AutocommitSession(bind=bind, **kw)
     return MetadataBoundSession(bind=bind, **kw)
+
+
+class SharedSession(scoped_session):
+    """A session kept for the life of the process: each thread works on its own one."""
+
+    def release(self):
+        self.registry().release()
+
+
+def create_shared_session(bind=None, **kw):
+    """create_session() for a session stored once and used by every thread of mmc-agent."""
+    return SharedSession(lambda: AutocommitSession(bind=bind, **kw))

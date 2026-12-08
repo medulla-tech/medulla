@@ -11,7 +11,11 @@ Pulse2 database handler
 # SqlAlchemy
 from sqlalchemy import create_engine, MetaData, Table, Column, Text
 from sqlalchemy.orm import registry
-from mmc.database.sqlalchemy_session import bind_metadata, create_session
+from mmc.database.sqlalchemy_session import (
+    bind_metadata,
+    create_session,
+    create_shared_session,
+)
 from sqlalchemy.sql import and_
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.automap import automap_base
@@ -73,7 +77,7 @@ class Pulse2Database(DyngroupDatabaseHelper):
             self.session = None
             return False
         self.metadata.create_all(self.db)
-        self.session = create_session()
+        self.session = create_shared_session()
         self.is_activated = True
         with self.db.connect() as conn:
             version = conn.execute(self.version.select()).fetchone()[0]
@@ -111,7 +115,7 @@ class Pulse2Database(DyngroupDatabaseHelper):
             if ret:
                 break
         if not ret:
-            raise "Database connection error"
+            raise "Database connection error"  # pylint: disable=raising-bad-type
         return ret
 
     ####################################

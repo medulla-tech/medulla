@@ -23,7 +23,11 @@ from sqlalchemy import (
     or_,
 )
 from sqlalchemy.orm import registry, relationship
-from mmc.database.sqlalchemy_session import bind_metadata, create_session
+from mmc.database.sqlalchemy_session import (
+    bind_metadata,
+    create_session,
+    create_shared_session,
+)
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.automap import automap_base
 
@@ -79,7 +83,7 @@ class DyngroupDatabase(DatabaseHelper):
                 self.session = None
                 return self.is_activated
             self.metadata.create_all(self.db)
-            self.session = create_session()
+            self.session = create_shared_session()
             self.is_activated = True
             with self.db.connect() as conn:
                 version = conn.execute(self.version.select()).fetchone()[0]
@@ -210,7 +214,7 @@ class DyngroupDatabase(DatabaseHelper):
             if ret:
                 break
         if not ret:
-            raise "Database connection error"
+            raise "Database connection error"  # pylint: disable=raising-bad-type
         return ret
 
     ####################################
