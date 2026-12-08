@@ -44,7 +44,6 @@ doc/DocumentConverter.py
 doc/conf/en/mmc-python-plugin-dyngroup-configuration.html
 doc/conf/en/mmc-python-plugin-glpi-configuration.html
 doc/conf/en/mmc-python-plugin-imaging-configuration.html
-doc/conf/en/mmc-python-plugin-inventory-configuration.html
 doc/conf/en/mmc-python-plugin-msc-configuration.html
 doc/conf/en/mmc-python-plugin-pkgs-configuration.html
 doc/conf/en/mmc-python-plugin-pulse2-configuration.html
@@ -57,7 +56,6 @@ doc/dev/imaging/en/image_content.html
 doc/dev/imaging/en/pmrpc.html
 doc/dev/imaging/en/workflow.html
 doc/dev/imaging/en/workflow.prehtml
-doc/dev/inventory/en/database_documentation.html
 doc/dev/msc/en/database_documentation.html
 doc/user/msc/en/pulse2_client_check_explained.html
 doc/user/msc/en/pulse2_deployment_error_codes_explained.html

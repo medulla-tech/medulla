@@ -150,11 +150,8 @@ class ConvergenceGroup extends Group
         $request = array();
 
         /* Create convergence groups subrequest */
-        $subReqModule = (in_array('glpi', $_SESSION['modulesList'])) ? 'glpi' : 'inventory';
+        $subReqModule = 'glpi';
         $subReqCriterion = 'Installed software (specific vendor and version)';
-        if (in_array('inventory', $_SESSION['modulesList'])) {
-            $subReqCriterion = 'Software/Company:ProductName:ProductVersion';
-        }
 
         // Arrays are for bundles (multiple convergence criterions)
         if (!is_array($this->package->Qvendor)) {

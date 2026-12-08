@@ -13,8 +13,8 @@ Depends: ${misc:Depends},
          mmc-agent, mmc-web-base, python3-mmc-base,
          mmc-web-dyngroup, python3-mmc-dyngroup,
          mmc-web-imaging, python3-mmc-imaging,
-         mmc-web-inventory | mmc-web-glpi,
-         python3-mmc-inventory | python3-mmc-glpi,
+         mmc-web-glpi,
+         python3-mmc-glpi,
          mmc-web-msc, python3-mmc-msc,
          mmc-web-pkgs, python3-mmc-pkgs,
          mmc-web-pulse2, python3-mmc-pulse2,
@@ -69,13 +69,12 @@ Description: Pulse 2 common dynamic groups database files
 
 Package: python3-pulse2-common-database-inventory
 Architecture: all
-Section: python
-Depends: ${misc:Depends}, ${python:Depends}, pulse2-common(= ${binary:Version}), python3-pulse2-common-database-dyngroup (= ${binary:Version}), python3-mmc-base (>= 3.1.1-1)
-Description: Pulse 2 common inventory database files
- Pulse 2 is Open Source computer system management for medium and large
- organizations.
+Section: oldlibs
+Depends: ${misc:Depends}
+Description: Pulse 2 common inventory database files (transitional package)
+ The inventory module was removed from Medulla.
  .
- This package contains Pulse 2 common inventory database files.
+ This is an empty transitional package. It can safely be removed.
 
 Package: python3-pulse2-common-database-admin
 Architecture: all
@@ -189,7 +188,7 @@ Description: Pulse 2 common files
 Package: python3-mmc-pulse2
 Architecture: all
 Section: python
-Depends: ${misc:Depends}, ${python:Depends}, pulse2-common(= ${binary:Version}), python3-mmc-base (>= 3.1.1-1), python3-mmc-msc (= ${binary:Version}), python3-mmc-inventory (= ${binary:Version}) | python3-mmc-glpi (= ${binary:Version}), python3-mmc-dyngroup (= ${binary:Version}), python3-mmc-pkgs (= ${binary:Version}), python3-pulse2-common (= ${binary:Version}), python3-sqlalchemy (>= 0.4)
+Depends: ${misc:Depends}, ${python:Depends}, pulse2-common(= ${binary:Version}), python3-mmc-base (>= 3.1.1-1), python3-mmc-msc (= ${binary:Version}), python3-mmc-glpi (= ${binary:Version}), python3-mmc-dyngroup (= ${binary:Version}), python3-mmc-pkgs (= ${binary:Version}), python3-pulse2-common (= ${binary:Version}), python3-sqlalchemy (>= 0.4)
 Conflicts: medulla-update-manager
 Recommends: python3-mmc-imaging
 Description: Pulse 2 MMC agent plugins
@@ -212,13 +211,12 @@ Description: Pulse 2 MSC plugin for MMC agent
 
 Package: python3-mmc-inventory
 Architecture: all
-Section: python
-Depends: ${misc:Depends}, ${python:Depends}, pulse2-common(= ${binary:Version}), python3-mmc-base (>= 3.1.1-1), python3-pulse2-common-database-inventory (= ${binary:Version})
-Description: Pulse 2 inventory plugin for MMC agent
- Pulse 2 provides application and update deployment mechanisms for large
- organizations.
+Section: oldlibs
+Depends: ${misc:Depends}
+Description: Pulse 2 inventory plugin for MMC agent (transitional package)
+ The inventory module was removed from Medulla.
  .
- This package contains the inventory plugin for the MMC agent.
+ This is an empty transitional package. It can safely be removed.
 
 Package: python3-mmc-glpi
 Architecture: all
@@ -340,12 +338,12 @@ Description: Pulse 2 GLPI computer group plugin for MMC web interface
 
 Package: mmc-web-inventory
 Architecture: all
-Depends: ${misc:Depends}, pulse2-common(= ${binary:Version}), mmc-web-base (>= 3.1.1-1)
-Description: Pulse 2 inventory plugin for MMC web interface
- Pulse 2 is Open Source computer system management for medium and large
- organizations.
+Section: oldlibs
+Depends: ${misc:Depends}
+Description: Pulse 2 inventory plugin for MMC web interface (transitional package)
+ The inventory module was removed from Medulla.
  .
- This package contains the inventory plugin for the MMC web interface.
+ This is an empty transitional package. It can safely be removed.
 
 Package: mmc-web-msc
 Architecture: all
@@ -442,7 +440,7 @@ Description: Pulse 2 Register PXE Service
 Package: python3-mmc-xmppmaster
 Architecture: all
 Section: python
-Depends: ${misc:Depends}, ${python:Depends}, pulse2-common(= ${binary:Version}), python3-mmc-base (>= 3.1.1-1), python3-mmc-msc (= ${binary:Version}), python3-mmc-inventory (= ${binary:Version}) | python3-mmc-glpi (= ${binary:Version}), python3-mmc-dyngroup (= ${binary:Version}), python3-mmc-pkgs (= ${binary:Version}), python3-mmc-kiosk (= ${binary:Version}), python3-mmc-updates (= ${binary:Version}), python3-pulse2-common (= ${binary:Version}), python3-sqlalchemy (>= 0.4), python3-slixmpp, python3-geoip, python3-dnspython, geoip-database-contrib, python3-croniter
+Depends: ${misc:Depends}, ${python:Depends}, pulse2-common(= ${binary:Version}), python3-mmc-base (>= 3.1.1-1), python3-mmc-msc (= ${binary:Version}), python3-mmc-glpi (= ${binary:Version}), python3-mmc-dyngroup (= ${binary:Version}), python3-mmc-pkgs (= ${binary:Version}), python3-mmc-kiosk (= ${binary:Version}), python3-mmc-updates (= ${binary:Version}), python3-pulse2-common (= ${binary:Version}), python3-sqlalchemy (>= 0.4), python3-slixmpp, python3-geoip, python3-dnspython, geoip-database-contrib, python3-croniter
 Description: Pulse 2 MMC agent plugins
  Pulse 2 is Open Source computer system management for medium and large
  organizations.
@@ -462,7 +460,7 @@ Description: Pulse 2 GLPI computer group plugin for MMC web interface
 Package: python3-mmc-guacamole
 Architecture: all
 Section: python
-Depends: ${misc:Depends}, ${python:Depends}, pulse2-common(= ${binary:Version}), python3-mmc-base (>= 3.1.1-1), python3-mmc-msc (= ${binary:Version}), python3-mmc-inventory (= ${binary:Version}) | python3-mmc-glpi (= ${binary:Version}), python3-mmc-dyngroup (= ${binary:Version}), python3-mmc-pkgs (= ${binary:Version}), python3-pulse2-common (= ${binary:Version}), python3-sqlalchemy (>= 0.4)
+Depends: ${misc:Depends}, ${python:Depends}, pulse2-common(= ${binary:Version}), python3-mmc-base (>= 3.1.1-1), python3-mmc-msc (= ${binary:Version}), python3-mmc-glpi (= ${binary:Version}), python3-mmc-dyngroup (= ${binary:Version}), python3-mmc-pkgs (= ${binary:Version}), python3-pulse2-common (= ${binary:Version}), python3-sqlalchemy (>= 0.4)
 Description: Pulse 2 MMC agent plugins
  Pulse 2 is Open Source computer system management for medium and large
  organizations.

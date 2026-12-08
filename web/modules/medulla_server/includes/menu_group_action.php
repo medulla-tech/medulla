@@ -59,13 +59,9 @@ if ($is_gp != 1) { // Simple group
         $actions['update'] = new ActionItem(_T("Update on this group", "dyngroup"),"view_updates", "reload", "id","base", "computers");
     }
 } else { // Imaging group
-    if (in_array("inventory", $_SESSION["supportModList"])) {
-        $actions['inventory'] = new ActionItem(_T("Inventory on this profile", "dyngroup"),"groupinvtabs","inventory","inventory", "base", "computers");
-    } else {
-        # TODO implement the glpi inventory on groups
-        #    $n->addActionItem(new ActionItem(_T("Inventory on this profile", "dyngroup"),"groupglpitabs","inventory","inventory", "base", "computers"));
-        $actions['displayGroup'] = new ActionItem(_T("Display this imaging group's content", 'dyngroup'), "display", "displaygroup", "id", "imaging", "manage");
-    }
+    # TODO implement the glpi inventory on groups
+    #    $n->addActionItem(new ActionItem(_T("Inventory on this profile", "dyngroup"),"groupglpitabs","inventory","inventory", "base", "computers"));
+    $actions['displayGroup'] = new ActionItem(_T("Display this imaging group's content", 'dyngroup'), "display", "displaygroup", "id", "imaging", "manage");
     $actions['edit'] = new ActionItem(_T("Edit this imaging group", 'dyngroup'), "computersgroupedit", "edit", "id", "imaging", "manage");
     $actions['share'] = new ActionItem(_T("Share this imaging group", 'dyngroup'), "edit_share", "groupshare", "id", "imaging", "manage");
     if (in_array("msc", $_SESSION["supportModList"])) {

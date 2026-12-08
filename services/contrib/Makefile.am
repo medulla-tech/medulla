@@ -112,26 +112,6 @@ nobase_dist_contrib_DATA = dyngroup/sql/clean-db.sql \
 	imaging/template/COPYNUM \
 	imaging/template/header.lst \
 	imaging/template/utilities.menu.in \
-	inventory/README \
-	inventory/lrs-to-pulse2-inventory \
-	inventory/sql/schema-001.sql \
-	inventory/sql/schema-002.sql \
-	inventory/sql/schema-003.sql \
-	inventory/sql/schema-004.sql \
-	inventory/sql/schema-005.sql \
-	inventory/sql/schema-006.sql \
-	inventory/sql/schema-007.sql \
-	inventory/sql/schema-008.sql \
-	inventory/sql/schema-009.sql \
-	inventory/sql/schema-010.sql \
-	inventory/sql/schema-011.sql \
-	inventory/sql/schema-012.sql \
-	inventory/sql/schema-013.sql \
-	inventory/sql/schema-014.sql \
-	inventory/sql/schema-015.sql \
-	inventory/pulse2-inventory-manage-entities \
-	inventory/pulse2-inventory-populate-root-entity.py \
-	inventory/pulse2-inventory-purge-from-date \
 	msc/analysis/command_evolution_using_logs.py \
 	msc/analysis/scheduler_health_using_logs.py \
 	msc/analysis/command_evolution_from_coh_table.py \

@@ -57,7 +57,7 @@ if (in_array("guacamole", $_SESSION["supportModList"])) {
 $_SESSION['cn'] = isset($_SESSION['cn']) ? $_SESSION['cn'] : null;
 $paramArray = array('cn' => $_SESSION['cn'], 'objectUUID' => $_SESSION['objectUUID'],'vnctype' => $element, "presencemachinexmpp" => $presencemachinexmpp);
 
-$inventAction = new ActionItem(_T("Inventory", "pulse2"), "invtabs", "inventory", "inventory", "base", "computers");
+$inventAction = new ActionItem(_T("Inventory", "pulse2"), "glpitabs", "inventory", "inventory", "base", "computers");
 $extticketAction = new ActionItem(_T("extTicket issue"), "extticketcreate", "extticket", "computer", "base", "computers");
 $urbackupAction = new ActionItem(_("Urbackup"), "checkMachine", "urbackup", "urbackup", "urbackup", "urbackup");
 $imgAction = new ActionItem(_T("Imaging management", "pulse2"), "imgtabs", "imaging", "computer", "base", "computers");
@@ -108,7 +108,7 @@ function modIsActive($action)
 {
     $modActionAssoc = array(
         "img" => "imaging",
-        "inv" => "inventory",
+        "glpi" => "glpi",
         "vnc" => "msc",
         "msc" => "msc",
         "cre" => "extticket",
@@ -117,9 +117,6 @@ function modIsActive($action)
         "quick" => "xmppmaster"
     );
     $modList = $_SESSION['supportModList'];
-    if (in_array('glpi', $modList)) {
-        $modList[] = 'inventory';
-    }
     $action = strtolower($action);
     foreach ($modActionAssoc as $key => $value) {
         $mod = '';
@@ -146,9 +143,7 @@ foreach ($actions as $action) {
                 $paramArray['establishproxy'] = "yes";
             }
         }
-        if($action->action != "invtabs" && hasCorrectAcl($action->module, $action->submod, $action->action)) {
-            echo "<li class=\"".$action->classCss."\" style=\"list-style-type: none; border: none; float:left; \" >";
-        } elseif($action->action == "invtabs" && hasCorrectAcl($action->module, $action->submod, 'glpitabs')) {
+        if(hasCorrectAcl($action->module, $action->submod, $action->action)) {
             echo "<li class=\"".$action->classCss."\" style=\"list-style-type: none; border: none; float:left; \" >";
         } else {
             echo "<li class=\"".$action->classCss."\" style=\"list-style-type: none; border: none; float:left; opacity:0.5;\" >";
@@ -199,10 +194,7 @@ foreach ($actions as $action) {
                     }
                     break;
                 default:
-                    $url = (in_array('glpi', $_SESSION['supportModList']) && $action->path == 'base/computers/invtabs') ? 'base/computers/glpitabs' : $action->path;
-                    if($action->action == "invtabs") {
-                        $action->action = "glpitabs";
-                    }
+                    $url = $action->path;
                     if (hasCorrectAcl($action->module, $action->submod, $action->action)) {
                         echo "<a title=\"".$action->desc."\" href=\"" . urlStr($url) . $urlChunk . "\">&nbsp;</a>";
                     } else {
