@@ -1832,8 +1832,6 @@ class MMCApp(object):
                 logger.exception("Program exception: " + str(e))
                 logger.debug("The initialisation of the XMLRPC Server returned 1")
                 return 1
-
-            l.commit()
         except Exception:
             logger.error("%s" % (traceback.format_exc()))
         logger.debug("The initialisation of the XMLRPC Server returned 0")
