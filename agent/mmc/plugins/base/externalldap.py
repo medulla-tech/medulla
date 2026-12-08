@@ -249,6 +249,8 @@ class ExternalLdapProvisioner(ProvisionerI):
         l = ldapUserGroupControl()
         userentry = authtoken.getInfos()[1]
         uid = userentry[self.config.ldap_uid][0]
+        if isinstance(uid, bytes):
+            uid = uid.decode("utf-8")
         if l.existUser(uid):
             self.logger.debug(f"User {uid} already exists, so this user won't be added")
         else:
@@ -296,8 +298,8 @@ class ExternalLdapProvisioner(ProvisionerI):
                     f"Setting MMC ACL corresponding to user profile {profile}: {acls!s}"
                 )
             entry = l.getDetailedUser(uid)
-            if "lmcUserObject" not in entry["objectClass"]:
-                entry["objectClass"].append("lmcUserObject")
+            if b"lmcUserObject" not in entry["objectClass"]:
+                entry["objectClass"].append(b"lmcUserObject")
                 l.changeUserAttributes(uid, "objectClass", entry["objectClass"])
             l.changeUserAttributes(uid, "lmcAcl", acls)
             if self.config.profileGroupMapping:
