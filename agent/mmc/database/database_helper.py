@@ -198,7 +198,12 @@ class DatabaseHelper(Singleton):
             if not self.session:
                 self.session = Session(bind=self.db)
                 created = True
-            result = func(self, self.session, *args, **kw)
+            try:
+                result = func(self, self.session, *args, **kw)
+            finally:
+                if not created and hasattr(self.session, "release"):
+                    # Permanent session: keep no transaction open between two calls
+                    self.session.release()
             if created:
                 self.session.close()
                 self.session = None
