@@ -329,39 +329,13 @@ This package contains the urbackup plugin for the MMC web interface.
 
 #--------------------------------------------------------------------
 
-%package -n python3-mmc-inventory
-Summary:    Inventory plugin for the MMC agent
-Group:      System/Servers
-Requires:   pulse2-common = %version-%release
-Requires:   python3-mmc-base >= %mmc_version
-Requires:   python3-pulse2-common-database-inventory = %version-%release
-Requires:   python3-magic
-Requires:   python3-inotify
-
-Provides:   pulse-python3-mmc-computers-inventory-backend = %version-%release
-
-Obsoletes:  python-mmc-inventory < 4.7.0
-Provides:   python-mmc-inventory = %version-%release
-
-%description -n python3-mmc-inventory
-This package contains the inventory plugin for the MMC agent
-
-%files -n python3-mmc-inventory
-%attr(0640,root,root) %config(noreplace) %{_sysconfdir}/mmc/plugins/inventory.ini
-%python3_sitelib/mmc/plugins/inventory
-
-#--------------------------------------------------------------------
-
 %package -n pulse2-register-pxe
 Summary:    Pulse 2 Register PXE Servic/
 Group:      System/Servers
 Requires:   pulse2-common = %version-%release
 Requires:   python3-mmc-base >= %mmc_version
-Requires:   python3-pulse2-common-database-inventory = %version-%release
 Requires:   python3-magic
 Requires:   python3-inotify
-
-Conflicts:  python3-mmc-inventory < 4.6.1
 
 %description -n pulse2-register-pxe
 Pulse 2 Register PXE Service
@@ -378,22 +352,6 @@ Pulse 2 Register PXE Service
 %files -n pulse2-register-pxe
 %_prefix/lib/systemd/system/pulse2-register-pxe.service
 %_sbindir/pulse2-register-pxe.py
-
-#--------------------------------------------------------------------
-
-%package -n     mmc-web-inventory
-Summary:        Inventory plugin for the MMC web interface
-Group:          System/Servers
-Requires:       pulse2-common = %version-%release
-Requires:       mmc-web-base >= %mmc_version
-
-Provides:       pulse-mmc-web-computers-inventory-backend = %version-%release
-
-%description -n mmc-web-inventory
-This package contains the inventory plugin for the MMC web interface.
-
-%files -n mmc-web-inventory
-%{_datadir}/mmc/modules/inventory
 
 #--------------------------------------------------------------------
 
@@ -623,6 +581,9 @@ Obsoletes:      python3-mmc-report < %version-%release
 Obsoletes:      mmc-web-report < %version-%release
 Obsoletes:      python3-mmc-ppolicy < %version-%release
 Obsoletes:      mmc-web-ppolicy < %version-%release
+Obsoletes:      python3-mmc-inventory < %version-%release
+Obsoletes:      mmc-web-inventory < %version-%release
+Obsoletes:      python3-pulse2-common-database-inventory < %version-%release
 
 Provides:       /usr/sbin/pulse2-debug
 
@@ -728,24 +689,6 @@ This package contains Pulse 2 common imaging database files
 
 %files -n python3-pulse2-common-database-imaging
 %python3_sitelib/pulse2/database/imaging
-
-#--------------------------------------------------------------------
-
-%package -n     python3-pulse2-common-database-inventory
-Summary:        Pulse 2 common inventory database files
-Group:          System/Servers
-Requires:       pulse2-common = %version-%release
-Requires:       python3-pulse2-common-database = %version-%release
-Requires:       python3-mmc-base >= %mmc_version
-
-Obsoletes:  python-pulse2-common-database-inventory < 4.7.0
-Provides:   python-pulse2-common-database-inventory = %version-%release
-
-%description -n python3-pulse2-common-database-inventory
-This package contains Pulse 2 common inventory database files
-
-%files -n python3-pulse2-common-database-inventory
-%python3_sitelib/pulse2/database/inventory
 
 #--------------------------------------------------------------------
 

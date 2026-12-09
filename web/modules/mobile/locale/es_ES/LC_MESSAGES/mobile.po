@@ -604,10 +604,6 @@ msgstr "Detalles"
 msgid "No audit logs found"
 msgstr "No se han encontrado registros de auditoría"
 
-#: modules/mobile/mobile/ajaxGlpiDevicesList.php:92
-msgid "Inventory"
-msgstr "Inventario"
-
 #: modules/mobile/mobile/ajaxGlpiDevicesList.php:93
 msgid "GLPI Inventory"
 msgstr "Inventario GLPI"

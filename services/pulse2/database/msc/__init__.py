@@ -33,7 +33,11 @@ from sqlalchemy import (
     bindparam
 )
 from sqlalchemy.orm import registry, relationship
-from mmc.database.sqlalchemy_session import bind_metadata, create_session
+from mmc.database.sqlalchemy_session import (
+    bind_metadata,
+    create_session,
+    create_shared_session,
+)
 from sqlalchemy.exc import NoSuchTableError, TimeoutError
 from sqlalchemy.orm.exc import NoResultFound
 from sqlalchemy.ext.automap import automap_base
@@ -114,7 +118,7 @@ class MscDatabase(DatabaseHelper):
             return False
         self.metadata.create_all(self.db)
         # FIXME: should be removed
-        self.session = create_session()
+        self.session = create_shared_session()
         self.is_activated = True
         self.logger.debug("Msc database connected")
         return True
