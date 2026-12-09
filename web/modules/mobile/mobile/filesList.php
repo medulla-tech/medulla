@@ -185,12 +185,12 @@ function submitAddFile() {
     var fileUrl  = jQuery('#modal_file_url').val().trim();
     jQuery('#addFileError').hide().text('');
     if (source === 'upload' && !fileName) {
-        jQuery('#addFileError').text('<?php echo _T("File name is required", "mobile"); ?>').show();
+        jQuery('#addFileError').text('<?php echo addslashes(_T("File name is required", "mobile")); ?>').show();
         return;
     }
     if (source === 'external') {
         if (!fileUrl) {
-            jQuery('#addFileError').text('<?php echo _T("File URL is required", "mobile"); ?>').show();
+            jQuery('#addFileError').text('<?php echo addslashes(_T("File URL is required", "mobile")); ?>').show();
             return;
         }
         if (!fileName) {
@@ -210,7 +210,7 @@ function submitAddFile() {
     if (source === 'upload') {
         var fileInput = document.getElementById('modal_file_upload');
         if (!fileInput.files || !fileInput.files[0]) {
-            jQuery('#addFileError').text('<?php echo _T("Please select a file to upload", "mobile"); ?>').show();
+            jQuery('#addFileError').text('<?php echo addslashes(_T("Please select a file to upload", "mobile")); ?>').show();
             return;
         }
         formData.append('file_upload', fileInput.files[0]);
@@ -238,7 +238,7 @@ function submitAddFile() {
         },
         error: function() {
             jQuery('#modal_file_submit').prop('disabled', false);
-            jQuery('#addFileError').text('<?php echo _T("An error occurred. Please try again.", "mobile"); ?>').show();
+            jQuery('#addFileError').text('<?php echo addslashes(_T("An error occurred. Please try again.", "mobile")); ?>').show();
         }
     });
 }

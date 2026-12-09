@@ -127,7 +127,7 @@ function submitAddGroup() {
     var name = jQuery('#modal_group_name').val().trim();
     jQuery('#addGroupError').hide().text('');
     if (!name) {
-        jQuery('#addGroupError').text('<?php echo _T("Group name is required", "mobile"); ?>').show();
+        jQuery('#addGroupError').text('<?php echo addslashes(_T("Group name is required", "mobile")); ?>').show();
         return;
     }
     var devices = [];
@@ -150,7 +150,7 @@ function submitAddGroup() {
             }
         },
         error: function() {
-            jQuery('#addGroupError').text('<?php echo _T("An error occurred. Please try again.", "mobile"); ?>').show();
+            jQuery('#addGroupError').text('<?php echo addslashes(_T("An error occurred. Please try again.", "mobile")); ?>').show();
         }
     });
 }
