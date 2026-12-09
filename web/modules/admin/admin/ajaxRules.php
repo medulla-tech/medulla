@@ -52,8 +52,11 @@ elseif (isset($_GET['mod'], $_GET['id'])) {
   exit;
 }
 
-$start = (isset($_GET['start'])) ? $_GET['start'] : 0;
-$end = (isset($_GET['maxperpage'])) ? $_GET['maxperpage'] : $maxperpage;
+$start = isset($_GET['start']) ? max(0, (int)$_GET['start']) : 0;
+$end = isset($_GET['maxperpage']) ? (int)$_GET['maxperpage'] : 0;
+if ($end <= 0) {
+    $end = (int)$maxperpage;
+}
 $filter = (isset($_GET['filter'])) ? $_GET['filter'] : "";
 
 $rulesList = xmlrpc_get_rules_list($start, $end, $filter);
@@ -129,9 +132,17 @@ jQuery(".clickable").on("click", function(){
   pushSearchformRunning();
 });
 
-jQuery(".up:first").hide();
-jQuery(".down:last").hide();
-jQuery(".up:last").css("margin-right", "35px");
+var rulesStart = <?php echo (int)$start; ?>;
+var rulesShown = <?php echo (int)count($rulesList['datas']['name']); ?>;
+var rulesTotal = <?php echo (int)$rulesList['total']; ?>;
+
+if(rulesStart == 0){
+  jQuery(".up:first").hide();
+}
+if(rulesStart + rulesShown >= rulesTotal){
+  jQuery(".down:last").hide();
+  jQuery(".up:last").css("margin-right", "35px");
+}
 
 // Highlight default rule row
 jQuery(".listinfos tbody tr").each(function(){
