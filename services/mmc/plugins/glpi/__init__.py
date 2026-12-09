@@ -424,6 +424,18 @@ def getGlpiMachineUri():
     return Glpi().config.glpi_computer_uri
 
 
+def getGlpiPhoneUri():
+    return Glpi().config.glpi_phone_uri
+
+
+def getPhoneInventory(phone_id):
+    return xmlrpcCleanup(Glpi().getPhoneInventory(phone_id))
+
+
+def getPhoneInventoryPart(phone_id, part):
+    return xmlrpcCleanup(Glpi().getPhoneInventoryPart(phone_id, part))
+
+
 def glpi_version():
     return Glpi().glpi_version
 

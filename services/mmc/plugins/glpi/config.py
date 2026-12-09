@@ -73,6 +73,12 @@ class GlpiConfig(PluginConfig):
             self.glpi_computer_uri = (
                 ""  # http://localhost/glpi/front/computer.form.php?id="
             )
+        if self.has_option("main", "glpi_phone_uri"):
+            self.glpi_phone_uri = self.get("main", "glpi_phone_uri")
+        else:
+            self.glpi_phone_uri = self.glpi_computer_uri.replace(
+                "computer.form.php", "phone.form.php"
+            )
         try:
             self.activeProfiles = self.get("main", "active_profiles").split(" ")
         except NoOptionError:
