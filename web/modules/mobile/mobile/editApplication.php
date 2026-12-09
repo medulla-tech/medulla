@@ -154,6 +154,7 @@ $p->display();
 <input type="hidden" name="showicon"     value="<?php echo $values['showicon'] ? '1' : ''; ?>" />
 <input type="hidden" name="icon_id"      value="<?php echo htmlspecialchars($values['icon_id']); ?>" />
 <input type="hidden" name="icon_text"    value="<?php echo htmlspecialchars($values['icon_text']); ?>" />
+<input type="hidden" name="auth_token"  value="<?php echo htmlspecialchars($_SESSION['auth_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" />
 <?php
 
 require_once("modules/imaging/includes/class_form.php");

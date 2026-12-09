@@ -241,6 +241,7 @@ $p->display();
 <form action="<?php echo $_SERVER["REQUEST_URI"]; ?>" method="post">
     <input type="hidden" name="lmembers" value="<?php echo base64_encode(serialize($currentMembers)); ?>" />
     <input type="hidden" name="lmachines" value="<?php echo base64_encode(serialize($currentNonMembers)); ?>" />
+    <input type="hidden" name="auth_token" value="<?php echo htmlspecialchars($_SESSION['auth_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" />
     
     <div style="margin-bottom:18px;">
         <label style="margin-top: 20px;"><?php echo _T("Group name", "mobile"); ?> :
