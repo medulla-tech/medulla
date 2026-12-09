@@ -121,9 +121,9 @@ class ProvisionerConfig(ConfigParser):
         self.section = section
         self.setDefault()
         with open(self.conffile, "r") as fp:
-            self.readfp(fp, self.conffile)
+            self.read_file(fp, self.conffile)
             if os.path.isfile(f"{self.conffile}.local"):
-                self.readfp(open(f"{self.conffile}.local", "r"))
+                self.read_file(open(f"{self.conffile}.local", "r"))
             self.readConf()
 
     def readConf(self):

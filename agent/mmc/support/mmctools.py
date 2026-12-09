@@ -526,10 +526,10 @@ def getConfigParser(module, path=f"{mmcconfdir}/plugins/"):
     config = configparser.ConfigParser()
     inifile = f"{os.path.join(path, module)}.ini"
     with open(inifile, "r") as filepointer:
-        config.readfp(filepointer, inifile)
+        config.read_file(filepointer, inifile)
         filepointer.close()
     if os.path.isfile(f"{inifile}.local"):
-        config.readfp(open(f"{inifile}.local", "r"))
+        config.read_file(open(f"{inifile}.local", "r"))
     return config
 
 

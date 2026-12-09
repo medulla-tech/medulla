@@ -223,11 +223,11 @@ def call_plugin(name, *args, **kwargs):
         count = 0
         setattr(args[0], "num_call%s" % name, count)
     if objxmpp.config.executiontimeplugins:
-        tmps1 = time.clock()
+        tmps1 = time.perf_counter()
         pluginaction = loadModule(nameplugin)
         pluginaction.action(*args, **kwargs)
         setattr(args[0], "num_call%s" % name, count + 1)
-        tmps2 = time.clock() - tmps1
+        tmps2 = time.perf_counter() - tmps1
         logger.info(
             "_xmpp_ %s Execution time: [%s] %s" % (str(datetime.now()), name, tmps2)
         )

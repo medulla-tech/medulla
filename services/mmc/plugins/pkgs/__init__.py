@@ -1391,9 +1391,9 @@ class ConfigReader(object):
             return False
 
         config = ConfigParser()
-        config.readfp(open(inifile))
+        config.read_file(open(inifile))
         if os.path.isfile(inifile + ".local"):
-            config.readfp(open(inifile + ".local", "r"))
+            config.read_file(open(inifile + ".local", "r"))
 
         return config
 
