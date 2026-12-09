@@ -1155,3 +1155,27 @@ msgstr "Lien vers les configurations"
 #: modules/mobile/mobile/addFile.php:203
 msgid "No configurations available"
 msgstr "Aucune configuration disponible"
+
+#: modules/mobile/mobile/ajaxGlpiPhonesList.php:192
+msgid "Delete inventory"
+msgstr "Supprimer l'inventaire"
+
+#: modules/mobile/infoPackage.inc.php:174
+msgid "Delete phone inventory"
+msgstr "Supprimer l'inventaire du téléphone"
+
+#: modules/mobile/mobile/deleteGlpiPhone.php:25
+msgid "Delete this phone inventory"
+msgstr "Supprimer cet inventaire de téléphone"
+
+#: modules/mobile/mobile/deleteGlpiPhone.php:8
+msgid "Invalid phone ID"
+msgstr "Identifiant de téléphone invalide"
+
+#: modules/mobile/mobile/deleteGlpiPhone.php:17
+msgid "Phone inventory deleted successfully"
+msgstr "Inventaire du téléphone supprimé avec succès"
+
+#: modules/mobile/mobile/deleteGlpiPhone.php:19
+msgid "Failed to delete phone inventory"
+msgstr "Échec de la suppression de l'inventaire du téléphone"

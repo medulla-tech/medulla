@@ -8967,6 +8967,9 @@ class Glpi100(DyngroupDatabaseHelper):
         query = query.add_column(last_update_col)
         query = query.add_column(alt_user_col)
 
+        if "is_deleted" in phones_table.c.keys():
+            query = query.filter(phones_table.c.is_deleted == 0)
+
         if location:
             listentity = [int(x.strip()) for x in location.split(",")]
             query = query.filter(Entities.id.in_(listentity))

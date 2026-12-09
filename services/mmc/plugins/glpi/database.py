@@ -191,6 +191,18 @@ class Glpi(DyngroupDatabaseHelper):
             return {}
         return _stringify_row(row)
 
+    def deletePhone(self, phone_id):
+        """
+        Soft-delete a phone's GLPI record (is_deleted = 1). HMDM and XMPP
+        data are left untouched. Returns True if a phone was marked deleted.
+        """
+        with self.database.db.begin() as conn:
+            result = conn.execute(
+                text("UPDATE glpi_phones SET is_deleted = 1 WHERE id = :phone_id AND is_deleted = 0"),
+                {"phone_id": int(phone_id)},
+            )
+        return result.rowcount > 0
+
     def activate(self, conffile=None):
         self.logger = logging.getLogger()
         if self.is_activated:

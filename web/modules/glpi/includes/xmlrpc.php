@@ -97,6 +97,10 @@ function xmlrpc_get_phone_inventory_part($id, $part) {
     return xmlCall("glpi.getPhoneInventoryPart", array($id, $part));
 }
 
+function xmlrpc_delete_phone($id) {
+    return xmlCall("glpi.deletePhone", array($id));
+}
+
 function getMachineNumberByState() {
     return xmlCall("glpi.getMachineNumberByState");
 }
