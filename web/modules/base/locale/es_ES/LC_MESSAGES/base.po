@@ -76,6 +76,19 @@ msgstr "Introduzca una dirección de correo electrónico válida para recibir un
 msgid "Login failed. Please make sure that you entered the right username and password. Both fields are case sensitive."
 msgstr "Error en el inicio de sesión. Asegúrese de haber introducido correctamente el nombre de usuario y la contraseña. Ambos campos distinguen entre mayúsculas y minúsculas."
 
+#: index.php
+msgid "Unable to log in at the moment. Please contact your administrator."
+msgstr "No es posible iniciar sesión en este momento. Contacte con su administrador."
+
+#: index.php
+msgid "or"
+msgstr "o"
+
+#: index.php
+#, php-format
+msgid "Sign in with %s"
+msgstr "Iniciar sesión con %s"
+
 #: index.php:174
 msgid "You have been logged out because the session between the MMC web interface and the MMC agent expired."
 msgstr "Ha sido desconectado automáticamente ya que la sesión entre la interfaz web de MMC y el agente MMC ha caducado."
