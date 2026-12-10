@@ -184,6 +184,7 @@ if (array_key_exists("location", $datas)) {
 }
 
 $n->addActionItemArray($actionInventory);
+$n->addActionItem(new ActionPopupItem(_T("Delete inventory", "mobile"), "deleteGlpiPhone", "delete", "objectUUID", "mobile", "mobile", null, 500));
 
 $n->setItemCount($count);
 $n->setNavBar(new AjaxNavBar($count, $location));

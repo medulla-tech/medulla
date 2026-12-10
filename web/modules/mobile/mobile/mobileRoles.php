@@ -171,7 +171,7 @@ function openRoleModal(roleId, name, description, permissionIds) {
         });
     }
 
-    jQuery('#roleModalTitle').text(roleId ? '<?php echo _T("Edit Role", "mobile"); ?>' : '<?php echo _T("Add Role", "mobile"); ?>');
+    jQuery('#roleModalTitle').text(roleId ? '<?php echo addslashes(_T("Edit Role", "mobile")); ?>' : '<?php echo addslashes(_T("Add Role", "mobile")); ?>');
     jQuery('#roleModalError').hide().text('');
     jQuery('#roleModal').fadeIn(150);
 }
@@ -195,7 +195,7 @@ function submitRole() {
     });
 
     if (!name) {
-        jQuery('#roleModalError').text('<?php echo _T("Role name is required", "mobile"); ?>').show();
+        jQuery('#roleModalError').text('<?php echo addslashes(_T("Role name is required", "mobile")); ?>').show();
         return;
     }
 
@@ -219,11 +219,11 @@ function submitRole() {
                 rolesFlash('success', resp.message);
                 setTimeout(function() { location.reload(); }, 1500);
             } else {
-                jQuery('#roleModalError').text(resp.message || '<?php echo _T("An error occurred", "mobile"); ?>').show();
+                jQuery('#roleModalError').text(resp.message || '<?php echo addslashes(_T("An error occurred", "mobile")); ?>').show();
             }
         },
         error: function() {
-            jQuery('#roleModalError').text('<?php echo _T("An error occurred. Please try again.", "mobile"); ?>').show();
+            jQuery('#roleModalError').text('<?php echo addslashes(_T("An error occurred. Please try again.", "mobile")); ?>').show();
         },
         complete: function() {
             jQuery('#role_submit_btn').prop('disabled', false);
@@ -232,7 +232,7 @@ function submitRole() {
 }
 
 function deleteRole(roleId, roleName) {
-    if (!confirm('<?php echo _T("Are you sure you want to delete the role", "mobile"); ?> "' + roleName + '"?')) {
+    if (!confirm('<?php echo addslashes(_T("Are you sure you want to delete the role", "mobile")); ?> "' + roleName + '"?')) {
         return;
     }
 
@@ -246,11 +246,11 @@ function deleteRole(roleId, roleName) {
                 rolesFlash('success', resp.message);
                 setTimeout(function() { location.reload(); }, 1500);
             } else {
-                rolesFlash('error', resp.message || '<?php echo _T("An error occurred", "mobile"); ?>');
+                rolesFlash('error', resp.message || '<?php echo addslashes(_T("An error occurred", "mobile")); ?>');
             }
         },
         error: function() {
-            rolesFlash('error', '<?php echo _T("An error occurred. Please try again.", "mobile"); ?>');
+            rolesFlash('error', '<?php echo addslashes(_T("An error occurred. Please try again.", "mobile")); ?>');
         }
     });
 }

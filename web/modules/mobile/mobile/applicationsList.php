@@ -299,7 +299,7 @@ function appLoadIcons(selector) {
         global: false,
         success: function(resp) {
             var $sel = jQuery(selector);
-            $sel.empty().append('<option value=""><?php echo _T("Choose an icon", "mobile"); ?></option>');
+            $sel.empty().append('<option value=""><?php echo addslashes(_T("Choose an icon", "mobile")); ?></option>');
             if (resp && resp.success && Array.isArray(resp.data)) {
                 jQuery.each(resp.data, function(i, icon) {
                     $sel.append(jQuery('<option>').val(icon.id).text(icon.name));
@@ -312,7 +312,7 @@ function appHandleApkUpload(input) {
     var file = input.files[0];
     if (!file) return;
     var $status = jQuery('#modal_app_apk_status');
-    $status.css('color', '#666').text('<?php echo _T("Uploading...", "mobile"); ?>');
+    $status.css('color', '#666').text('<?php echo addslashes(_T("Uploading...", "mobile")); ?>');
     jQuery('#modal_app_submit').prop('disabled', true);
     var formData = new FormData();
     formData.append('action', 'upload_apk');
@@ -346,13 +346,13 @@ function appHandleApkUpload(input) {
                     jQuery('#modal_app_url_app').val(fileUrl);
                 }
 
-                $status.html('<span style="color:#3c763d;">&#10003; <?php echo _T("Upload successful", "mobile"); ?></span>');
+                $status.html('<span style="color:#3c763d;">&#10003; <?php echo addslashes(_T("Upload successful", "mobile")); ?></span>');
             } else {
-                $status.html('<span style="color:#c00;"><?php echo _T("Upload failed", "mobile"); ?>: ' + (resp.error || '') + '</span>');
+                $status.html('<span style="color:#c00;"><?php echo addslashes(_T("Upload failed", "mobile")); ?>: ' + (resp.error || '') + '</span>');
             }
         },
         error: function() {
-            $status.html('<span style="color:#c00;"><?php echo _T("Upload failed", "mobile"); ?></span>');
+            $status.html('<span style="color:#c00;"><?php echo addslashes(_T("Upload failed", "mobile")); ?></span>');
         },
         complete: function() {
             jQuery('#modal_app_submit').prop('disabled', false);
@@ -371,8 +371,8 @@ function saveNewIcon() {
     var name   = jQuery('#newicon_name').val().trim();
     var fileId = jQuery('#newicon_file_id').val();
     var fileName = jQuery('#newicon_file_id option:selected').text();
-    if (!name) { alert('<?php echo _T("Please enter an icon name", "mobile"); ?>'); return; }
-    if (!fileId) { alert('<?php echo _T("Please select a file", "mobile"); ?>'); return; }
+    if (!name) { alert('<?php echo addslashes(_T("Please enter an icon name", "mobile")); ?>'); return; }
+    if (!fileId) { alert('<?php echo addslashes(_T("Please select a file", "mobile")); ?>'); return; }
     jQuery.ajax({
         url: 'modules/mobile/mobile/ajaxCreateIcon.php',
         method: 'POST',
@@ -391,11 +391,11 @@ function saveNewIcon() {
                     jQuery('#modal_icon_select_' + type).val(newId);
                 }, 300);
             } else {
-                alert(resp.error || '<?php echo _T("Failed to create icon", "mobile"); ?>');
+                alert(resp.error || '<?php echo addslashes(_T("Failed to create icon", "mobile")); ?>');
             }
         },
         error: function() {
-            alert('<?php echo _T("An error occurred. Please try again.", "mobile"); ?>');
+            alert('<?php echo addslashes(_T("An error occurred. Please try again.", "mobile")); ?>');
         }
     });
 }
@@ -451,7 +451,7 @@ function submitAddApp() {
             }
         },
         error: function() {
-            jQuery('#addAppError').text('<?php echo _T("An error occurred. Please try again.", "mobile"); ?>').show();
+            jQuery('#addAppError').text('<?php echo addslashes(_T("An error occurred. Please try again.", "mobile")); ?>').show();
         }
     });
 }

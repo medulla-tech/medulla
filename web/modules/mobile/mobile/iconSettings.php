@@ -174,7 +174,7 @@ $n->display();
             var $tb = $('#icons_table_body');
             $tb.empty();
             if (!resp || !resp.success || !Array.isArray(resp.data)) {
-                $tb.append('<tr><td colspan="3">' + '<?php echo _T('No icons found','mobile'); ?>' + '</td></tr>');
+                $tb.append('<tr><td colspan="3">' + '<?php echo addslashes(_T('No icons found','mobile')); ?>' + '</td></tr>');
                 return;
             }
             resp.data.forEach(function(it) {
@@ -188,9 +188,9 @@ $n->display();
                 $tr.append($('<td>').addClass('icon-name').text(name));
                 $tr.append($('<td>').addClass('icon-file').text(fileName));
                 var $actions = $('<td>');
-                $actions.append($('<button>').addClass('btn btn-small edit-icon-btn').text('<?php echo _T('Edit','mobile'); ?>'));
+                $actions.append($('<button>').addClass('btn btn-small edit-icon-btn').text('<?php echo addslashes(_T('Edit','mobile')); ?>'));
                 $actions.append(' ');
-                $actions.append($('<button>').addClass('btn btn-small btn-danger delete-icon-btn').text('<?php echo _T('Delete','mobile'); ?>'));
+                $actions.append($('<button>').addClass('btn btn-small btn-danger delete-icon-btn').text('<?php echo addslashes(_T('Delete','mobile')); ?>'));
                 $tr.append($actions);
                 $tb.append($tr);
             });
@@ -207,8 +207,8 @@ $n->display();
         fileId = fileId || $('#edit_file_id').val() || $('#modal_file_id').val();
         fileName = fileName || ($('#edit_file_id option:selected').text() || $('#modal_file_id option:selected').text());
 
-        if (!name) { alert('<?php echo _T('Please enter an icon name','mobile'); ?>'); return $.Deferred().reject().promise(); }
-        if (!fileId) { alert('<?php echo _T('Please select a file','mobile'); ?>'); return $.Deferred().reject().promise(); }
+        if (!name) { alert('<?php echo addslashes(_T('Please enter an icon name','mobile')); ?>'); return $.Deferred().reject().promise(); }
+        if (!fileId) { alert('<?php echo addslashes(_T('Please select a file','mobile')); ?>'); return $.Deferred().reject().promise(); }
 
         clog('Saving icon', id, name, fileId, fileName);
 
@@ -239,9 +239,9 @@ $n->display();
                     $tr.append($firstTd);
                     $tr.append($('<td>').addClass('icon-file').text(fileName));
                     var $actions = $('<td>');
-                    $actions.append($('<button>').addClass('btn btn-small edit-icon-btn').text('<?php echo _T('Edit','mobile'); ?>'));
+                    $actions.append($('<button>').addClass('btn btn-small edit-icon-btn').text('<?php echo addslashes(_T('Edit','mobile')); ?>'));
                     $actions.append(' ');
-                    $actions.append($('<button>').addClass('btn btn-small btn-danger delete-icon-btn').text('<?php echo _T('Delete','mobile'); ?>'));
+                    $actions.append($('<button>').addClass('btn btn-small btn-danger delete-icon-btn').text('<?php echo addslashes(_T('Delete','mobile')); ?>'));
                     $tr.append($actions);
 
                     if ($last && $last.length) {
@@ -262,11 +262,11 @@ $n->display();
                     refreshAllIconSelects(newId);
                 }
             } else {
-                alert('<?php echo _T('Failed to save icon','mobile'); ?>: ' + (resp && resp.error ? resp.error : ''));
+                alert('<?php echo addslashes(_T('Failed to save icon','mobile')); ?>: ' + (resp && resp.error ? resp.error : ''));
             }
         }).fail(function(xhr, status, err){
             clog('AJAX error saving icon:', status, err);
-            alert('<?php echo _T('Server error while saving icon','mobile'); ?>');
+            alert('<?php echo addslashes(_T('Server error while saving icon','mobile')); ?>');
         });
     }
 
@@ -281,9 +281,9 @@ $n->display();
             if (resp && resp.success) {
                 if ($row && $row.length) $row.remove();
             } else {
-                alert('<?php echo _T('Failed to delete icon','mobile'); ?>: ' + (resp && resp.error ? resp.error : ''));
+                alert('<?php echo addslashes(_T('Failed to delete icon','mobile')); ?>: ' + (resp && resp.error ? resp.error : ''));
             }
-        }).fail(function(){ alert('<?php echo _T('Server error while deleting icon','mobile'); ?>'); });
+        }).fail(function(){ alert('<?php echo addslashes(_T('Server error while deleting icon','mobile')); ?>'); });
     }
 
     $(function(){
@@ -303,8 +303,8 @@ $n->display();
             var name = $('#edit_icon_name').val().trim();
             var fileId = $('#edit_file_id').val();
             var fileName = $('#edit_file_id option:selected').text();
-            if (!name) { alert('<?php echo _T('Please enter an icon name','mobile'); ?>'); return; }
-            if (!fileId) { alert('<?php echo _T('Please select a file','mobile'); ?>'); return; }
+            if (!name) { alert('<?php echo addslashes(_T('Please enter an icon name','mobile')); ?>'); return; }
+            if (!fileId) { alert('<?php echo addslashes(_T('Please select a file','mobile')); ?>'); return; }
             // use named function
             saveIcon(id, name, fileId, fileName, window._editingRow);
         });
@@ -312,7 +312,7 @@ $n->display();
         $(document).on('click', '.delete-icon-btn', function(){
             var $row = $(this).closest('tr');
             var id = $row.find('.icon-id').val();
-            if (!confirm('<?php echo _T('Are you sure you want to delete this icon?','mobile'); ?>')) return;
+            if (!confirm('<?php echo addslashes(_T('Are you sure you want to delete this icon?','mobile')); ?>')) return;
             deleteIcon(id, $row);
         });
 
@@ -322,8 +322,8 @@ $n->display();
             var name = $('#modal_icon_name').val().trim();
             var fileId = $('#modal_file_id').val();
             var fileName = $('#modal_file_id option:selected').text();
-            if (!name) { alert('<?php echo _T('Please enter an icon name','mobile'); ?>'); return; }
-            if (!fileId) { alert('<?php echo _T('Please select a file','mobile'); ?>'); return; }
+            if (!name) { alert('<?php echo addslashes(_T('Please enter an icon name','mobile')); ?>'); return; }
+            if (!fileId) { alert('<?php echo addslashes(_T('Please select a file','mobile')); ?>'); return; }
             // use named function
             saveIcon(null, name, fileId, fileName);
         });
