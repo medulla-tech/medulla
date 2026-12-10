@@ -122,6 +122,9 @@ if(isset($_SESSION["supportModList"]))
     foreach ($_SESSION["supportModList"] as $mod)
         bindtextdomain ($mod, dirname(__FILE__)."/../modules/$mod/locale");
 
+// The default domain is bound even without a logged-in session (login page)
+bindtextdomain ("base", dirname(__FILE__)."/../modules/base/locale");
+
 //define default domain for gettext and _() alias
 textdomain ("base");
 
