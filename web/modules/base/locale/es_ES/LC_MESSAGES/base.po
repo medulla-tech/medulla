@@ -2579,3 +2579,40 @@ msgstr "Cargando..."
 #: graph/header.inc.php:71
 msgid "Search..."
 msgstr "Introducir una palabra clave..."
+
+#: includes/UIComponents.php - ByteSize
+msgid "B"
+msgstr "B"
+
+#: includes/UIComponents.php - ByteSize
+msgid "KB"
+msgstr "KB"
+
+#: includes/UIComponents.php - ByteSize
+msgid "MB"
+msgstr "MB"
+
+#: includes/UIComponents.php - ByteSize
+msgid "GB"
+msgstr "GB"
+
+#: includes/UIComponents.php - ByteSize
+msgid "TB"
+msgstr "TB"
+
+#: includes/UIComponents.php - PackageName
+msgid "Package in expert mode"
+msgstr "Paquete en modo experto"
+
+#: includes/UIComponents.php - PackageName
+msgid "Package in standard mode"
+msgstr "Paquete en modo estándar"
+
+#: includes/UIComponents.php - PackageName
+msgid "Package in manual mode"
+msgstr "Paquete en modo manual"
+
+#: includes/UIComponents.php - PackageName
+#, php-format
+msgid "%s files:"
+msgstr "%s archivos:"

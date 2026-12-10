@@ -229,15 +229,3 @@ msgstr ""
 #: modules/kiosk/kiosk/deleteProfile.php:58 modules/kiosk/kiosk/editProfile.php:29
 msgid "Profile not found"
 msgstr ""
-
-#: modules/kiosk/includes/html.inc.php:68
-msgid "Windows"
-msgstr ""
-
-#: modules/kiosk/includes/html.inc.php:70
-msgid "Linux"
-msgstr ""
-
-#: modules/kiosk/includes/html.inc.php:71
-msgid "macOS"
-msgstr ""

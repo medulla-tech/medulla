@@ -17,24 +17,55 @@
  * You should have received a copy of the GNU General Public License
  * along with MMC; If not, see <http://www.gnu.org/licenses/>.
  *
- * Shared UI Components
+ * Shared UI components, reusable by every module.
  *
- * Reusable UI components for all modules.
+ * A component escapes what it is given: pass raw values.
+ *   render()    returns the HTML of one value
+ *   renderAll() returns the HTML of a list column
+ *   text()      returns plain text, without markup
+ *   show() and display() print the rendering
+ * The CSS class of a component is its name in kebab-case, styled in global.css.
  */
 
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+
 /**
- * Displays an empty state box with a title and description.
- * Used when a list has no items to display.
- *
- * CSS classes used (defined in global.css):
- * - .empty-state-box
- * - .empty-state-box-title
- * - .empty-state-box-description
- *
- * @param string $title The main message (e.g. "No items found")
- * @param string $description Optional description text, **text** is rendered bold
+ * Base of every component: the only place where text is escaped.
  */
-class EmptyStateBox
+abstract class UIComponent
+{
+    protected static function escape($text)
+    {
+        return htmlspecialchars((string) $text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+}
+
+/**
+ * Base of a component shown in a list cell: render() gives the HTML of
+ * one value, renderAll() the HTML of a whole column.
+ */
+abstract class UIValueComponent extends UIComponent
+{
+    public static function renderAll($values)
+    {
+        if (!is_array($values)) {
+            return $values;
+        }
+        return array_map(array(static::class, 'render'), $values);
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* General components                                                  */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Message shown in place of a list that has nothing to display.
+ * EmptyStateBox::show($title, $description): **text** of the description is bold.
+ */
+class EmptyStateBox extends UIComponent
 {
     private $title;
     private $description;
@@ -45,20 +76,21 @@ class EmptyStateBox
         $this->description = $description;
     }
 
-    public function display()
+    public function render()
     {
-        echo '<div class="empty-state-box">';
-        echo '<div class="empty-state-box-title">' . htmlspecialchars($this->title) . '</div>';
+        $html = '<div class="empty-state-box-title">' . self::escape($this->title) . '</div>';
         if (!empty($this->description)) {
-            $description = preg_replace('/\*\*([^*\r\n]+?)\*\*/', '<strong>$1</strong>', htmlspecialchars($this->description));
-            echo '<div class="empty-state-box-description">' . $description . '</div>';
+            $description = preg_replace('/\*\*([^*\r\n]+?)\*\*/', '<strong>$1</strong>', self::escape($this->description));
+            $html .= '<div class="empty-state-box-description">' . $description . '</div>';
         }
-        echo '</div>';
+        return '<div class="empty-state-box">' . $html . '</div>';
     }
 
-    /**
-     * Static helper for quick display
-     */
+    public function display()
+    {
+        echo $this->render();
+    }
+
     public static function show($title, $description = '')
     {
         $box = new self($title, $description);
@@ -67,111 +99,106 @@ class EmptyStateBox
 }
 
 /**
- * Displays a contract required message when a module needs an active support contract.
- * Used as a full-page centered block replacing the module content.
- *
- * Usage:
- *   ContractRequiredBox::show();
+ * Full-page message shown in place of a module that cannot be used.
+ * A subclass gives its texts through box(); the support address closes it.
  */
-class ContractRequiredBox
+abstract class FullPageBox extends UIComponent
 {
+    const SUPPORT_EMAIL = 'medulla@medulla-tech.io';
+
+    abstract public static function render();
+
     public static function show()
     {
-        echo '<div style="display: flex; align-items: center; justify-content: center; min-height: 60vh; margin-left: -80px;">';
-        echo '<div class="empty-state-box" style="max-width: 700px; margin: 0; text-align: left; padding: 40px 48px;">';
+        echo static::render();
+    }
 
-        echo '<div class="empty-state-box-title" style="text-align: center; font-size: 18px; margin-bottom: 24px;">';
-        echo _T("This feature requires an active support contract.", "base");
-        echo '</div>';
+    /**
+     * @param string $title
+     * @param string $body    HTML placed above the contact sentence
+     * @param string $contact sentence whose %s receives the support address
+     */
+    protected static function box($title, $body, $contact)
+    {
+        $email = '<a href="mailto:' . self::SUPPORT_EMAIL . '">' . self::SUPPORT_EMAIL . '</a>';
+        return '<div class="full-page-box"><div class="empty-state-box">'
+             . '<div class="empty-state-box-title">' . $title . '</div>'
+             . '<div class="empty-state-box-description">' . $body
+             . '<p class="full-page-box-contact">' . sprintf($contact, $email) . '</p>'
+             . '</div></div></div>';
+    }
 
-        echo '<div class="empty-state-box-description" style="font-size: 13.5px; line-height: 1.7;">';
-
-        echo '<p style="margin-bottom: 16px;">' . _T("This module relies on advanced processing (vulnerability analysis, data correlation, state computation) performed on Medulla servers.", "base") . '</p>';
-
-        echo '<p style="margin-bottom: 16px;">' . _T("The support contract funds the infrastructure required for this processing and its operational maintenance.", "base") . '</p>';
-
-        echo '<p style="margin-bottom: 10px;">' . _T("The support contract also includes:", "base") . '</p>';
-        echo '<ul style="margin: 0 0 20px 10px; padding-left: 16px;">';
-        echo '<li style="margin-bottom: 6px;">' . _T("Technical support and assistance", "base") . '</li>';
-        echo '<li style="margin-bottom: 6px;">' . _T("Access to new features requiring an active support contract", "base") . '</li>';
-        echo '<li style="margin-bottom: 6px;">' . _T("Participation in the continuous improvement of the solution", "base") . '</li>';
-        echo '</ul>';
-
-        echo '<p style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #eee;">' . sprintf(
-            _T("To activate these features, please subscribe to a support contract by contacting us at: %s", "base"),
-            '<a href="mailto:medulla@medulla-tech.io" style="color: #3c8dbc; font-weight: 600;">medulla@medulla-tech.io</a>'
-        ) . '</p>';
-
-        echo '</div>';
-        echo '</div>';
-        echo '</div>';
+    protected static function paragraphs(array $texts)
+    {
+        return '<p>' . implode('</p><p>', $texts) . '</p>';
     }
 }
 
 /**
- * Displays a service unavailable message when runtime access checks fail.
+ * Message of a module that needs an active support contract.
+ * ContractRequiredBox::show();
  */
-class ServiceUnavailableBox
+class ContractRequiredBox extends FullPageBox
 {
-    public static function show()
+    public static function render()
     {
-        echo '<div style="display: flex; align-items: center; justify-content: center; min-height: 60vh; margin-left: -80px;">';
-        echo '<div class="empty-state-box" style="max-width: 700px; margin: 0; text-align: left; padding: 40px 48px;">';
-
-        echo '<div class="empty-state-box-title" style="text-align: center; font-size: 18px; margin-bottom: 24px;">';
-        echo _T("Security service is currently unavailable.", "base");
-        echo '</div>';
-
-        echo '<div class="empty-state-box-description" style="font-size: 13.5px; line-height: 1.7;">';
-        echo '<p style="margin-bottom: 16px;">' . _T("The CVE Central service could not validate access at this time.", "base") . '</p>';
-        echo '<p style="margin-bottom: 16px;">' . _T("Please verify connectivity and security module configuration, then try again.", "base") . '</p>';
-        echo '<p style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #eee;">' . sprintf(
-            _T("If the problem persists, contact support at: %s", "base"),
-            '<a href="mailto:medulla@medulla-tech.io" style="color: #3c8dbc; font-weight: 600;">medulla@medulla-tech.io</a>'
-        ) . '</p>';
-        echo '</div>';
-        echo '</div>';
-        echo '</div>';
+        $included = array(
+            _T("Technical support and assistance", "base"),
+            _T("Access to new features requiring an active support contract", "base"),
+            _T("Participation in the continuous improvement of the solution", "base"),
+        );
+        return self::box(
+            _T("This feature requires an active support contract.", "base"),
+            self::paragraphs(array(
+                _T("This module relies on advanced processing (vulnerability analysis, data correlation, state computation) performed on Medulla servers.", "base"),
+                _T("The support contract funds the infrastructure required for this processing and its operational maintenance.", "base"),
+            ))
+            . '<p class="full-page-box-list-intro">' . _T("The support contract also includes:", "base") . '</p>'
+            . '<ul><li>' . implode('</li><li>', $included) . '</li></ul>',
+            _T("To activate these features, please subscribe to a support contract by contacting us at: %s", "base")
+        );
     }
 }
 
 /**
- * Displays a row of counter cards (dashboard summary).
- *
- * CSS classes used (defined in global.css):
- * - .stat-cards
- * - .stat-card, .stat-card-clickable, .stat-card-<variant>
- * - .stat-card-value, .stat-card-date, .stat-card-total
- * - .stat-card-label
- *
- * Usage:
- *   $cards = new StatCards();
- *   $cards->addCard(12, _T("Critical", "mymodule"), 'critical', array('href' => $url));
- *   $cards->addCard($count, $label, 'info', array('total' => $total, 'link_html' => $popupLink));
- *   $cards->display();
+ * Message of the security module when the CVE Central service refuses access.
+ * ServiceUnavailableBox::show();
  */
-class StatCards
+class ServiceUnavailableBox extends FullPageBox
+{
+    public static function render()
+    {
+        return self::box(
+            _T("Security service is currently unavailable.", "base"),
+            self::paragraphs(array(
+                _T("The CVE Central service could not validate access at this time.", "base"),
+                _T("Please verify connectivity and security module configuration, then try again.", "base"),
+            )),
+            _T("If the problem persists, contact support at: %s", "base")
+        );
+    }
+}
+
+/**
+ * Row of counter cards summing up a page.
+ * $cards = new StatCards(); $cards->addCard(12, $label, 'critical', array('href' => $url)); $cards->display();
+ */
+class StatCards extends UIComponent
 {
     private static $variants = array('critical', 'high', 'medium', 'low', 'info', 'exploited', 'neutral');
     private $cards = array();
 
     /**
-     * Register a card.
-     *
-     * $value, $label and every option except link_html are escaped here.
-     * An integer value is printed as is.
-     *
-     * Options:
+     * Options, all escaped here except link_html:
      * - total     (int)    shown as " / N" next to the value
      * - href      (string) URL, the whole card becomes a link
      * - link_html (string) raw HTML replacing the value, typically an
-     *                      ActionAjaxPopup link; its click area covers the
-     *                      whole card. NOT escaped: the caller builds it safe.
-     *                      Ignored when href is set (nested links).
+     *                      ActionAjaxPopup link covering the whole card; the
+     *                      caller builds it safe. Ignored when href is set.
      * - title     (string) tooltip on the card
      * - date      (bool)   smaller value, for a date
      *
-     * @param int|string $value
+     * @param int|string $value   an integer is printed as is
      * @param string     $label
      * @param string     $variant critical|high|medium|low|info|exploited|neutral
      * @param array      $options
@@ -189,81 +216,189 @@ class StatCards
         );
     }
 
+    public function render()
+    {
+        return '<div class="stat-cards">' . implode('', array_map(array($this, 'card'), $this->cards)) . '</div>';
+    }
+
     public function display()
     {
-        echo '<div class="stat-cards">';
-        foreach ($this->cards as $card) {
-            $opt = $card['options'];
-            $href = isset($opt['href']) ? (string) $opt['href'] : '';
-            $linkHtml = ($href === '' && isset($opt['link_html'])) ? (string) $opt['link_html'] : '';
+        echo $this->render();
+    }
 
-            $classes = 'stat-card';
-            if ($card['variant'] !== 'neutral') {
-                $classes .= ' stat-card-' . $card['variant'];
-            }
-            if ($href !== '' || $linkHtml !== '') {
-                $classes .= ' stat-card-clickable';
-            }
-            $title = !empty($opt['title']) ? ' title="' . htmlspecialchars($opt['title']) . '"' : '';
+    private function card(array $card)
+    {
+        $opt = $card['options'];
+        $href = isset($opt['href']) ? (string) $opt['href'] : '';
+        $linkHtml = ($href === '' && isset($opt['link_html'])) ? (string) $opt['link_html'] : '';
 
-            if ($href !== '') {
-                echo '<a class="' . $classes . '" href="' . htmlspecialchars($href) . '"' . $title . '>';
-            } else {
-                echo '<div class="' . $classes . '"' . $title . '>';
-            }
-
-            if ($linkHtml !== '') {
-                $value = $linkHtml;
-            } elseif (is_int($card['value'])) {
-                $value = (string) $card['value'];
-            } else {
-                $value = htmlspecialchars((string) $card['value']);
-            }
-            echo '<div class="stat-card-value' . (!empty($opt['date']) ? ' stat-card-date' : '') . '">' . $value;
-            if (isset($opt['total'])) {
-                echo '<span class="stat-card-total"> / ' . intval($opt['total']) . '</span>';
-            }
-            echo '</div>';
-            echo '<div class="stat-card-label">' . htmlspecialchars($card['label']) . '</div>';
-
-            echo ($href !== '') ? '</a>' : '</div>';
+        $classes = 'stat-card';
+        if ($card['variant'] !== 'neutral') {
+            $classes .= ' stat-card-' . $card['variant'];
         }
-        echo '</div>';
+        if ($href !== '' || $linkHtml !== '') {
+            $classes .= ' stat-card-clickable';
+        }
+        $attributes = ' class="' . $classes . '"'
+                    . ($href !== '' ? ' href="' . self::escape($href) . '"' : '')
+                    . (!empty($opt['title']) ? ' title="' . self::escape($opt['title']) . '"' : '');
+
+        if ($linkHtml !== '') {
+            $value = $linkHtml;
+        } elseif (is_int($card['value'])) {
+            $value = (string) $card['value'];
+        } else {
+            $value = self::escape($card['value']);
+        }
+        if (isset($opt['total'])) {
+            $value .= '<span class="stat-card-total"> / ' . intval($opt['total']) . '</span>';
+        }
+
+        $tag = $href !== '' ? 'a' : 'div';
+        return '<' . $tag . $attributes . '>'
+             . '<div class="stat-card-value' . (!empty($opt['date']) ? ' stat-card-date' : '') . '">' . $value . '</div>'
+             . '<div class="stat-card-label">' . self::escape($card['label']) . '</div>'
+             . '</' . $tag . '>';
     }
 }
 
 /**
- * Reusable bulk select bar for list pages.
- *
- * Adds checkbox-based multi-selection to any ListInfos table, with a toggle icon,
- * select-all checkbox, action bar, confirmation popup, and AJAX deletion.
- *
- * Checkboxes are created dynamically by JS and injected into the first cell of each row.
- * No extra table column is needed.
- *
- * Usage:
- *   $bulkBar = new BulkSelectBar($deleteUrl, $itemType, 'group-select');
- *   // In the loop:
- *   $bulkBar->addItem($id, $name);   // row with checkbox
- *   $bulkBar->addEmpty();            // row without checkbox
- *   // After $n->display():
- *   $bulkBar->display();
+ * Icons of the systems named by a "win,linux,mac" value; a system that
+ * has no icon is written as text.
+ * OsIcon::render($package['targetos']); OsIcon::text('win') gives "Windows".
  */
-class BulkSelectBar
+class OsIcon extends UIValueComponent
+{
+    private static $names = array('win' => 'Windows', 'linux' => 'Linux', 'mac' => 'macOS');
+    private static $aliases = array('windows' => 'win', 'macos' => 'mac', 'darwin' => 'mac');
+
+    /**
+     * @param string $targetos   comma separated, case and spaces ignored
+     * @param string $extraClass CSS class added next to .os-icon
+     */
+    public static function render($targetos, $extraClass = '')
+    {
+        $icons = '';
+        $unknown = array();
+        foreach (self::systems($targetos) as $os) {
+            if (self::key($os) !== '') {
+                $icons .= self::icon($os, $extraClass);
+            } else {
+                $unknown[] = $os;
+            }
+        }
+        return trim($icons . ' ' . self::escape(implode(', ', $unknown)));
+    }
+
+    /**
+     * Name of one system, empty string when it is not a known one.
+     */
+    public static function text($os)
+    {
+        $key = self::key($os);
+        return $key !== '' ? self::$names[$key] : '';
+    }
+
+    /**
+     * Systems of a targetos value, without duplicates: win, linux or mac,
+     * and any other value as it was written.
+     */
+    public static function systems($targetos)
+    {
+        $systems = array();
+        foreach (explode(',', (string) $targetos) as $os) {
+            $os = trim($os);
+            if ($os === '') {
+                continue;
+            }
+            $key = self::key($os);
+            $systems[$key !== '' ? $key : strtolower($os)] = $key !== '' ? $key : $os;
+        }
+        return array_values($systems);
+    }
+
+    private static function key($os)
+    {
+        $os = strtolower(trim((string) $os));
+        if (isset(self::$aliases[$os])) {
+            $os = self::$aliases[$os];
+        }
+        return isset(self::$names[$os]) ? $os : '';
+    }
+
+    private static function icon($key, $extraClass)
+    {
+        $class = 'os-icon' . ($extraClass !== '' ? ' ' . self::escape($extraClass) : '');
+        $name = self::$names[$key];
+        return '<img class="' . $class . '" src="img/os/' . $key . '.svg" width="18" height="18" '
+             . 'title="' . $name . '" alt="' . $name . '"/>';
+    }
+}
+
+/**
+ * Version number in a pill, nothing when the version is empty.
+ * VersionPill::render($package['version']);
+ */
+class VersionPill extends UIValueComponent
+{
+    public static function render($version)
+    {
+        $version = trim((string) $version);
+        if ($version === '') {
+            return '';
+        }
+        return '<span class="version-pill">' . self::escape($version) . '</span>';
+    }
+}
+
+/**
+ * Size in bytes written with the unit that fits, base 1024.
+ * ByteSize::text(512) gives "512 B", ByteSize::text(12897485) gives "12.3 MB".
+ */
+class ByteSize extends UIComponent
+{
+    /**
+     * @param int|float|string|null $bytes anything not numeric or negative counts as 0
+     */
+    public static function text($bytes)
+    {
+        $value = is_numeric($bytes) ? (float) $bytes : 0.0;
+        if ($value < 0) {
+            $value = 0.0;
+        }
+        if ($value < 1024) {
+            return sprintf('%d %s', floor($value), _T("B", "base"));
+        }
+        $units = array(_T("KB", "base"), _T("MB", "base"), _T("GB", "base"), _T("TB", "base"));
+        $last = count($units) - 1;
+        $value /= 1024;
+        for ($i = 0; $i < $last && round($value, 1) >= 1024; $i++) {
+            $value /= 1024;
+        }
+        return number_format($value, 1, '.', '') . ' ' . $units[$i];
+    }
+}
+
+/**
+ * Multiple selection on a ListInfos table: a checkbox in the first cell of
+ * each row, a bar to delete the selection, a confirmation popup.
+ * $bar = new BulkSelectBar($deleteUrl); $bar->addItem($id, $name) or addEmpty() per row; $bar->display() after the list.
+ */
+class BulkSelectBar extends UIComponent
 {
     private $deleteUrl;
     private $itemType;
     private $cssClass;
     private $i18n;
-    private $items = [];
+    private $items = array();
     private $tableSelector = '.listinfos';
 
-    public function __construct($deleteUrl, $itemType = '0', $cssClass = 'bulk-select', $i18n = [])
+    public function __construct($deleteUrl, $itemType = '0', $cssClass = 'bulk-select', $i18n = array())
     {
         $this->deleteUrl = $deleteUrl;
         $this->itemType = $itemType;
         $this->cssClass = $cssClass;
-        $this->i18n = array_merge([
+        $this->i18n = array_merge(array(
             'deleteSelected'    => _T("Delete selected", "dyngroup"),
             'cancel'            => _T("Cancel", "dyngroup"),
             'selectionMode'     => _T("Selection mode", "dyngroup"),
@@ -273,14 +408,12 @@ class BulkSelectBar
             'partialErrors'     => _T("Some items could not be deleted:", "dyngroup"),
             'deleteError'       => _T("An error occurred while deleting.", "dyngroup"),
             'close'             => _T("Close", "dyngroup"),
-        ], $i18n);
+        ), $i18n);
     }
 
     /**
-     * Bind the bar to one table rather than to the first of the document.
-     * A page showing several lists needs it: the default selector equips
-     * whichever table comes first, which is not necessarily the one the
-     * rows were registered for.
+     * Binds the bar to one table. A page showing several lists needs it:
+     * by default the first table of the document is equipped.
      */
     public function setTableSelector($selector)
     {
@@ -288,80 +421,91 @@ class BulkSelectBar
     }
 
     /**
-     * Register a row that should have a checkbox.
-     * $note is shown next to the name in the confirmation popup.
+     * Row with a checkbox. $note follows the name in the confirmation popup.
      */
     public function addItem($id, $name, $note = '')
     {
-        $this->items[] = ['id' => (string)$id, 'name' => (string)$name, 'note' => (string)$note];
+        $this->items[] = array('id' => (string) $id, 'name' => (string) $name, 'note' => (string) $note);
     }
 
     /**
-     * Register a row that should NOT have a checkbox.
+     * Row without a checkbox.
      */
     public function addEmpty()
     {
         $this->items[] = null;
     }
 
+    public function render()
+    {
+        return $this->bar() . $this->script();
+    }
+
     /**
-     * Outputs the action bar HTML and the inline JavaScript.
-     * Must be called after $listInfos->display().
+     * To call after the display of the list.
      */
     public function display()
     {
-        $prefix = htmlspecialchars($this->cssClass);
-        $barId      = $prefix . '-bulk-bar';
-        $btnId      = $prefix . '-bulk-btn';
-        $countId    = $prefix . '-bulk-count';
-        $cancelId   = $prefix . '-bulk-cancel';
+        echo $this->render();
+    }
 
-        // --- HTML bar ---
-        echo '<div id="' . $barId . '" style="display: none; padding: 8px 12px; margin-top: 5px; background: #f5f5f5; border-radius: 4px; align-items: center; gap: 10px;">';
-        echo '<button id="' . $btnId . '" class="btnPrimary" type="button" style="display: none;">';
-        echo '<span>' . htmlspecialchars($this->i18n['deleteSelected']) . ' (<span id="' . $countId . '">0</span>)</span>';
-        echo '</button>';
-        echo '<button id="' . $cancelId . '" class="btnSecondary" type="button">';
-        echo htmlspecialchars($this->i18n['cancel']);
-        echo '</button>';
-        echo '</div>';
+    private function id($part)
+    {
+        return self::escape($this->cssClass) . '-bulk-' . $part;
+    }
 
-        // --- Inline JavaScript ---
-        $jsDeleteUrl   = addslashes($this->deleteUrl);
-        $jsItemType    = addslashes(clean_xss($this->itemType));
-        $jsCssClass    = addslashes($this->cssClass);
-        $jsTableSel    = addslashes($this->tableSelector);
-        $jsBarId       = addslashes($barId);
-        $jsBtnId       = addslashes($btnId);
-        $jsCountId     = addslashes($countId);
-        $jsCancelId    = addslashes($cancelId);
+    /**
+     * The delete button keeps its inline display: the script shows it by
+     * clearing that property.
+     */
+    private function bar()
+    {
+        return '<div id="' . $this->id('bar') . '" class="bulk-select-bar">'
+             . '<button id="' . $this->id('btn') . '" class="btnPrimary" type="button" style="display: none;">'
+             . '<span>' . self::escape($this->i18n['deleteSelected']) . ' (<span id="' . $this->id('count') . '">0</span>)</span>'
+             . '</button>'
+             . '<button id="' . $this->id('cancel') . '" class="btnSecondary" type="button">'
+             . self::escape($this->i18n['cancel'])
+             . '</button>'
+             . '</div>';
+    }
 
+    /**
+     * JSON placed in a quoted string of the script. Names come from users
+     * or agents: the hex flags keep '<' and quotes out of the source,
+     * JSON.parse hands the original characters back to the page.
+     */
+    private static function jsJson($value)
+    {
+        return addslashes(json_encode($value, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT));
+    }
+
+    private function script()
+    {
+        $jsDeleteUrl     = addslashes($this->deleteUrl);
+        $jsItemType      = addslashes(clean_xss($this->itemType));
+        $jsCssClass      = addslashes($this->cssClass);
+        $jsTableSel      = addslashes($this->tableSelector);
+        $jsBarId         = addslashes($this->id('bar'));
+        $jsBtnId         = addslashes($this->id('btn'));
+        $jsCountId       = addslashes($this->id('count'));
+        $jsCancelId      = addslashes($this->id('cancel'));
         $jsSelectionMode = addslashes($this->i18n['selectionMode']);
         $jsPartialErrors = addslashes($this->i18n['partialErrors']);
         $jsDeleteError   = addslashes($this->i18n['deleteError']);
         $jsClose         = addslashes($this->i18n['close']);
-        $jsConfirmTexts  = addslashes(json_encode(
-            [
-                'one'     => $this->i18n['confirmDeleteOne'],
-                'many'    => $this->i18n['confirmDeleteMany'],
-                'confirm' => $this->i18n['confirm'],
-                'cancel'  => $this->i18n['cancel'],
-            ],
-            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+        $jsItemsJson     = self::jsJson($this->items);
+        $jsConfirmTexts  = self::jsJson(array(
+            'one'     => $this->i18n['confirmDeleteOne'],
+            'many'    => $this->i18n['confirmDeleteMany'],
+            'confirm' => $this->i18n['confirm'],
+            'cancel'  => $this->i18n['cancel'],
         ));
-        // The bar posts to a page that changes data: it must carry the CSRF
-        // token, otherwise the target page cannot call verifyCSRFToken().
+        // The bar posts to a page that changes data: without the CSRF token
+        // that page cannot call verifyCSRFToken().
         $jsAuthToken     = addslashes($_SESSION['auth_token'] ?? '');
 
-        // Names come from user or agent supplied data and are inlined in a
-        // <script> block: the hex flags keep '<' and quotes out of the source,
-        // JSON.parse hands the original characters back to the page.
-        $jsItemsJson = addslashes(json_encode(
-            $this->items,
-            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
-        ));
-
-        echo <<<SCRIPT
+        return <<<SCRIPT
 <script type="text/javascript">
 (function() {
     var table = document.querySelector('{$jsTableSel}');
@@ -546,5 +690,71 @@ class BulkSelectBar
 })();
 </script>
 SCRIPT;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* Package components                                                  */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Description of a package in a list, repeated in a tooltip.
+ * PackageDescription::render($package['description']);
+ */
+class PackageDescription extends UIValueComponent
+{
+    public static function render($description)
+    {
+        $description = self::escape($description);
+        return '<span class="package-description" title="' . $description . '">' . $description . '</span>';
+    }
+}
+
+/**
+ * Name of a package after its icon, for the first column of a list.
+ * PackageName::render($name); renderWithFiles() adds the mode and the files in a tooltip.
+ */
+class PackageName extends UIValueComponent
+{
+    /**
+     * @param string|null $name
+     * @param string      $tooltip  shown on the name, line breaks kept
+     * @param bool        $readOnly icon of a package that cannot be edited
+     */
+    public static function render($name, $tooltip = '', $readOnly = false)
+    {
+        $tooltip = (string) $tooltip;
+        $title = $tooltip !== '' ? ' title="' . self::escape($tooltip) . '"' : '';
+        return '<img class="package-name-icon" src="img/other/' . ($readOnly ? 'package_ro' : 'package') . '.svg" '
+             . 'width="25" height="25" alt=""/>'
+             . '<span' . $title . '>' . self::escape($name) . '</span>';
+    }
+
+    /**
+     * A package neither expert nor standard is manual, shown read-only.
+     *
+     * @param string|null $name
+     * @param string|null $metagenerator expert, standard or manual
+     * @param int|null    $fileCount     null when the files are not known: the tooltip gives the mode only
+     * @param string      $fileList      one file per line
+     */
+    public static function renderWithFiles($name, $metagenerator, $fileCount = null, $fileList = '')
+    {
+        $readOnly = false;
+        switch ((string) $metagenerator) {
+            case 'expert':
+                $tooltip = _T("Package in expert mode", "base");
+                break;
+            case 'standard':
+                $tooltip = _T("Package in standard mode", "base");
+                break;
+            default:
+                $tooltip = _T("Package in manual mode", "base");
+                $readOnly = true;
+        }
+        if ($fileCount !== null) {
+            $tooltip .= "\n" . sprintf(_T("%s files:", "base"), $fileCount) . "\n" . $fileList;
+        }
+        return self::render($name, $tooltip, $readOnly);
     }
 }

@@ -103,32 +103,10 @@ if($sharings['config']['centralizedmultiplesharing'] == true) {
     $_delActions = array();
     $_checkboxes = array();
 
-    $_packages = xmlrpc_get_all_packages($_SESSION['login'], $sharings['config']['centralizedmultiplesharing'], $start, $maxperpage, $filter);
+    $hideWinUpdates = isset($_GET['hide_win_updates']) && $_GET['hide_win_updates'] === 'true';
+    $_packages = xmlrpc_get_all_packages($_SESSION['login'], $sharings['config']['centralizedmultiplesharing'], $start, $maxperpage, $filter, $hideWinUpdates);
     $_count = $_packages["total"];
     $_packages = $_packages["datas"];
-
-    // Hide Windows Updates packages if checkbox is checked
-    $hideWinUpdates = isset($_GET['hide_win_updates']) && $_GET['hide_win_updates'] === 'true';
-    if ($hideWinUpdates && !empty($_packages['share_name'])) {
-        $indicesToRemove = [];
-        foreach ($_packages['share_name'] as $i => $shareName) {
-            if (stripos($shareName, 'winupdate') !== false) {
-                $indicesToRemove[] = $i;
-            }
-        }
-        if (!empty($indicesToRemove)) {
-            foreach ($_packages as $key => &$arr) {
-                if (is_array($arr)) {
-                    foreach ($indicesToRemove as $idx) {
-                        unset($arr[$idx]);
-                    }
-                    $arr = array_values($arr);
-                }
-            }
-            unset($arr);
-            $_count -= count($indicesToRemove);
-        }
-    }
 
     $_arraypackagename = [];
     $_localisations = [];
@@ -147,10 +125,10 @@ if($sharings['config']['centralizedmultiplesharing'] == true) {
             $occupation = number_format(($_packages['size'][$i] / $totalQuotas) * 100, 2);
 
 
-            $size = "<span class='pkg-size-tooltip' title='"._T('Sharing disk usage', 'pkgs').": ".formatSizeMb($usedQuotas)." / ".formatSizeMb($totalQuotas)." ($percentQuotas %) - "._T('Package occupation', 'pkgs').": $occupation%'>".formatSizeMb($packageSize)."</span>";
+            $size = "<span class='pkg-size-tooltip' title='"._T('Sharing disk usage', 'pkgs').": ".ByteSize::text($usedQuotas)." / ".ByteSize::text($totalQuotas)." ($percentQuotas %) - "._T('Package occupation', 'pkgs').": $occupation%'>".ByteSize::text($packageSize)."</span>";
         } else {
             $occupation = _T("Not limited", "pkgs");
-            $size = "<span class='pkg-size-tooltip' title='"._T('Sharing disk usage', 'pkgs').": "._T('not limited', 'pkgs')."'>".formatSizeMb($packageSize)."</span>";
+            $size = "<span class='pkg-size-tooltip' title='"._T('Sharing disk usage', 'pkgs').": "._T('not limited', 'pkgs')."'>".ByteSize::text($packageSize)."</span>";
         }
         $_sizes[] = $size;
 
@@ -169,44 +147,23 @@ if($sharings['config']['centralizedmultiplesharing'] == true) {
         $_tmpParam = [];
         $_localisations[] = $_packages['share_name'][$i];
         $_sharing_types[] = $_packages['share_type'][$i];
-        $_desc = htmlspecialchars($_packages['conf_json'][$i]['description']);
-        $_descriptions[] = "<span class='pkg-description' title=\"$_desc\">$_desc</span>";
+        $_descriptions[] = PackageDescription::render($_packages['conf_json'][$i]['description']);
         $_versions[] = $_packages['conf_json'][$i]['version'];
         $_rawOs = $_packages['conf_json'][$i]['targetos'];
-        $_os[] = str_replace(',', '<br>', $_rawOs);
+        $_os[] = OsIcon::render($_rawOs);
 
         $_tmpParam['pid'] = base64_encode($_packages['uuid'][$i]);
         $_tmpParam['packageUuid'] = $_packages['uuid'][$i];
         $_tmpParam['packageName'] = $_packages['conf_json'][$i]['name'];
         $_tmpParam['packageVersion'] = isset($_versions[$i]) ? $_versions[$i] : '';
-        $_tmpParam['packageOs'] = isset($_os[$i]) ? $_os[$i] : '';
-        $_tmpParam['packageSize'] = isset($_sizes[$i]) ? $_sizes[$i] : '';
+        $_tmpParam['packageOs'] = $_rawOs;
+        $_tmpParam['packageSize'] = ByteSize::text($packageSize);
 
-        $countfiles = _T('Non precised');
-        $listfiles = "";
         // Missing list of file for each package
-        switch($_packages['conf_json'][$i]['metagenerator']) {
-            case "expert":
-                $_arraypackagename[] = "<img class='pkg-icon'
-                                          src='img/other/package.svg' width='25' height='25'/>" .
-                                            "<span title='Package Expert Mode\n".$countfiles ." files : \n". $listfiles."'>".
-                                                $_packages['conf_json'][$i]['name'].
-                                            "</span>" ;
-                break;
-            case "standard":
-                $_arraypackagename[] = "<img class='pkg-icon' src='img/other/package.svg' width='25' height='25'/>".
-                                            "<span title='Package Standard Mode\n".$countfiles ." files : \n". $listfiles."'>".
-                                                $_packages['conf_json'][$i]['name'].
-                                            "</span>"  ;
-                break;
-            default: //"manual":
-                $_arraypackagename[] = "<img class='pkg-icon'
-                                          src='img/other/package_ro.svg' width='25' height='25'/>".
-                                            "<span title='Package manual Mode\n".$countfiles ." files : \n". $listfiles."'>".
-                                                $_packages['conf_json'][$i]['name'].
-                                            "</span>" ;
-                break;
-        }
+        $_arraypackagename[] = PackageName::renderWithFiles(
+            $_packages['conf_json'][$i]['name'],
+            $_packages['conf_json'][$i]['metagenerator']
+        );
 
         $_tmp_licenses = '';
         if ($_packages['conf_json'][$i]['inventory']['associateinventory'] == 1 && isset($_packages['conf_json'][$i]['inventory']['licenses']) && !empty($_packages['conf_json'][$i]['inventory']['licenses'])) {
@@ -229,7 +186,7 @@ if($sharings['config']['centralizedmultiplesharing'] == true) {
                 $_packages['conf_json'][$i]['inventory']['licenses'] .
                 '</a></span>';
             if ($_licensescount > $_packages['conf_json'][$i]['inventory']['licenses']) { // highlights the exceeded license count
-                $_tmp_licenses = '<font color="FF0000">' . $tmp_licenses . '</font>';
+                $_tmp_licenses = '<font color="FF0000">' . $_tmp_licenses . '</font>';
             }
         }
         $_licenses[] = $_tmp_licenses ?: '-';
@@ -308,12 +265,11 @@ if($sharings['config']['centralizedmultiplesharing'] == true) {
         $n->setResizable();
         $n->setTableCssClass('pkgs-table');
         $n->setCssIds($ids);
-        $n->disableFirstColumnActionLink();
         $n->addExtraInfo($_descriptions, _T("Description", "pkgs"));
-        $n->addExtraInfoCentered($_versions, _T("Version", "pkgs"));
+        $n->addExtraInfoCentered(VersionPill::renderAll($_versions), _T("Version", "pkgs"));
         $n->addExtraInfoCentered($_sizes, _T("Size", "pkgs"));
         $n->addExtraInfoCentered($_os, _T("Os", "pkgs"));
-        $n->addExtraInfo($_packages['share_name'], _T("Share", "pkgs"));
+        $n->addExtraInfoCentered($_packages['share_name'], _T("Share", "pkgs"));
         $n->addExtraInfoCentered($_licenses, _T("Licenses", "pkgs"));
         $n->setItemCount($_count);
         $n->setNavBar(new AjaxNavBar($_count, $filter1));
@@ -326,8 +282,11 @@ if($sharings['config']['centralizedmultiplesharing'] == true) {
         $n->display();
         $bulkBar->display();
     } else {
-        echo '<table class="listinfos" cellspacing="0" cellpadding="5" border="1">
-<thead><tr><td><span class="pkg-name-header">Nom du package</span></td><td>Localization</td><td>Permissions</td><td>Description</td><td>Version</td><td>Licences</td><td>OS</td><td>Taille</td><td>Share usage</td><td class="pkg-actions-header">Actions</td></tr></thead></table>';
+        EmptyStateBox::show(
+            $filter1 != ''
+                ? _T("No package matches the search", "pkgs")
+                : _T("No package", "pkgs")
+        );
     }
 } else {
     // Bulk select bar
@@ -368,37 +327,14 @@ if($sharings['config']['centralizedmultiplesharing'] == true) {
         $listfiles = "";
         foreach($p['files']  as $k) {
             // Compose list des fichiers dans le packages
-            $listfiles .= "\t".$k['name']." : ".prettyOctetDisplay($k['size'])."\n";
+            $listfiles .= "\t".$k['name']." : ".ByteSize::text($k['size'])."\n";
         }
-        switch($p['metagenerator']) {
-            case "expert":
-                $arraypackagename[] = "<img class='pkg-icon'
-                                          src='img/other/package.svg' width='25' height='25'/>" .
-                                            "<span title='Package Expert Mode\n".$countfiles ." files : \n". $listfiles."'>".
-                                                $p['label'].
-                                            "</span>" ;
-                break;
-            case "standard":
-                $arraypackagename[] = "<img class='pkg-icon'
-                                          src='img/other/package.svg' width='25' height='25'/>".
-                                            "<span title='Package Standard Mode\n".$countfiles ." files : \n". $listfiles."'>".
-                                                $p['label'].
-                                            "</span>"  ;
-                break;
-            default: //"manual":
-                $arraypackagename[] = "<img class='pkg-icon'
-                                          src='img/other/package_ro.svg' width='25' height='25'/>".
-                                            "<span title='Package manual Mode\n".$countfiles ." files : \n". $listfiles."'>".
-                                                $p['label'].
-                                            "</span>" ;
-                break;
-        }
+        $arraypackagename[] = PackageName::renderWithFiles($p['label'], $p['metagenerator'], $countfiles, $listfiles);
 
         $uuid = $p['id'];
         $versions[] = $p['version'];
-        $descText = htmlspecialchars($p['description']);
-        $desc[] = "<span class='pkg-description' title=\"$descText\">$descText</span>";
-        $os[] = str_replace(',', '<br>', $p['targetos']);
+        $desc[] = PackageDescription::render($p['description']);
+        $os[] = OsIcon::render($p['targetos']);
         // #### begin licenses ####
         $tmp_licenses = '';
         if ($p['associateinventory'] == 1 && isset($p['licenses']) && !empty($p['licenses'])) {
@@ -426,7 +362,7 @@ if($sharings['config']['centralizedmultiplesharing'] == true) {
         }
         $licenses[] = $tmp_licenses ?: '-';
         // #### end licenses ####
-        $size[] = prettyOctetDisplay($p['size']);
+        $size[] = ByteSize::text($p['size']);
         $params[] = array( 'pid' => base64_encode($p['id']), 'packageUuid' => $p['id']);
         $canDelete = false;
         if(!isExpertMode1()) {
@@ -471,15 +407,15 @@ if($sharings['config']['centralizedmultiplesharing'] == true) {
     if($count > 0) {
         // Display the list
         $ids = [];
-        foreach($_packages['uuid'] as $uuid) {
-            $ids[] = 'p'.$uuid;
+        foreach($packages as $p) {
+            $ids[] = 'p_'.$p[0]['id'];
         }
         $n = new OptimizedListInfos($arraypackagename, _T("Package name", "pkgs"));
+        $n->setResizable();
         $n->setTableCssClass('pkgs-table');
-        $n->disableFirstColumnActionLink();
         $n->setCssIds($ids);
         $n->addExtraInfo($desc, _T("Description", "pkgs"));
-        $n->addExtraInfoCentered($versions, _T("Version", "pkgs"));
+        $n->addExtraInfoCentered(VersionPill::renderAll($versions), _T("Version", "pkgs"));
         $n->addExtraInfoCentered($size, _T("Size", "pkgs"));
         $n->addExtraInfoCentered($os, _T("Os", "pkgs"));
         $n->addExtraInfoCentered($licenses, _T("Licenses", "pkgs"));
@@ -494,8 +430,11 @@ if($sharings['config']['centralizedmultiplesharing'] == true) {
         $n->display();
         $bulkBar->display();
     } else {
-        echo '<table class="listinfos" cellspacing="0" cellpadding="5" border="1">
-<thead><tr><td><span class="pkg-name-header">Nom du package</span></td><td>Localization</td><td>Permissions</td><td>Description</td><td>Version</td><td>Licences</td><td>OS</td><td>Taille</td><td>Share usage</td><td class="pkg-actions-header">Actions</td></tr></thead></table>';
+        EmptyStateBox::show(
+            $filter1 != ''
+                ? _T("No package matches the search", "pkgs")
+                : _T("No package", "pkgs")
+        );
     }
 }
 

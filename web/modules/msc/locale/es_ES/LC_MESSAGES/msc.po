@@ -2013,3 +2013,15 @@ msgstr "Tamao"
 #: modules/msc/includes/launch_functions.php
 msgid "No target machine: the deployment was not launched."
 msgstr "Ninguna máquina de destino: el despliegue no se ha iniciado."
+
+#: modules/msc/msc/ajaxPackageFilter.php
+msgid "No package"
+msgstr "Ningún paquete"
+
+#: modules/msc/msc/ajaxPackageFilter.php
+msgid "No package matches the search"
+msgstr "Ningún paquete coincide con la búsqueda"
+
+#: modules/msc/msc/launch.php
+msgid "Hide update packages"
+msgstr "Ocultar los paquetes de actualización"

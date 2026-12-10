@@ -290,10 +290,7 @@ def update_package_size(uuid):
         uuid: The uuid of the package
     """
     package_root = os.path.join("/", "var", "lib", "pulse2", "packages", uuid)
-    size = simplecommand("du -Lab %s" % package_root)["result"][-1]
-    if type(size) is bytes:
-        size = size.decode("utf-8")
-    size = size.split("\t")[0]
+    size = str(apimanagepackagemsc.sizedirectory(package_root))
     return PkgsDatabase().update_package_size(uuid, size)
 
 
@@ -1431,9 +1428,12 @@ class RpcProxy(RpcProxyI):
                          start=-1,
                          end=-1,
                          filter="",
+                         hide_updates=False,
                          ctx=None):
         # on recuperer les entity du login permit
-        return PkgsDatabase().get_all_packages(login, sharing_activated, start, end, filter)
+        return PkgsDatabase().get_all_packages(
+            login, sharing_activated, start, end, filter, hide_updates
+        )
 
 
     @with_optional_xmpp_context

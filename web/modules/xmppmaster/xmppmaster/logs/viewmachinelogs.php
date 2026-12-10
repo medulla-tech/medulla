@@ -519,7 +519,7 @@ if ($info['len'] != 0) {
             echo '<td>' . htmlspecialchars($infoPkg['label']) . "</td>";
             echo '<td>' . htmlspecialchars($infoPkg['description']) . "</td>";
             echo '<td style="text-align:center">' . htmlspecialchars($infoPkg['version']) . "</td>";
-            echo '<td style="text-align:center">' . formatSizeMb($pkgSummary['size']) . "</td>";
+            echo '<td style="text-align:center">' . ByteSize::text($pkgSummary['size']) . "</td>";
             echo '<td style="text-align:center">' . htmlspecialchars($inventoryStr) . "</td>";
             echo "</tr>";
         } else {
@@ -528,7 +528,7 @@ if ($info['len'] != 0) {
                 echo '<td>' . htmlspecialchars($inf->name) . "</td>";
                 echo '<td>' . htmlspecialchars($inf->description) . "</td>";
                 echo '<td style="text-align:center">' . htmlspecialchars($inf->version) . "</td>";
-                echo '<td style="text-align:center">' . formatSizeMb($pkgSummary['size']) . "</td>";
+                echo '<td style="text-align:center">' . ByteSize::text($pkgSummary['size']) . "</td>";
                 echo '<td style="text-align:center">' . htmlspecialchars($inventoryStr) . "</td>";
                 echo "</tr>";
             }

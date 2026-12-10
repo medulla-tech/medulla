@@ -131,7 +131,7 @@ if (isset($_POST["bconfirm"])) {
     $uuid =  isset($_GET["packageUuid"]) ? $_GET["packageUuid"] : base64_decode($pid);
     $packageName = isset($_GET["packageName"]) ? htmlspecialchars($_GET["packageName"]) : '';
     $packageVersion = isset($_GET["packageVersion"]) ? htmlspecialchars($_GET["packageVersion"]) : '';
-    $packageOs = isset($_GET["packageOs"]) ? htmlspecialchars($_GET["packageOs"]) : '';
+    $packageOs = isset($_GET["packageOs"]) ? OsIcon::render($_GET["packageOs"], 'os-icon-inline') : '';
     $packageSize = isset($_GET["packageSize"]) ? htmlspecialchars(trim(strip_tags($_GET["packageSize"]))) : '';
     $f = new PopupForm(_T("Delete this package", "pkgs"));
     $f->options["action"] = urlStrRedirect("pkgs/pkgs/delete");

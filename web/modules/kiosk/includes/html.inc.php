@@ -64,27 +64,16 @@ function kioskEntityFilter($current)
  */
 function kioskOsIcons($targetos)
 {
-    $known = array(
-        'win' => array('win', _T("Windows", "kiosk")),
-        'windows' => array('win', _T("Windows", "kiosk")),
-        'linux' => array('linux', _T("Linux", "kiosk")),
-        'mac' => array('mac', _T("macOS", "kiosk")),
-        'macos' => array('mac', _T("macOS", "kiosk")),
-        'darwin' => array('mac', _T("macOS", "kiosk")),
-    );
-    $icons = array();
-    foreach (explode(',', strtolower((string) $targetos)) as $os) {
-        $os = trim($os);
-        if (isset($known[$os])) {
-            $icons[$known[$os][0]] = $known[$os][1];
+    $html = '';
+    $labels = array();
+    foreach (OsIcon::systems($targetos) as $os) {
+        $label = OsIcon::text($os);
+        if ($label !== '') {
+            $html .= OsIcon::render($os, 'kiosk-package-os');
+            $labels[] = $label;
         }
     }
-    $html = '';
-    foreach ($icons as $file => $label) {
-        $html .= '<img class="kiosk-package-os" src="img/os/' . $file . '.svg" width="16" height="16" alt="'
-            . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '">';
-    }
-    return array($html, htmlspecialchars(implode(', ', $icons), ENT_QUOTES, 'UTF-8'));
+    return array($html, htmlspecialchars(implode(', ', $labels), ENT_QUOTES, 'UTF-8'));
 }
 
 /**

@@ -2048,3 +2048,15 @@ msgstr ""
 #: modules/msc/msc/ajaxDownloadFile.php:89
 msgid "Length"
 msgstr ""
+
+#: modules/msc/msc/ajaxPackageFilter.php
+msgid "No package"
+msgstr ""
+
+#: modules/msc/msc/ajaxPackageFilter.php
+msgid "No package matches the search"
+msgstr ""
+
+#: modules/msc/msc/launch.php
+msgid "Hide update packages"
+msgstr ""
