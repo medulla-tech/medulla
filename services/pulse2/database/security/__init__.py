@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from collections import Counter
+from contextlib import contextmanager
+from itertools import islice
 from sqlalchemy import create_engine, MetaData, desc, text, bindparam
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from datetime import datetime
@@ -43,6 +45,8 @@ def _get_glpi_database():
     try:
         from mmc.plugins.glpi.database import Glpi
         glpi = Glpi()
+        if not glpi.is_activated:  # outside mmc-agent: a scan run by the relay
+            glpi.activate()
         if glpi.is_activated:
             return glpi.database
         return None
@@ -58,12 +62,22 @@ def _run(conn, sql, **params):
     return conn.execute(text(sql).bindparams(*lists), params)
 
 
-def _glpi(sql, **params):
+def _glpi_connect():
     glpi_db = _get_glpi_database()
     if not glpi_db:
         raise Exception("GLPI database not available")
-    with glpi_db.db.connect() as conn:
+    return glpi_db.db.connect()
+
+
+def _glpi(sql, **params):
+    with _glpi_connect() as conn:
         return _run(conn, sql, **params).fetchall()
+
+
+def _glpi_rows(sql, **params):
+    """Rows of a large GLPI query, read as they come instead of being loaded at once."""
+    with _glpi_connect() as conn:
+        yield from _run(conn.execution_options(stream_results=True), sql, **params)
 
 
 def _glpi_names(sql, names, **params):
@@ -97,11 +111,24 @@ def _scope(policy, entity_ids=None, platform='', **computers):
             'platform': platform, **computers}
 
 
-def _cve_search(filter_str):
-    """_cve_rows where and params of a search on the CVE id or description."""
-    if not filter_str:
-        return '', {}
-    return "AND (c.cve_id LIKE :search OR c.description LIKE :search)", {'search': f"%{filter_str}%"}
+# Up to this share of the CVEs, their links are read through the CVE index instead of all links.
+MAX_CVE_SHARE_BY_INDEX = 0.1
+# The ids grouped in one string are never truncated; a long IN list turned into a subquery would lose the order
+# of the index, hence a sort of the rows
+GROUPED = "SET STATEMENT group_concat_max_len = 4294967295, in_predicate_conversion_threshold = 0 FOR"
+EXACT = "utf8mb4_nopad_bin"
+
+
+def _links_where(policy, where='', **params):
+    """WHERE clause on software_cves `sc` of the links kept by the display policies, plus where."""
+    policy = policy or {}
+    sql = "1=1"
+    if policy.get('excluded_names'):
+        sql += " AND sc.software_name NOT IN :excluded_names"
+        params['excluded_names'] = policy['excluded_names']
+    if not policy.get('show_unfixed'):
+        sql += " AND (sc.fix_available IS NULL OR sc.fix_available = 1)"
+    return f"{sql} {where}", params
 
 
 GROUP_IS_DYNAMIC = "COALESCE(LENGTH(g.query), 0) > 0"
@@ -147,9 +174,45 @@ def _fix(values):
     return None if None in values else True
 
 
-def _priority(row, cvss='max_cvss'):
-    """Sort key of counter rows: exploited, then CVSS, critical, high, total (all DESC)."""
-    return (row['exploited'], float(row[cvss]), row['critical'], row['high'], row['total_cves'])
+# Platform of a machine as known to the links: '' when GLPI does not tell
+MACHINE_PLATFORMS = ('', *PLATFORMS)
+
+
+def _targets(target_platform, platform):
+    """Whether a link concerns the machines of platform. target_platform: families the CVE is limited to
+    ('android,ios'), None for all; a machine of unknown platform keeps every link."""
+    return not target_platform or not platform or platform in target_platform.split(',')
+
+
+def _installed(link, keys):
+    """Whether the software version of a link is among keys (GLPI name, version, platform) on a platform the
+    link concerns."""
+    return any((link.glpi_software_name, link.software_version, platform) in keys
+               and _targets(link.target_platform, platform) for platform in MACHINE_PLATFORMS)
+
+
+def _is_kernel(source_package, name):
+    """Kernel image of a Linux distribution, as CVE Central defines it."""
+    return (source_package or '').startswith('linux') and source_package != 'linux-firmware' \
+        and name.startswith('linux-image-')
+
+
+def _dpkg_key(version):
+    """Sort key of a Debian package version ('1:6.1.90-1~bpo12+1'), ordered as dpkg does: epoch, upstream,
+    revision; '~' sorts before the end, letters before the other signs."""
+    epoch, _, rest = version.rpartition(':')
+    upstream, dash, revision = rest.rpartition('-')
+    if not dash:
+        upstream, revision = rest, '0'
+
+    def part(value):
+        chunks = [(tuple(-1 if c == '~' else ord(c) + (0 if c.isalpha() else 256) for c in signs) + (0,),
+                   int(digits or 0)) for signs, digits in re.findall(r'(\D*)(\d*)', value) if signs or digits]
+        return chunks + [((0,), 0)]
+    return int(epoch) if epoch.isdigit() else 0, part(upstream), part(revision)
+
+
+PRIORITY = ('exploited', 'max_cvss', 'critical', 'high', 'total_cves')
 
 
 def _stats(cve_pks, info):
@@ -164,6 +227,67 @@ def _stats(cve_pks, info):
         'exploited': sum(1 for pk in cve_pks if info[pk][2]),
         'max_cvss': _cvss(max((info[pk][1] for pk in cve_pks), default=0.0))
     }
+
+
+COUNTERS = list(_stats(set(), {}))
+# Counters stored for the exploited CVEs only: their total is `exploited`
+EXPLOITED_COUNTERS = {name: f"exploited_{name}" for name in COUNTERS if name not in ('total_cves', 'exploited')}
+
+
+def _stored_counters(exploited_only, alias):
+    """(SELECT list, ORDER BY list) of the counters stored in table alias, highest risk first; the ones of the
+    exploited CVEs when exploited_only."""
+    column = {name: f"{alias}.{name}" for name in COUNTERS}
+    if exploited_only:
+        column = {name: f"{alias}.{EXPLOITED_COUNTERS.get(name, 'exploited')}" for name in COUNTERS}
+    return (', '.join(f"{column[name]} AS {name}" for name in COUNTERS),
+            ', '.join(f"{column[name]} DESC" for name in PRIORITY))
+
+
+def _counters(row):
+    return {**{name: int(getattr(row, name) or 0) for name in COUNTERS}, 'max_cvss': _cvss(row.max_cvss)}
+
+
+# The counters of _stats computed by the database over CVEs `c`
+CVE_STATS = (f"COUNT(*) AS total_cves, {', '.join(f'SUM(c.severity = {s!r}) AS {s.lower()}' for s in SEVERITIES[:0:-1])}, "
+             "SUM(c.exploited_since IS NOT NULL) AS exploited, MAX(c.cvss_score) AS max_cvss")
+
+
+def _cves_where(policy=None, severity=None, exploited_only=False, filter_str=''):
+    """WHERE clause on CVEs `c` kept by the display policies.
+
+    severity: exact severity, replaces policy min_severity. filter_str: CVE id or description.
+    """
+    policy = policy or {}
+    sql, params = "1=1", {}
+    severities = [severity] if severity in SEVERITIES else _min_severities(policy.get('min_severity'))
+    if severities:
+        sql += " AND c.severity IN :severities"
+        params['severities'] = severities
+    if policy.get('excluded_cve_ids'):
+        sql += " AND c.cve_id NOT IN :excluded_cve_ids"
+        params['excluded_cve_ids'] = policy['excluded_cve_ids']
+    if int(policy.get('max_age_days') or 0) > 0:
+        sql += " AND c.published_at >= CURDATE() - INTERVAL :max_age_days DAY"
+        params['max_age_days'] = int(policy['max_age_days'])
+    if int(policy.get('min_published_year') or 0) > 0:
+        sql += " AND c.published_at >= :min_published"
+        params['min_published'] = f"{int(policy['min_published_year'])}-01-01"
+    if exploited_only:
+        sql += " AND c.exploited_since IS NOT NULL"
+    if filter_str:
+        sql += " AND (c.cve_id LIKE :search OR c.description LIKE :search)"
+        params['search'] = f"%{filter_str}%"
+    return sql, params
+
+
+def _policies_mark(policy):
+    """What the stored counters were computed for: the display policies, and the day when they keep the CVEs
+    by age."""
+    import hashlib
+    import json
+    day = datetime.now().date().isoformat() if int((policy or {}).get('max_age_days') or 0) > 0 else ''
+    return hashlib.md5(json.dumps([policy, day], sort_keys=True).encode()).hexdigest()
 
 
 class SecurityDatabase(DatabaseHelper):
@@ -263,80 +387,253 @@ class SecurityDatabase(DatabaseHelper):
     # =========================================================================
     # CVE <-> GLPI matching on (GLPI name, version)
     # =========================================================================
-    def _cve_rows(self, session, policy=None, severity=None, exploited_only=False, where='', **params):
-        """software_cves joined to cves, filtered by the display policies.
+    def _cves(self, session, policy=None, severity=None, exploited_only=False, filter_str=''):
+        """cves.id -> (severity, cvss, exploited) of the CVEs kept by the display policies (see _cves_where)."""
+        where, params = _cves_where(policy, severity, exploited_only, filter_str)
+        return {r.id: (r.severity, float(r.cvss_score or 0), r.exploited_since is not None)
+                for r in _run(session, f"SELECT c.id, c.severity, c.cvss_score, c.exploited_since FROM cves c "
+                                       f"WHERE {where}", **params)}
 
-        severity: exact severity, replaces policy min_severity.
-        """
-        policy = policy or {}
-        sql = """
-            SELECT c.id, c.cve_id, c.severity, c.cvss_score, c.exploited_since, sc.fix_available,
-                   sc.software_name, sc.software_version, sc.glpi_software_name, sc.source_package
+    def _link_rows(self, session, policy, where='', **params):
+        """software_cves rows kept by the display policies, plus where."""
+        where, params = _links_where(policy, where, **params)
+        return _run(session, f"""
+            SELECT sc.cve_id, sc.fix_available, sc.software_name, sc.software_version, sc.glpi_software_name,
+                   sc.target_platform
             FROM software_cves sc
-            JOIN cves c ON c.id = sc.cve_id
-            WHERE 1=1"""
-        severities = [severity] if severity in SEVERITIES else _min_severities(policy.get('min_severity'))
-        if severities:
-            sql += " AND c.severity IN :severities"
-            params['severities'] = severities
-        if policy.get('excluded_names'):
-            sql += " AND sc.software_name NOT IN :excluded_names"
-            params['excluded_names'] = policy['excluded_names']
-        if policy.get('excluded_cve_ids'):
-            sql += " AND c.cve_id NOT IN :excluded_cve_ids"
-            params['excluded_cve_ids'] = policy['excluded_cve_ids']
-        if not policy.get('show_unfixed'):
-            sql += " AND (sc.fix_available IS NULL OR sc.fix_available = 1)"
-        if int(policy.get('max_age_days') or 0) > 0:
-            sql += " AND c.published_at >= CURDATE() - INTERVAL :max_age_days DAY"
-            params['max_age_days'] = int(policy['max_age_days'])
-        if int(policy.get('min_published_year') or 0) > 0:
-            sql += " AND c.published_at >= :min_published"
-            params['min_published'] = f"{int(policy['min_published_year'])}-01-01"
-        if exploited_only:
-            sql += " AND c.exploited_since IS NOT NULL"
-        return _run(session, f"{sql} {where}", **params).fetchall()
+            WHERE {where}""", **params).fetchall()
 
-    @staticmethod
-    def _index(rows):
-        """(GLPI name, version) -> set(cves.id), and cves.id -> (severity, cvss, exploited)."""
-        by_key, info = {}, {}
+    def _links(self, session, policy, info, keys=None):
+        """(GLPI name, version, platform) -> set(cves.id) of the links kept by the display policies, among the
+        CVEs of info. A CVE limited to some platforms (target_platform) is only under those, and under ''.
+
+        keys: only these (GLPI name, version, platform).
+        The links are grouped by the database, one row per software version instead of one per link.
+        """
+        if not info or (keys is not None and not keys):
+            return {}
+        where, params = '', {}
+        if keys is not None:
+            where += " AND (sc.glpi_software_name, sc.software_version) IN :keys"
+            params['keys'] = {key[:2] for key in keys}
+        if len(info) <= MAX_CVE_SHARE_BY_INDEX * session.execute(text("SELECT COUNT(*) FROM cves")).scalar():
+            where += " AND sc.cve_id IN :cve_pks"
+            params['cve_pks'] = list(info)
+        # The collation groups values that Python tells apart (case, trailing spaces): those are read link by link
+        exact = "CRC32(sc.glpi_software_name) ^ CRC32(sc.software_version)"
+        grouped_where, grouped_params = _links_where(policy, where, **params)
+        rows = _run(session, f"""
+            {GROUPED}
+            SELECT sc.glpi_software_name, sc.software_version,
+                   BIT_OR({exact}) <> BIT_AND({exact}) AS mixed, GROUP_CONCAT(sc.cve_id) AS cve_pks,
+                   GROUP_CONCAT(CONCAT(sc.cve_id, '=', sc.target_platform) SEPARATOR ';') AS targeted
+            FROM software_cves sc
+            WHERE {grouped_where}
+            GROUP BY sc.glpi_software_name, sc.software_version
+            ORDER BY sc.glpi_software_name, sc.software_version""", **grouped_params)
+        links, mixed_names, parsed = {}, set(), {}
         for r in rows:
-            by_key.setdefault((r.glpi_software_name, r.software_version), set()).add(r.id)
-            info[r.id] = (r.severity, float(r.cvss_score or 0), r.exploited_since is not None)
-        return by_key, info
+            if r.mixed:
+                mixed_names.add(r.glpi_software_name)
+                continue
+            lists = (r.cve_pks, r.targeted)
+            if lists not in parsed:  # packages built from the same source share their lists
+                cve_pks = info.keys() & map(int, r.cve_pks.split(','))
+                targeted = [pair.split('=') for pair in (r.targeted or '').split(';') if pair]
+                parsed[lists] = {platform: cve_pks - {int(pk) for pk, target in targeted if not _targets(target, platform)}
+                                 if targeted else cve_pks for platform in MACHINE_PLATFORMS}
+            for platform, cve_pks in parsed[lists].items():
+                if cve_pks:
+                    links[r.glpi_software_name, r.software_version, platform] = cve_pks
+        if mixed_names:
+            for r in self._link_rows(session, policy, f"{where} AND sc.glpi_software_name IN :mixed_names",
+                                     mixed_names=mixed_names, **params):
+                for platform in MACHINE_PLATFORMS:
+                    if r.cve_id in info and _targets(r.target_platform, platform):
+                        links.setdefault((r.glpi_software_name, r.software_version, platform), set()).add(r.cve_id)
+        return links
+
+    def _index(self, session, policy, severity=None, exploited_only=False, filter_str=''):
+        """(GLPI name, version, platform) -> set(cves.id), and cves.id -> (severity, cvss, exploited)."""
+        info = self._cves(session, policy, severity, exploited_only, filter_str)
+        return self._links(session, policy, info), info
 
     @staticmethod
     def _names(by_key):
-        return sorted({name for name, _ in by_key})
+        return sorted({key[0] for key in by_key})
 
     @staticmethod
-    def _installs(names=None, **computers):
-        """(GLPI name, version) -> set(machine id) of software and Windows builds on active computers.
-
-        names restricts the remote GLPI query to software having CVEs (None = all).
-        """
-        if any(v is not None and not v for v in (names, computers.get('machine_ids'), computers.get('entity_ids'))):
-            return {}
-        where, params = _computers_where(**computers)
-        if names is not None:
-            params['names'] = names
-        only = " AND {} IN :names" if names is not None else ""
-        sql = f"""
+    def _inventory(names):
+        """(GLPI name, version, machine id) of the software and Windows builds named names on the active
+        computers, read from GLPI."""
+        where, params = _computers_where()
+        # Two queries rather than a UNION, which would hold the whole inventory in a temporary table
+        yield from _glpi_rows(f"""
             SELECT s.name, sv.name, c.id
             FROM glpi_items_softwareversions isv
             JOIN glpi_softwareversions sv ON sv.id = isv.softwareversions_id
             JOIN glpi_softwares s ON s.id = sv.softwares_id
             JOIN glpi_computers c ON c.id = isv.items_id
-            WHERE isv.itemtype = 'Computer' AND isv.is_deleted = 0 AND {where}{only.format('s.name')}
-            UNION
+            WHERE isv.itemtype = 'Computer' AND isv.is_deleted = 0 AND {where} AND s.name IN :names""",
+                              names=names, **params)
+        yield from _glpi_rows(f"""
             SELECT os.name, {OS_BUILD}, c.id
             FROM glpi_computers c {OS_JOINS}
-            WHERE {OS_BUILD} IS NOT NULL AND {where}{only.format('os.name')}"""
-        installs = {}
-        for name, version, machine_id in _glpi(sql, **params):
-            installs.setdefault((name, version or ''), set()).add(machine_id)
-        return installs
+            WHERE {OS_BUILD} IS NOT NULL AND {where} AND os.name IN :names""", names=names, **params)
+
+    @staticmethod
+    def _computer_ids(**computers):
+        """Ids of the active GLPI computers matching _computers_where arguments."""
+        if any(computers.get(name) is not None and not computers[name] for name in ('machine_ids', 'entity_ids')):
+            return []
+        where, params = _computers_where(**computers)
+        return [r[0] for r in _glpi(f"SELECT c.id FROM glpi_computers c WHERE {where}", **params)]
+
+    @staticmethod
+    def _snapshot(session, machine_ids, names=None):
+        """(GLPI name, version, platform) -> set(machine id) read from software_machines, among machine_ids
+        (and names)."""
+        if not machine_ids or (names is not None and not names):
+            return {}
+        params = {'machine_ids': machine_ids, **({} if names is None else {'names': names})}
+        rows = _run(session, f"""
+            {GROUPED}
+            SELECT sm.glpi_software_name, sm.software_version, sm.platform,
+                   GROUP_CONCAT(sm.machine_id) AS machine_ids
+            FROM software_machines sm
+            WHERE sm.machine_id IN :machine_ids{" AND sm.glpi_software_name IN :names" if names is not None else ""}
+            GROUP BY sm.glpi_software_name, sm.software_version, sm.platform""", **params)
+        return {(r.glpi_software_name, r.software_version, r.platform): set(map(int, r.machine_ids.split(',')))
+                for r in rows}
+
+    def _installs(self, session, policy, names=None, **computers):
+        """(GLPI name, version, platform) -> set(machine id) of the vulnerable software on the active computers
+        in scope.
+
+        Who has what is the snapshot of the last scan; the computers are the ones of GLPI now.
+        names restricts the read to these software names (None = all).
+        """
+        self._prepared(session, policy)
+        return self._snapshot(session, self._computer_ids(**computers), names)
+
+    # =========================================================================
+    # Prepared views: written by the scan and the policies change, read by the lists
+    # =========================================================================
+    @staticmethod
+    def _mark(session):
+        """Mark of the display policies the views were prepared for, None if they never were."""
+        return session.execute(text(
+            "SELECT value FROM policies WHERE category = 'prepared' AND `key` = 'policies'")).scalar()
+
+    def _prepared(self, session, policy):
+        """Prepare the views first when they never were, or were for other display policies (or another day)."""
+        if self._mark(session) != _policies_mark(policy):
+            self._prepare(session, policy, False)
+
+    @DatabaseHelper._sessionm
+    def prepare_views(self, session, policy, installs=True):
+        """Rebuild what the lists read; installs=False keeps the snapshot of the installs (policies change).
+        Returns the number of (installs read, machines, softwares)."""
+        return self._prepare(session, policy, installs)
+
+    @contextmanager
+    def _preparing(self):
+        """One preparation at a time: the readers asking for the same one wait for it."""
+        with self.db.connect() as conn:
+            conn.execute(text("SELECT GET_LOCK('security.prepare_views', 600)"))
+            try:
+                yield
+            finally:
+                conn.execute(text("SELECT RELEASE_LOCK('security.prepare_views')"))
+
+    @staticmethod
+    def _replace(session, table, rows):
+        """Replace the content of a prepared table by rows (dicts, read as they come); returns their number."""
+        session.execute(text(f"DELETE FROM {table}"))
+        rows, count = iter(rows), 0
+        while chunk := list(islice(rows, 10000)):
+            columns = list(chunk[0])
+            session.execute(text(f"INSERT IGNORE INTO {table} ({', '.join(columns)}) "
+                                 f"VALUES ({', '.join(':' + c for c in columns)})"), chunk)
+            count += len(chunk)
+        return count
+
+    def _prepare(self, session, policy, installs):
+        """Under policy, the display policies in base, in one transaction (readers keep the previous state
+        until the commit):
+        - software_machines: who has which vulnerable software version, from the GLPI inventory (if installs);
+        - machine_stats, software_stats: CVE counters of every machine and displayed software;
+        - entity_cves: which entity is touched by which CVE, on how many machines.
+
+        Always the whole park: the links stored by a scan of one machine concern every machine having the
+        same versions.
+        """
+        mark = _policies_mark(policy)
+        with self._preparing():
+            session.rollback()  # sees what the preparation waited for has committed
+            stored = self._mark(session)
+            if not installs and stored == mark:
+                return None
+            # Compared as Python does: neither case nor trailing spaces folded
+            software = {(r[0], r[1]): (r[2], r[3]) for r in session.execute(text(f"""
+                SELECT glpi_software_name COLLATE {EXACT} AS name, software_version COLLATE {EXACT} AS version,
+                       MIN(source_package), MIN(software_name)
+                FROM software_cves GROUP BY name, version"""))}
+            count = None
+            if installs or stored is None:
+                count = self._replace(session, 'software_machines', self._install_rows(software))
+
+            # Links of every CVE: the lists of CVEs filter them as they read (_cves_where), the counters here
+            by_key, info = self._links(session, policy, self._cves(session)), self._cves(session, policy)
+            exploited = {pk for pk, cve in info.items() if cve[2]}
+
+            def counters(cve_pks):
+                cve_pks = cve_pks & info.keys()
+                hit = _stats(cve_pks & exploited, info)
+                return {**_stats(cve_pks, info), **{column: hit[name] for name, column in EXPLOITED_COUNTERS.items()}}
+
+            where, params = _computers_where()
+            entity_of = dict(_glpi(f"SELECT c.id, c.entities_id FROM glpi_computers c WHERE {where}", **params))
+            keys = self._keys_by_machine(self._snapshot(session, list(entity_of)))
+            software_of = {machine_id: frozenset(keys.get(machine_id, ())) for machine_id in entity_of}
+            # Machines having the same vulnerable software share their CVEs and counters
+            cves_of = {software: self._cves_of(software, by_key) for software in set(software_of.values())}
+            shared = {software: counters(cve_pks) for software, cve_pks in cves_of.items()}
+            machines = self._replace(session, 'machine_stats', (
+                {'machine_id': machine_id, **shared[software]} for machine_id, software in software_of.items()))
+
+            groups = {}  # (displayed name, version, platform or '' for all) -> [CVEs, GLPI names]
+            for name, version, platform, shown in session.execute(text("""
+                    SELECT DISTINCT glpi_software_name, software_version, platform, software_name
+                    FROM software_machines""")):
+                for scope in {'', platform}:
+                    cve_pks, names = groups.setdefault((shown, version, scope), (set(), set()))
+                    cve_pks |= by_key.get((name, version, platform), set())
+                    names.add(name)
+            extensions, systems = self._categories({name for _, names in groups.values() for name in names})
+            rows = ({'software_name': shown, 'software_version': version, 'platform': scope,
+                     'linux': any(software.get((name, version), (None,))[0] for name in names),
+                     'is_extension': bool(names & extensions), 'is_os': bool(names & systems), **counters(cve_pks)}
+                    for (shown, version, scope), (cve_pks, names) in groups.items())
+            rows = [row for row in rows if row['total_cves']]
+            self._replace(session, 'software_stats', rows)
+            softwares = sum(1 for row in rows if not row['platform'])  # the displayed ones
+
+            touched = {}  # (platform, entity) -> Counter of its machines by CVE; platform '' = every machine
+            for platform in MACHINE_PLATFORMS:
+                for machine_id in self._computer_ids(**_scope(policy, platform=platform)):
+                    if machine_id in software_of:
+                        touched.setdefault((platform, entity_of[machine_id]), Counter()).update(
+                            cves_of[software_of[machine_id]])
+            self._replace(session, 'entity_cves', (
+                {'platform': platform, 'entity_id': entity_id, 'cve_id': pk, 'machines': number}
+                for (platform, entity_id), cves in touched.items() for pk, number in cves.items()))
+
+            session.execute(text("""
+                INSERT INTO policies (category, `key`, value) VALUES ('prepared', 'policies', :mark)
+                ON DUPLICATE KEY UPDATE value = :mark, updated_at = NOW()"""), {'mark': mark})
+            session.commit()
+            return count, machines, softwares
 
     @staticmethod
     def _keys_by_machine(installs):
@@ -351,48 +648,70 @@ class SecurityDatabase(DatabaseHelper):
         return set().union(*(by_key.get(key, ()) for key in keys))
 
     @staticmethod
-    def _categorize(data, category_filter=''):
-        """Flag software rows as browser extension / Windows OS, then keep the requested category."""
-        names = sorted({r['software_name'] for r in data})
-        extensions = _glpi_names("SELECT name FROM glpi_softwares WHERE comment LIKE :ext AND name IN :names",
-                                 names, ext='%Extension Navigateur%')
-        systems = _glpi_names("SELECT name FROM glpi_operatingsystems WHERE name LIKE :win AND name IN :names",
-                              names, win='%windows%')
-        for r in data:
-            r['is_extension'] = r['software_name'] in extensions
-            r['is_os'] = r['software_name'] in systems
-        if category_filter == 'extension':
-            return [r for r in data if r['is_extension']]
-        if category_filter == 'software':
-            return [r for r in data if not r['is_extension']]
-        return data
+    def _categories(names):
+        """(browser extensions, Windows systems) among the GLPI names."""
+        return (_glpi_names("SELECT name FROM glpi_softwares WHERE comment LIKE :ext AND name IN :names",
+                            names, ext='%Extension Navigateur%'),
+                _glpi_names("SELECT name FROM glpi_operatingsystems WHERE name LIKE :win AND name IN :names",
+                            names, win='%windows%'))
+
+    def _install_rows(self, software):
+        """Rows of software_machines read from the GLPI inventory, for software {(GLPI name, version): (source
+        package, name given by CVE Central)}.
+
+        Kernels: the inventory does not tell which one runs; only the newest of a source package is kept on
+        a machine.
+        """
+        platform_of = {}
+        for platform in PLATFORMS:
+            for machine_id in self._computer_ids(platform=platform):
+                platform_of.setdefault(machine_id, platform)
+        kernels = {}  # (machine, source package) -> rows
+        for name, version, machine_id in self._inventory(sorted({name for name, _ in software})):
+            source, shown = software.get((name, version or ''), (None, None))
+            if shown is None:
+                continue
+            row = {'glpi_software_name': name, 'software_version': version or '', 'machine_id': machine_id,
+                   'platform': platform_of.get(machine_id, ''), 'software_name': source or shown}
+            if _is_kernel(source, name):
+                kernels.setdefault((machine_id, source), []).append(row)
+            else:
+                yield row
+        for rows in kernels.values():
+            newest = max(_dpkg_key(row['software_version']) for row in rows)
+            yield from (row for row in rows if _dpkg_key(row['software_version']) == newest)
 
     def _cve_details(self, session, pks):
         if not pks:
             return {}
         rows = _run(session, """
-            SELECT id, cve_id, description, published_at, last_modified, exploited_since, euvd_id
+            SELECT id, cve_id, severity, cvss_score, description, published_at, last_modified, exploited_since, euvd_id
             FROM cves WHERE id IN :pks""", pks=pks)
         return {r.id: r for r in rows}
 
-    def _cve_list(self, session, rows, start, limit):
-        """One entry per CVE of rows, highest CVSS first."""
-        cves = {}
-        for r in rows:
-            cve = cves.setdefault(r.id, {'severity': r.severity, 'cvss': float(r.cvss_score or 0),
-                                         'exploited': r.exploited_since is not None,
-                                         'names': set(), 'versions': set(), 'fixes': set()})
-            cve['names'].add(r.software_name)
-            cve['versions'].add(r.software_version)
-            cve['fixes'].add(r.fix_available)
-        ordered = sorted(cves, key=lambda pk: (cves[pk]['exploited'], cves[pk]['cvss'], pk), reverse=True)
+    def _page_links(self, session, policy, page, where='', **params):
+        """Links of the CVEs of a page kept by the display policies, plus where."""
+        if not page:
+            return []
+        return self._link_rows(session, policy, f"{where} AND sc.cve_id IN :page", page=page, **params)
+
+    def _cve_list(self, session, policy, cve_pks, info, start, limit, keys=None, where='', **params):
+        """One entry per CVE of cve_pks, highest CVSS first, with its links matching where (and installed as
+        keys (GLPI name, version, platform))."""
+        ordered = sorted(cve_pks, key=lambda pk: (info[pk][2], info[pk][1], pk), reverse=True)
         page = ordered[start:start + limit]
         details = self._cve_details(session, page)
+        cves = {pk: {'names': set(), 'versions': set(), 'fixes': set()} for pk in page}
+        for r in self._page_links(session, policy, page, where, **params):
+            if keys is None or _installed(r, keys):
+                cves[r.cve_id]['names'].add(r.software_name)
+                cves[r.cve_id]['versions'].add(r.software_version)
+                cves[r.cve_id]['fixes'].add(r.fix_available)
         data = [{
             'id': pk,
             'cve_id': details[pk].cve_id,
-            'cvss_score': _cvss(cves[pk]['cvss']),
-            'severity': cves[pk]['severity'],
+            'cvss_score': _cvss(info[pk][1]),
+            'severity': info[pk][0],
             'description': details[pk].description,
             'published_at': _date(details[pk].published_at),
             'last_modified': _date(details[pk].last_modified),
@@ -419,34 +738,40 @@ class SecurityDatabase(DatabaseHelper):
     @DatabaseHelper._sessionm
     def get_dashboard_summary(self, session, entity_ids=None, policy=None, platform='', exploited_only=False):
         """Dashboard counters filtered by entity and display policies."""
-        stats = _stats(set(), {})
-        machines = set()
+        stats, machines = _stats(set(), {}), 0
         try:
-            by_key, info = self._index(self._cve_rows(session, policy, exploited_only=exploited_only))
-            installs = self._installs(self._names(by_key), **_scope(policy, entity_ids, platform))
-            cves = set()
-            for key, machine_ids in installs.items():
-                if key in by_key:
-                    cves |= by_key[key]
-                    machines |= machine_ids
-            stats = _stats(cves, info)
+            source, params = self._entity_cves(session, policy, entity_ids, platform, exploited_only=exploited_only)
+            stats = _counters(_run(session, f"""
+                SELECT {CVE_STATS}
+                FROM (SELECT DISTINCT c.id, c.severity, c.exploited_since, c.cvss_score {source}) c""", **params).one())
+            in_scope = self._computer_ids(**_scope(policy, entity_ids, platform))
+            if in_scope:
+                machines = _run(session, f"""
+                    SELECT COUNT(*) FROM machine_stats WHERE machine_id IN :machine_ids
+                    AND {'exploited' if exploited_only else 'total_cves'} > 0""", machine_ids=in_scope).scalar()
         except Exception as e:
             logger.error(f"Error in get_dashboard_summary: {e}")
 
-        last_scan = session.query(Scan).order_by(desc(Scan.started_at)).first()
-        last_scan_info = None
-        if last_scan:
-            last_scan_info = {
-                'id': last_scan.id,
-                'started_at': _date(last_scan.started_at),
-                'finished_at': _date(last_scan.finished_at),
-                'status': last_scan.status,
-                'softwares_sent': last_scan.softwares_sent,
-                'cves_received': last_scan.cves_received
-            }
-
+        last = session.query(Scan).order_by(desc(Scan.started_at)).first()
         stats.pop('max_cvss')
-        return {**stats, 'machines_affected': len(machines), 'last_scan': last_scan_info}
+        return {**stats, 'machines_affected': machines, 'last_scan': last and {
+            'id': last.id,
+            'started_at': _date(last.started_at),
+            'finished_at': _date(last.finished_at),
+            'status': last.status,
+            'softwares_sent': last.softwares_sent,
+            'cves_received': last.cves_received}}
+
+    def _entity_cves(self, session, policy, entity_ids, platform, severity=None, exploited_only=False, filter_str=''):
+        """(FROM and WHERE clauses, params) of the CVEs `c` kept by the display policies touching entity_ids
+        (None = all) on platform, as prepared in entity_cves `ec`: one row per entity and CVE."""
+        self._prepared(session, policy)
+        where, params = _cves_where(policy, severity, exploited_only, filter_str)
+        params['platform'] = platform if platform in PLATFORMS else ''
+        if entity_ids is not None:
+            where += " AND ec.entity_id IN :entity_ids"
+            params['entity_ids'] = entity_ids
+        return f"FROM entity_cves ec JOIN cves c ON c.id = ec.cve_id WHERE ec.platform = :platform AND {where}", params
 
     # =========================================================================
     # CVE List (toutes les CVEs connues pour les logiciels du parc)
@@ -456,34 +781,36 @@ class SecurityDatabase(DatabaseHelper):
                  policy=None, platform='', exploited_only=False):
         """Paginated CVEs present in the park, with their affected machine count."""
         try:
-            where, params = _cve_search(filter_str)
-            rows = self._cve_rows(session, policy, severity, exploited_only, where, **params)
-            by_key, info = self._index(rows)
-            installs = self._installs(self._names(by_key), **_scope(policy, entity_ids, platform))
-
-            machines, softwares = {}, {}
-            for r in rows:
-                machine_ids = installs.get((r.glpi_software_name, r.software_version))
-                if machine_ids:
-                    machines.setdefault(r.id, set()).update(machine_ids)
-                    softwares.setdefault(r.id, set()).add((r.software_name, r.software_version))
-
-            ordered = sorted(machines, key=lambda pk: (info[pk][2], info[pk][1], pk), reverse=True)
-            page = ordered[start:start + limit]
+            source, params = self._entity_cves(session, policy, entity_ids, platform, severity, exploited_only,
+                                               filter_str)
+            total = _run(session, f"SELECT COUNT(DISTINCT c.id) {source}", **params).scalar()
+            machines = {r.id: int(r.machines) for r in _run(session, f"""
+                SELECT c.id, SUM(ec.machines) AS machines {source}
+                GROUP BY c.id
+                ORDER BY MAX(c.exploited_since IS NOT NULL) DESC, COALESCE(MAX(c.cvss_score), 0) DESC, c.id DESC
+                LIMIT :limit OFFSET :start""", start=start, limit=limit, **params)}
+            page = list(machines)
             details = self._cve_details(session, page)
+            links = self._page_links(session, policy, page)
+            installs = self._installs(session, policy, sorted({r.glpi_software_name for r in links}),
+                                      **_scope(policy, entity_ids, platform))
+            softwares = {}
+            for r in links:
+                if _installed(r, installs):
+                    softwares.setdefault(r.cve_id, set()).add((r.software_name, r.software_version))
             data = [{
                 'id': pk,
                 'cve_id': details[pk].cve_id,
-                'cvss_score': _cvss(info[pk][1]),
-                'severity': info[pk][0],
+                'cvss_score': _cvss(details[pk].cvss_score),
+                'severity': details[pk].severity,
                 'description': details[pk].description,
                 'published_at': _date(details[pk].published_at),
                 'exploited_since': _date(details[pk].exploited_since),
                 'euvd_id': details[pk].euvd_id,
-                'softwares': [{'name': n, 'version': v} for n, v in sorted(softwares[pk])],
-                'machines_affected': len(machines[pk])
+                'softwares': [{'name': n, 'version': v} for n, v in sorted(softwares.get(pk, ()))],
+                'machines_affected': machines[pk]
             } for pk in page]
-            return {'total': len(ordered), 'data': data}
+            return {'total': total, 'data': data}
         except Exception as e:
             logger.error(f"Error getting CVEs: {e}")
             return {'total': 0, 'data': []}
@@ -502,17 +829,18 @@ class SecurityDatabase(DatabaseHelper):
                       'fix_available': sc.fix_available} for sc in links]
 
         machines = []
-        by_key = {(sc.glpi_software_name, sc.software_version): sc.software_name or sc.glpi_software_name
-                  for sc in links if sc.glpi_software_name}
+        by_key = {(sc.glpi_software_name, sc.software_version): sc for sc in links if sc.glpi_software_name}
         try:
-            installs = self._installs(self._names(by_key), **_scope(policy, entity_ids))
-            found = [(machine_id, key) for key, ids in installs.items() if key in by_key for machine_id in ids]
+            installs = self._installs(session, policy, self._names(by_key), **_scope(policy, entity_ids))
+            found = [(machine_id, by_key[key[:2]]) for key, ids in installs.items()
+                     if key[:2] in by_key and _targets(by_key[key[:2]].target_platform, key[2]) for machine_id in ids]
             if found:
                 hosts = dict(_glpi("SELECT c.id, c.name FROM glpi_computers c WHERE c.id IN :ids",
                                    ids={machine_id for machine_id, _ in found}))
                 machines = sorted(({'id_glpi': machine_id, 'hostname': hosts.get(machine_id),
-                                    'software_name': by_key[key], 'software_version': key[1]}
-                                   for machine_id, key in found),
+                                    'software_name': sc.software_name or sc.glpi_software_name,
+                                    'software_version': sc.software_version}
+                                   for machine_id, sc in found),
                                   key=lambda m: (m['hostname'] or '', m['software_name'], m['software_version']))
         except Exception as e:
             logger.error(f"Error getting machines for CVE {cve_id_str}: {e}")
@@ -545,16 +873,28 @@ class SecurityDatabase(DatabaseHelper):
     # =========================================================================
     # Machine-centric view
     # =========================================================================
-    def _machine_rows(self, session, machines, policy, exploited_only=False, **computers):
-        """CVE counters of machines [(id, hostname)], installs taken on computers."""
-        by_key, info = self._index(self._cve_rows(session, policy, exploited_only=exploited_only))
-        keys = self._keys_by_machine(self._installs(self._names(by_key), **computers))
-        data = []
-        for machine_id, hostname in machines:
-            stats = _stats(self._cves_of(keys.get(machine_id, ()), by_key), info)
-            stats['risk_score'] = stats.pop('max_cvss')
-            data.append({'id_glpi': machine_id, 'hostname': hostname, **stats})
-        return data
+    def _machine_stats(self, session, policy, machine_ids, exploited_only=False, page=None):
+        """{machine id: CVE counters} of machine_ids, read from machine_stats.
+
+        page (start, limit): only that page of the machines sorted by the database, highest risk first then
+        id; with exploited_only, among the machines having an exploited CVE.
+        """
+        self._prepared(session, policy)
+        select, order = _stored_counters(exploited_only, 'ms')
+        sql = f"SELECT ms.machine_id, {select} FROM machine_stats ms WHERE ms.machine_id IN :machine_ids"
+        params = {'machine_ids': machine_ids}
+        if page:
+            sql += (f"{' AND ms.exploited > 0' if exploited_only else ''} "
+                    f"ORDER BY {order}, ms.machine_id LIMIT :limit OFFSET :start")
+            params['start'], params['limit'] = page
+        return {r.machine_id: _counters(r) for r in _run(session, sql, **params)}
+
+    @staticmethod
+    def _machine_row(machine_id, hostname, stats):
+        """List row of a machine; without counters, the machine was not seen by the last scan."""
+        counters = dict(stats.get(machine_id) or _stats(set(), {}))
+        counters['risk_score'] = counters.pop('max_cvss')
+        return {'id_glpi': machine_id, 'hostname': hostname, **counters}
 
     @DatabaseHelper._sessionm
     def get_machines_summary(self, session, start=0, limit=50, filter_str='', entity_ids=None,
@@ -564,18 +904,24 @@ class SecurityDatabase(DatabaseHelper):
         exploited_only keeps only the machines having an exploited CVE."""
         try:
             machine_ids = None if group_id is None else self._group_members(session, group_id, login, ctx)
-            if (entity_ids is not None and not entity_ids) or machine_ids == set():
+            in_scope = self._computer_ids(**_scope(policy, entity_ids, platform, hostname=filter_str,
+                                                   machine_ids=machine_ids))
+            if not in_scope:
                 return {'total': 0, 'data': []}
-            computers = _scope(policy, entity_ids, platform, hostname=filter_str, machine_ids=machine_ids)
-            where, params = _computers_where(**computers)
-            machines = _glpi(f"SELECT c.id, c.name FROM glpi_computers c WHERE {where}", **params)
-            if not machines:
-                return {'total': 0, 'data': []}
-            data = self._machine_rows(session, machines, policy, exploited_only, **computers)
+            stats = self._machine_stats(session, policy, in_scope, exploited_only, (start, limit))
+            page, total = list(stats), len(in_scope)
             if exploited_only:
-                data = [row for row in data if row['total_cves']]
-            data.sort(key=lambda x: _priority(x, 'risk_score'), reverse=True)
-            return {'total': len(data), 'data': data[start:start + limit]}
+                total = _run(session, "SELECT COUNT(*) FROM machine_stats WHERE machine_id IN :machine_ids "
+                                      "AND exploited > 0", machine_ids=in_scope).scalar()
+            elif len(page) < limit:
+                # End of the list: the machines arrived since the last scan follow the stored ones, at zero
+                stored = {r[0] for r in _run(session, "SELECT machine_id FROM machine_stats "
+                                                      "WHERE machine_id IN :machine_ids", machine_ids=in_scope)}
+                unknown = sorted(set(in_scope) - stored)
+                page += unknown[max(0, start - len(stored)):][:limit - len(page)]
+            names = dict(_glpi("SELECT c.id, c.name FROM glpi_computers c WHERE c.id IN :ids", ids=page)) if page else {}
+            return {'total': total, 'data': [self._machine_row(machine_id, names.get(machine_id), stats)
+                                             for machine_id in page]}
         except Exception as e:
             logger.error(f"Error getting machines summary: {e}")
             return {'total': 0, 'data': []}
@@ -585,13 +931,10 @@ class SecurityDatabase(DatabaseHelper):
                          entity_ids=None, policy=None):
         """CVEs of the software (name and version) installed on a machine."""
         try:
-            keys = set(self._installs(machine_ids=[id_glpi], entity_ids=entity_ids))
-            if not keys:
-                return {'total': 0, 'data': []}
-            where, params = _cve_search(filter_str)
-            rows = [r for r in self._cve_rows(session, policy, severity, False, where, **params)
-                    if (r.glpi_software_name, r.software_version) in keys]
-            return self._cve_list(session, rows, start, limit)
+            keys = set(self._installs(session, policy, machine_ids=[id_glpi], entity_ids=entity_ids))
+            info = self._cves(session, policy, severity, filter_str=filter_str)
+            by_key = self._links(session, policy, info, keys)
+            return self._cve_list(session, policy, self._cves_of(keys, by_key), info, start, limit, keys)
         except Exception as e:
             logger.error(f"Error getting CVEs for machine {id_glpi}: {e}")
             return {'total': 0, 'data': []}
@@ -601,30 +944,12 @@ class SecurityDatabase(DatabaseHelper):
                                       category_filter='', entity_ids=None, policy=None):
         """Vulnerable software of a machine, Linux binaries grouped by source package."""
         try:
-            keys = set(self._installs(machine_ids=[id_glpi], entity_ids=entity_ids))
-            if not keys:
-                return {'total': 0, 'data': []}
-            where, params = '', {}
-            if filter_str:
-                where = "AND sc.software_name LIKE :search"
-                params['search'] = f"%{filter_str}%"
-            rows = self._cve_rows(session, policy, None, False, where, **params)
-            _, info = self._index(rows)
-
-            groups, linux = {}, set()
-            for r in rows:
-                if (r.glpi_software_name, r.software_version) in keys:
-                    key = (r.source_package or r.glpi_software_name, r.software_version)
-                    groups.setdefault(key, set()).add(r.id)
-                    if r.source_package:
-                        linux.add(key)
-            data = self._categorize([{'software_name': name, 'software_version': version,
-                                      'linux': (name, version) in linux, **_stats(cves, info)}
-                                     for (name, version), cves in groups.items()], category_filter)
-            data.sort(key=_priority, reverse=True)
-            page = data[start:start + limit]
-            self._enrich_with_store_info(session, page)
-            return {'total': len(data), 'data': page}
+            machine_ids = self._computer_ids(entity_ids=entity_ids, machine_ids=[id_glpi])
+            self._prepared(session, policy)
+            platform = _run(session, "SELECT platform FROM software_machines WHERE machine_id = :id LIMIT 1",
+                            id=id_glpi).scalar()
+            return self._softwares_page(session, policy, machine_ids, platform, start, limit, filter_str,
+                                        category_filter)
         except Exception as e:
             logger.error(f"Error getting software summary for machine {id_glpi}: {e}")
             return {'total': 0, 'data': []}
@@ -632,45 +957,61 @@ class SecurityDatabase(DatabaseHelper):
     # =========================================================================
     # Software-centric view
     # =========================================================================
+    def _softwares_page(self, session, policy, machine_ids, platform, start, limit, filter_str='',
+                        category_filter='', exploited_only=False):
+        """{'total', 'data'} of the vulnerable software installed on machine_ids, read from software_stats,
+        sorted and paginated by the database, highest risk first. platform: the one of the machines when they
+        have the same, their CVEs are then the ones of that platform."""
+        if not machine_ids:
+            return {'total': 0, 'data': []}
+        self._prepared(session, policy)
+        select, order = _stored_counters(exploited_only, 'ss')
+        where = "ss.platform = :platform"
+        params = {'machine_ids': machine_ids, 'platform': platform if platform in PLATFORMS else ''}
+        if exploited_only:
+            where += " AND ss.exploited > 0"
+        if category_filter in ('extension', 'software'):
+            where += f" AND ss.is_extension = {int(category_filter == 'extension')}"
+        if filter_str:
+            where += " AND (ss.software_name LIKE :search OR ss.software_version LIKE :search)"
+            params['search'] = f"%{filter_str}%"
+        source = f"""
+            FROM software_stats ss
+            JOIN (SELECT software_name, software_version, COUNT(DISTINCT machine_id) AS machines_affected
+                  FROM software_machines WHERE machine_id IN :machine_ids
+                  GROUP BY software_name, software_version) sm
+              ON sm.software_name = ss.software_name AND sm.software_version = ss.software_version
+            WHERE {where}"""
+        total = _run(session, f"SELECT COUNT(*) {source}", **params).scalar()
+        rows = _run(session, f"""
+            SELECT ss.software_name, ss.software_version, ss.linux, ss.is_extension, ss.is_os,
+                   sm.machines_affected, {select}
+            {source}
+            ORDER BY {order}, ss.software_name, ss.software_version
+            LIMIT :limit OFFSET :start""", start=start, limit=limit, **params)
+        data = [{
+            'software_name': r.software_name,
+            'software_version': r.software_version,
+            **_counters(r),
+            'machines_affected': r.machines_affected,
+            'linux': bool(r.linux),
+            'is_extension': bool(r.is_extension),
+            'is_os': bool(r.is_os),
+            'store_version': None,
+            'store_has_update': False,
+            'store_package_uuid': None
+        } for r in rows]
+        self._enrich_with_store_info(session, data)
+        return {'total': total, 'data': data}
+
     @DatabaseHelper._sessionm
     def get_softwares_summary(self, session, start=0, limit=50, filter_str='', entity_ids=None,
                               category_filter='', policy=None, platform='', exploited_only=False):
         """Vulnerable software of the park, Linux binaries grouped by source package."""
         try:
-            where, params = '', {}
-            if filter_str:
-                where = "AND (sc.software_name LIKE :search OR sc.software_version LIKE :search)"
-                params['search'] = f"%{filter_str}%"
-            rows = self._cve_rows(session, policy, None, exploited_only, where, **params)
-            by_key, info = self._index(rows)
-            installs = self._installs(self._names(by_key), **_scope(policy, entity_ids, platform))
-
-            groups, linux = {}, set()  # (display name, version) -> (cves, machines) ; paquets Linux
-            for r in rows:
-                machine_ids = installs.get((r.glpi_software_name, r.software_version))
-                if machine_ids:
-                    key = (r.source_package or r.glpi_software_name, r.software_version)
-                    cves, machines = groups.setdefault(key, (set(), set()))
-                    cves.add(r.id)
-                    machines |= machine_ids
-                    if r.source_package:
-                        linux.add(key)
-
-            data = self._categorize([{
-                'software_name': name,
-                'software_version': version,
-                **_stats(cves, info),
-                'machines_affected': len(machines),
-                'linux': (name, version) in linux,
-                'store_version': None,
-                'store_has_update': False,
-                'store_package_uuid': None
-            } for (name, version), (cves, machines) in groups.items()], category_filter)
-            data.sort(key=_priority, reverse=True)
-
-            page = data[start:start + limit]
-            self._enrich_with_store_info(session, page)
-            return {'total': len(data), 'data': page}
+            machine_ids = self._computer_ids(**_scope(policy, entity_ids, platform))
+            return self._softwares_page(session, policy, machine_ids, platform, start, limit, filter_str,
+                                        category_filter, exploited_only)
         except Exception as e:
             logger.error(f"Error getting softwares summary: {e}")
             return {'total': 0, 'data': []}
@@ -678,16 +1019,20 @@ class SecurityDatabase(DatabaseHelper):
     @DatabaseHelper._sessionm
     def get_software_cves(self, session, software_name, software_version, start=0, limit=50,
                           filter_str='', severity=None, policy=None):
-        """CVEs of a software version; software_name is COALESCE(source_package, GLPI name)."""
+        """CVEs of a displayed software version (source package, else the name given by CVE Central), on the
+        platforms it is installed on."""
         try:
-            where = ("AND COALESCE(sc.source_package, sc.glpi_software_name) = :sw_name "
+            where = ("AND COALESCE(sc.source_package, sc.software_name) = :sw_name "
                      "AND sc.software_version = :sw_version")
             params = {'sw_name': software_name, 'sw_version': software_version}
-            if filter_str:
-                where += " AND (c.cve_id LIKE :search OR c.description LIKE :search)"
-                params['search'] = f"%{filter_str}%"
-            rows = self._cve_rows(session, policy, severity, False, where, **params)
-            return self._cve_list(session, rows, start, limit)
+            self._prepared(session, policy)
+            keys = {tuple(r) for r in _run(session, """
+                SELECT DISTINCT glpi_software_name, software_version, platform FROM software_machines
+                WHERE software_name = :sw_name AND software_version = :sw_version""", **params)} or None
+            info = self._cves(session, policy, severity, filter_str=filter_str)
+            cve_pks = {r.cve_id for r in self._link_rows(session, policy, where, **params)
+                       if keys is None or _installed(r, keys)} & info.keys()
+            return self._cve_list(session, policy, cve_pks, info, start, limit, keys, where, **params)
         except Exception as e:
             logger.error(f"Error getting CVEs for software {software_name} {software_version}: {e}")
             return {'total': 0, 'data': []}
@@ -721,10 +1066,10 @@ class SecurityDatabase(DatabaseHelper):
             cwhere, cparams = _computers_where(**computers)
             entity_of = dict(_glpi(f"SELECT c.id, c.entities_id FROM glpi_computers c WHERE {cwhere}", **cparams))
 
-            by_key, info = self._index(self._cve_rows(session, policy, exploited_only=exploited_only))
-            entity_keys = {}
-            for machine_id, keys in self._keys_by_machine(self._installs(self._names(by_key), **computers)).items():
-                entity_keys.setdefault(entity_of.get(machine_id), set()).update(keys)
+            source, params = self._entity_cves(session, policy, [r.id for r in rows], platform,
+                                               exploited_only=exploited_only)
+            stats = {r.entity_id: _counters(r) for r in _run(
+                session, f"SELECT ec.entity_id, {CVE_STATS} {source} GROUP BY ec.entity_id", **params)}
 
             machines_count = Counter(entity_of.values())
             data = [{
@@ -732,20 +1077,13 @@ class SecurityDatabase(DatabaseHelper):
                 'entity_name': r.name,
                 'entity_fullname': r.completename or r.name,
                 'machines_count': machines_count[r.id],
-                **_stats(self._cves_of(entity_keys.get(r.id, ()), by_key), info)
+                **(stats.get(r.id) or _stats(set(), {}))
             } for r in rows]
             data.sort(key=lambda x: (float(x['max_cvss']), x['total_cves']), reverse=True)
             return {'total': total, 'data': data}
         except Exception as e:
             logger.error(f"Error getting entities summary: {e}")
             return {'total': 0, 'data': []}
-
-    def _visible(self, machine_ids, entity_ids=None, policy=None, platform=''):
-        """Subset of machine_ids that are active computers in scope."""
-        if not machine_ids or (entity_ids is not None and not entity_ids):
-            return set()
-        where, params = _computers_where(**_scope(policy, entity_ids, platform, machine_ids=machine_ids))
-        return {r[0] for r in _glpi(f"SELECT c.id FROM glpi_computers c WHERE {where}", **params)}
 
     @DatabaseHelper._sessionm
     def get_groups_summary(self, session, start=0, limit=50, filter_str='', login=None, entity_ids=None,
@@ -771,10 +1109,11 @@ class SecurityDatabase(DatabaseHelper):
                 return {'total': total, 'data': []}
 
             group_machines = self._groups_members(session, {r.id: r.is_dynamic for r in rows}, ctx)
-            visible = self._visible(set().union(*group_machines.values()), entity_ids, policy, platform)
+            visible = set(self._computer_ids(**_scope(policy, entity_ids, platform,
+                                                      machine_ids=set().union(*group_machines.values()))))
 
-            by_key, info = self._index(self._cve_rows(session, policy, exploited_only=exploited_only))
-            keys = self._keys_by_machine(self._installs(self._names(by_key), machine_ids=visible))
+            by_key, info = self._index(session, policy, exploited_only=exploited_only)
+            keys = self._keys_by_machine(self._installs(session, policy, self._names(by_key), machine_ids=visible))
 
             data = []
             for r in rows:
@@ -853,7 +1192,8 @@ class SecurityDatabase(DatabaseHelper):
                              start=start, limit=limit, **params)
             if not machines:
                 return {'total': total, 'data': []}
-            data = self._machine_rows(session, machines, policy, machine_ids=[m.id for m in machines])
+            stats = self._machine_stats(session, policy, [m.id for m in machines])
+            data = [self._machine_row(m.id, m.name, stats) for m in machines]
             data.sort(key=lambda x: (-float(x['risk_score']), x['hostname'] or ''))
             return {'total': total, 'data': data}
         except Exception as e:
@@ -868,9 +1208,8 @@ class SecurityDatabase(DatabaseHelper):
                                  exploited_only=False, filter_str=''):
         """Machines having a software version with a CVE of the given severity."""
         try:
-            where, params = _cve_search(filter_str)
-            by_key, _ = self._index(self._cve_rows(session, policy, severity, exploited_only, where, **params))
-            installs = self._installs(self._names(by_key), **_scope(policy, entity_ids, platform))
+            by_key, _ = self._index(session, policy, severity, exploited_only, filter_str)
+            installs = self._installs(session, policy, self._names(by_key), **_scope(policy, entity_ids, platform))
             machine_ids = set().union(*(ids for key, ids in installs.items() if key in by_key))
             if not machine_ids:
                 return []
@@ -974,24 +1313,27 @@ class SecurityDatabase(DatabaseHelper):
         session.commit()
 
     @DatabaseHelper._sessionm
-    def prune_stale_cves(self, session, scanned, confirmed):
+    def prune_stale_cves(self, session, scanned, confirmed, full=False):
         """Remove the links no longer confirmed by a successful scan, then the orphan CVEs.
 
         scanned: set of (glpi_software_name, software_version) sent in this scan.
         confirmed: {(glpi_software_name, software_version): set(cve_id)} received in this scan.
-        Links of other versions are never touched.
+        full: the scan covered the whole park, the links of the versions it did not send (no longer
+        installed anywhere) are removed too. Otherwise the links of other versions are never touched.
         """
         if not scanned:
             return 0
-        rows = _run(session, """
+        where, params = ("1=1", {}) if full else ("sc.glpi_software_name IN :names",
+                                                  {'names': {name for name, _ in scanned}})
+        rows = _run(session, f"""
             SELECT sc.id, sc.glpi_software_name, sc.software_version, sc.cve_id AS cve_pk, c.cve_id
             FROM software_cves sc
             JOIN cves c ON c.id = sc.cve_id
-            WHERE sc.glpi_software_name IN :names""", names={name for name, _ in scanned})
+            WHERE {where}""", **params)
         stale, cve_pks = [], set()
         for r in rows:
             key = (r.glpi_software_name, r.software_version)
-            if key in scanned and r.cve_id not in confirmed.get(key, ()):
+            if (full or key in scanned) and r.cve_id not in confirmed.get(key, ()):
                 stale.append(r.id)
                 cve_pks.add(r.cve_pk)
         for i in range(0, len(stale), 1000):
@@ -1170,7 +1512,7 @@ class SecurityDatabase(DatabaseHelper):
         The Store has one build per OS / arch / track (win/linux/mac, x64, stable/esr/lts). Linux rows are
         distro packages, fixed by the distribution (apt), never by the Store.
         """
-        if not results:
+        if all(software.get('linux') for software in results):
             return
         try:
             from mmc.plugins.store import get_all_software, get_client_subscriptions
@@ -1221,48 +1563,21 @@ class SecurityDatabase(DatabaseHelper):
 
     @DatabaseHelper._sessionm
     def get_machines_for_vulnerable_software(self, session, software_name, software_version,
-                                              entity_ids=None, start=0, limit=100, filter_str=''):
-        """Get machines that have a specific vulnerable software installed.
+                                              entity_ids=None, start=0, limit=100, filter_str='', policy=None):
+        """Machines in entity_ids (None = all) having a vulnerable software version, by hostname.
 
-        Args:
-            software_name: Normalized software name (e.g., "Python")
-            software_version: Vulnerable version (e.g., "3.11.9")
-            entity_ids: Entity ids in scope (None = all)
-            start: Pagination offset
-            limit: Pagination limit
-            filter_str: Search filter on hostname
-
-        Returns:
-            dict with 'total' count and 'data' list containing:
-            - id (GLPI machine ID)
-            - uuid (format "UUID<id>")
-            - hostname
-            - entity_id, entity_name
-            - glpi_software_name (original name in GLPI)
+        software_name is the displayed one: on Linux a source package (freerdp2) groups several binaries
+        (libfreerdp2-2, libwinpr2-2…), glpi_software_name is the first one the machine has.
         """
         try:
-            # Step 1: Résoudre les noms GLPI (binaires) pour l'identité d'affichage
-            # reçue. Sur Linux, un package source (freerdp2) regroupe plusieurs
-            # binaires (libfreerdp2-2, libwinpr2-2, ...) : on veut toutes les machines
-            # ayant l'un d'eux. COALESCE(source_package, glpi_software_name) = identité
-            # affichée ; on retourne tous les glpi_software_name (binaires) du groupe.
-            glpi_names_sql = text("""
-                SELECT DISTINCT COALESCE(glpi_software_name, software_name) as glpi_name
-                FROM security.software_cves
-                WHERE COALESCE(source_package, glpi_software_name) = :software_name
-            """)
-            glpi_rows = session.execute(glpi_names_sql, {'software_name': software_name}).fetchall()
-            glpi_software_names = [r.glpi_name for r in glpi_rows if r.glpi_name]
-            if not glpi_software_names:
-                glpi_software_names = [software_name]
-
-            # Step 2: machines having one of these names at this version (software or OS)
-            installs = self._installs(glpi_software_names, entity_ids=entity_ids, hostname=filter_str)
-            names = {}
-            for (name, version), ids in installs.items():
-                if version == software_version:
-                    for machine_id in ids:
-                        names[machine_id] = min(name, names.get(machine_id, name))
+            machine_ids = self._computer_ids(entity_ids=entity_ids, hostname=filter_str)
+            if not machine_ids:
+                return {'total': 0, 'data': []}
+            self._prepared(session, policy)
+            names = dict(_run(session, """
+                SELECT machine_id, MIN(glpi_software_name) FROM software_machines
+                WHERE software_name = :name AND software_version = :version AND machine_id IN :machine_ids
+                GROUP BY machine_id""", name=software_name, version=software_version, machine_ids=machine_ids).all())
             if not names:
                 return {'total': 0, 'data': []}
             rows = _glpi("""

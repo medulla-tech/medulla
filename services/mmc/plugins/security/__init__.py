@@ -50,6 +50,16 @@ def _filters():
     return SecurityConfig("security").filters()
 
 
+def _policies_saved(saved):
+    """The stored counters follow the display policies."""
+    if saved:
+        try:
+            SecurityDatabase().prepare_views(_filters(), installs=False)
+        except Exception as e:
+            logger.error(f"Security: counters not rebuilt after the policies change: {e}")
+    return saved
+
+
 def get_contract_status():
     """Effective access status: {'configured', 'has_access', 'reason'}.
 
@@ -216,7 +226,8 @@ class RpcProxy(RpcProxyI):
     def get_machines_for_vulnerable_software(self, software_name, software_version, location='',
                                              start=0, limit=100, filter_str=''):
         return SecurityDatabase().get_machines_for_vulnerable_software(
-            software_name, software_version, self._entities(location), int(start), int(limit), filter_str)
+            software_name, software_version, self._entities(location), int(start), int(limit), filter_str,
+            _filters())
 
     def scan_machine(self, id_glpi):
         """Scan a machine in background; scan id, 0 when the machine is out of scope."""
@@ -237,11 +248,11 @@ class RpcProxy(RpcProxyI):
         """Store policies given as a JSON string (nested arrays break PHP XML-RPC); user is ignored."""
         import json
         try:
-            return SecurityDatabase().set_policies_bulk(json.loads(policies_json), self.userid)
+            return _policies_saved(SecurityDatabase().set_policies_bulk(json.loads(policies_json), self.userid))
         except json.JSONDecodeError as e:
             logger.error(f"Invalid JSON in set_policies_json: {e}")
             return False
 
     def reset_display_policies(self, user=None):
         """Reset the display policies to their defaults, exclusions kept; user is ignored."""
-        return SecurityDatabase().reset_display_policies(user=self.userid)
+        return _policies_saved(SecurityDatabase().reset_display_policies(user=self.userid))
