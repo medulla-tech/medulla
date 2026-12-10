@@ -787,23 +787,6 @@ msgstr "Console"
 msgid "Select a machine"
 msgstr "Sélectionnez une machine"
 
-#: modules/xmppmaster/xmppmaster/consolexmpp.php:107
-msgid "Shell command"
-msgstr "Commande Shell"
-
-#: modules/xmppmaster/xmppmaster/consolexmpp.php:111
-#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php:131
-msgid "Press return key to start your command"
-msgstr "Appuyez sur Entrée pour lancer votre commande"
-
-#: modules/xmppmaster/xmppmaster/consolexmpp.php:125
-msgid "Command result : "
-msgstr "Résultat de la commande : "
-
-#: modules/xmppmaster/xmppmaster/consolexmpp.php:129
-msgid "Error Code :"
-msgstr "Code d'erreur : "
-
 #: modules/xmppmaster/xmppmaster/auditdeploy.php:33
 #: modules/xmppmaster/xmppmaster/localSidebarxmpp.php:28
 msgid "All users tasks"
@@ -2487,3 +2470,32 @@ msgstr "Demande d'inventaire <strong>envoyée</strong> pour le groupe [%s] (%d m
 
 msgid "Choose a command"
 msgstr "Choisir une commande"
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "Timeout (seconds)"
+msgstr "Délai d'attente (secondes)"
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "Time limit"
+msgstr "Délai"
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "Run"
+msgstr "Exécuter"
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "Command running..."
+msgstr "Commande en cours…"
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+#, php-format
+msgid "Return code: %s"
+msgstr "Code de retour : %s"
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "No output"
+msgstr "Aucune sortie"
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "No response from the machine."
+msgstr "Aucune réponse du poste."

@@ -765,23 +765,6 @@ msgstr ""
 msgid "Select a machine"
 msgstr ""
 
-#: modules/xmppmaster/xmppmaster/consolexmpp.php:107
-msgid "Shell command"
-msgstr ""
-
-#: modules/xmppmaster/xmppmaster/consolexmpp.php:111
-#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php:131
-msgid "Press return key to start your command"
-msgstr ""
-
-#: modules/xmppmaster/xmppmaster/consolexmpp.php:125
-msgid "Command result : "
-msgstr ""
-
-#: modules/xmppmaster/xmppmaster/consolexmpp.php:129
-msgid "Error Code :"
-msgstr ""
-
 #: modules/xmppmaster/xmppmaster/auditdeploy.php:33
 #: modules/xmppmaster/xmppmaster/localSidebarxmpp.php:28
 msgid "All users tasks"
@@ -1993,4 +1976,37 @@ msgstr ""
 #: modules/xmppmaster/infoPackage.inc.php:424
 #: modules/xmppmaster/infoPackage.inc.php:433
 msgid "Reload Deploy"
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/ajaxXmppMachinesList.php
+msgid "Platform"
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "Time limit"
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "Timeout (seconds)"
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "Run"
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "Command running..."
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+#, php-format
+msgid "Return code: %s"
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "No output"
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "No response from the machine."
 msgstr ""
