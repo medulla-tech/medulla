@@ -81,7 +81,7 @@ class IntAssignAlgoManager(pulse2.utils.Singleton):
             else:
                 searchpath = os.path.dirname(__file__)
             logging.getLogger().debug("Algo search path: %s" % searchpath)
-            module_path = os.path.join(searchpath, assign_algo + ".py")
+            module_path = os.path.join(searchpath, assign_algo, "__init__.py")
             spec = importlib.util.spec_from_file_location(assign_algo, module_path)
             mod = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(mod)
