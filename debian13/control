@@ -501,15 +501,6 @@ Depends: ${misc:Depends}, php-fpm | libapache2-mod-php, php-xmlrpc, php-gd, apac
 Description: MMC web interface to interact with a MMC agent
  Management Console web interface designed by Siveo.
 
-Package: mmc-web-ppolicy
-Architecture: all
-Section: oldlibs
-Depends: ${misc:Depends}
-Description: Password policy module for MMC (transitional package)
- The password policy module was removed from Medulla.
- .
- This is an empty transitional package. It can safely be removed.
-
 Package: mmc-web-dashboard
 Architecture: all
 Depends: ${misc:Depends}, mmc-web-base (= ${source:Version})
@@ -521,24 +512,6 @@ Architecture: all
 Depends: ${misc:Depends}, mmc-web-base (= ${source:Version})
 Description: Admin module for MMC
  Admin module in MMC.
-
-Package: mmc-web-services
-Architecture: all
-Section: oldlibs
-Depends: ${misc:Depends}
-Description: Systemd module for MMC (transitional package)
- The services module was removed from Medulla.
- .
- This is an empty transitional package. It can safely be removed.
-
-Package: mmc-web-report
-Architecture: all
-Section: oldlibs
-Depends: ${misc:Depends}
-Description: Generate reports within MMC framework (transitional package)
- The report module was removed from Medulla.
- .
- This is an empty transitional package. It can safely be removed.
 
 Package: mmc-web-xmppmaster
 Architecture: all
