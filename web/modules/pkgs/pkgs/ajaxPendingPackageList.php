@@ -46,11 +46,19 @@ $packages = xmlrpc_xmppGetAllPackages($filter, $start, $end);
 $count = $packages[0];
 $packages = $packages[1];
 
+if ($count == 0) {
+    EmptyStateBox::show(
+        $filter1 != ''
+            ? _T("No package matches the search", "pkgs")
+            : _T("No pending package", "pkgs")
+    );
+    return;
+}
 
 $empty = new EmptyActionItem();
 $assoc = new ActionItem(_T("Associate package", "pkgs"), "associate_files", "associate_files", "pkgs", "pkgs", "pkgs");
 //$assoc_list = array();
-$desc = $params = $names = $versions = $os = array();
+$desc = $params = $names = $versions = $sizes = $os = array();
 foreach ($packages as $p) {
     $p = $p[0];
 //     if ($p['why'] || $p['why'] == 'association') {
@@ -58,21 +66,27 @@ foreach ($packages as $p) {
 //     } else {
 //         $assoc_list[] = $empty;
 //     }
-    $names[] = $p['label'];
+    $listfiles = "";
+    foreach ($p['files'] as $file) {
+        $listfiles .= "\t".$file['name']." : ".ByteSize::text($file['size'])."\n";
+    }
+    $names[] = PackageName::renderWithFiles($p['label'], $p['metagenerator'] ?? null, safeCount($p['files']), $listfiles);
     $versions[] = $p['version'];
-    $desc[] = $p['description'];
-    $os[] = $p['targetos'];
+    $desc[] = PackageDescription::render($p['description']);
+    $sizes[] = ByteSize::text($p['size'] ?? null);
+    $os[] =OsIcon::render($p['targetos']);
     $params[] = array('pid'=>base64_encode($p['id']), 'from'=>'pending', 'plabel'=>base64_encode($p['label']), 'pversion'=>base64_encode($p['version']), 'mode'=>'edit');//, 'why'=>$p['why']
     $uuid = $p['id'];
     $ids[] = 'p_' . $uuid;
 }
 $n = new OptimizedListInfos($names, _T("Package name", "pkgs"));
-$n->setCssClass("package");
+$n->setResizable();
 $n->setCssIds($ids);
 $n->disableFirstColumnActionLink();
 $n->addExtraInfo($desc, _T("Description", "pkgs"));
-$n->addExtraInfo($versions, _T("Version", "pkgs"));
-$n->addExtraInfo($os, _T("Os", "pkgs"));
+$n->addExtraInfoCentered(VersionPill::renderAll($versions), _T("Version", "pkgs"));
+$n->addExtraInfoCentered($sizes, _T("Size", "pkgs"));
+$n->addExtraInfoCentered($os, _T("Os", "pkgs"));
 $n->setItemCount($count);
 $n->setNavBar(new AjaxNavBar($count, $filter1));
 $n->setParamInfo($params);

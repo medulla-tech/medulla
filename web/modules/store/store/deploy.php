@@ -81,12 +81,11 @@ try {
 }
 
 function deployOsLabel($os) {
-    switch (strtolower($os)) {
-        case 'win': return 'Windows';
-        case 'linux': return 'Linux';
-        case 'mac': return 'macOS';
-        default: return $os ? ucfirst($os) : '';
+    $label = OsIcon::text($os);
+    if ($label !== '') {
+        return $label;
     }
+    return $os ? ucfirst($os) : '';
 }
 
 // Page title

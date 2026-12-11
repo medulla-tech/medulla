@@ -178,7 +178,7 @@ $package = xmpp_getPackageDetail($_GET['packageUuid']);
 
 
 
-$page = new PageGenerator(_T("Detail of Package ", "pkgs").'['.$json['info']['name'].']');
+$page = new PageGenerator(sprintf(_T("Details of package %s", "pkgs"), htmlspecialchars((string) ($json['info']['name'] ?? ''), ENT_QUOTES, 'UTF-8')));
 $page->setSideMenu($sidemenu);
 $page->display();
 
@@ -200,7 +200,7 @@ if(isset($json['info']['localisation_server'])) {
 }
 $context->addExtraInfo([$package['id']], _T("Package Uuid", "pkgs"));
 $context->addExtraInfo([$json['info']['description']], _T("Description", "pkgs"));
-$context->addExtraInfoCentered([$json['info']['version']], _T("Version", "pkgs"));
+$context->addExtraInfoCentered([VersionPill::render($json['info']['version'])], _T("Version", "pkgs"));
 $context->addExtraInfoCentered([$json['info']['metagenerator']], _T("Type", "pkgs"));
 if(isset($json['info']['licenses'])) {
     $context->addExtraInfoCentered([$json['info']['licenses']], _T("Licenses", "pkgs"));
@@ -215,7 +215,7 @@ $totalSize = (int)$package['size'];
 echo '<h2 onclick="_toggle(\'#transfer\')">'._T("Transfer", "pkgs").'</h2>';
 echo '<div id="transfer">';
 $transfer = new OptimizedListInfos([$json['info']['methodetransfert']], _T("Transfer method", "pkgs"));
-$transfer->addExtraInfoCentered([prettyOctetDisplay($totalSize)], _T("Size", "pkgs"));
+$transfer->addExtraInfoCentered([ByteSize::text($totalSize)], _T("Size", "pkgs"));
 $transfer->addExtraInfoCentered([$json['info']['transferfile']], _T("Transferfile", "pkgs"));
 if(isset($json['info']['limit_rate_ko']) && $json['info']['limit_rate_ko'] != "") {
     $transfer->addExtraInfo([$json['info']['limit_rate_ko']], _T("bandwidth throttling (ko)", "pkgs"));
@@ -232,7 +232,7 @@ $filesInfos = xmlrpc_get_files_infos($package['id']);
 $fileViewerAction = new ActionPopupItem(_T("View File Content", "pkgs"), "preview", "display", "pkgs", "pkgs");
 $emptyAction = new EmptyActionItem();
 
-echo '<h2 onclick="_toggle(\'#files\')">'._T("Files", "pkgs").' - ('._T("Total", "pkgs").': '.prettyOctetDisplay($totalSize).')</h2>';
+echo '<h2 onclick="_toggle(\'#files\')">'._T("Files", "pkgs").' - ('._T("Total", "pkgs").': '.ByteSize::text($totalSize).')</h2>';
 echo '<div id="files">';
 $fileNames = [];
 $fileSizes = [];
@@ -242,7 +242,7 @@ $fileParams = [];
 $fileViewActions = [];
 foreach($filesInfos['files'] as $id => $file) {
     $fileNames[] = $file['name'];
-    $fileSizes[] = prettyOctetDisplay((int)$file['size']);
+    $fileSizes[] = ByteSize::text($file['size']);
     $fileRatios[] = round(((int)$file['size'] / $totalSize) * 100, 2).'%';
     $fileMimes[] = $file["mime"][0];
     $fileParams[] = ["uuid" => $_GET['packageUuid'], "name" => $file["name"]];

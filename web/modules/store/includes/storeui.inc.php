@@ -24,25 +24,20 @@ if (!function_exists('store_os_label')) {
 
     function store_os_label($os)
     {
-        switch (strtolower($os)) {
-            case 'win': return 'Windows';
-            case 'linux': return 'Linux';
-            case 'mac': return 'macOS';
-            default: return $os !== '' ? ucfirst($os) : '';
+        $label = OsIcon::text($os);
+        if ($label !== '') {
+            return $label;
         }
+        return $os !== '' ? ucfirst(strtolower($os)) : '';
     }
 
     function store_os_badge($os, $href = null)
     {
-        $os = strtolower($os);
-        $map = array('win' => 'win', 'windows' => 'win', 'linux' => 'linux', 'mac' => 'mac', 'macos' => 'mac');
         $label = store_os_label($os);
-        if (!isset($map[$os])) {
+        if (OsIcon::text($os) === '') {
             return '<span style="font-size:11px;color:#888;">' . htmlspecialchars($label) . '</span>';
         }
-        $img = '<img src="img/os/' . $map[$os] . '.svg" width="18" height="18" '
-             . 'title="' . htmlspecialchars($label) . '" alt="' . htmlspecialchars($label) . '" '
-             . 'style="vertical-align:middle;margin:0 3px;opacity:.7;"/>';
+        $img = OsIcon::render($os);
         if ($href !== null && $href !== '') {
             return '<a href="' . htmlspecialchars($href) . '" title="' . htmlspecialchars(_T('Deploy', 'store') . ' ' . $label)
                  . '" style="text-decoration:none;">' . $img . '</a>';
@@ -115,15 +110,15 @@ if (!function_exists('store_os_label')) {
 
     function store_software_cell($name, $checkbox = '')
     {
-        return '<span class="store-software-cell">' . $checkbox
-             . '<img class="store-pkg-icon" src="img/other/package.svg" width="25" height="25" alt=""/>'
-             . '<span class="store-software-name">' . htmlspecialchars($name) . '</span></span>';
+        // With a checkbox the whole cell is its label: a click on the name ticks it
+        $tag = $checkbox !== '' ? 'label' : 'span';
+        return '<' . $tag . ' class="store-software-cell">' . $checkbox
+             . PackageName::render($name) . '</' . $tag . '>';
     }
 
     function store_version_pill($version)
     {
-        return '<span style="background:#e9ecef;padding:2px 8px;border-radius:4px;font-family:monospace;font-size:12px;">'
-             . htmlspecialchars((string) $version) . '</span>';
+        return VersionPill::render($version);
     }
 
     // $allOs : ordre de la colonne OS (store_catalog_os).

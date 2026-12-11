@@ -347,7 +347,7 @@ msgstr "Commande"
 #: modules/pkgs/includes/actions/action_unzip_file.php:116
 #: modules/pkgs/includes/actions/action_unzip_file.php:130
 msgid "Alternate package"
-msgstr "Package alternatif"
+msgstr "Paquet alternatif"
 
 #: modules/pkgs/includes/actions/actionprocessscript.php:156
 #: modules/pkgs/includes/actions/actionprocessscriptfile.php:319
@@ -431,7 +431,7 @@ msgstr "Ajouter aller à"
 
 #: modules/pkgs/includes/actions/action_pwd_package.php:34
 msgid "Go to package folder"
-msgstr "Aller au dossier du package"
+msgstr "Aller au dossier du paquet"
 
 #: modules/pkgs/includes/actions/action_set_config_file.php:36
 msgid "Set config file parameter"
@@ -522,7 +522,7 @@ msgstr "Fin avec succès"
 
 #: modules/pkgs/includes/actions/actionsuccescompletedend.php:74
 msgid "Delete package"
-msgstr "Supprimer le package"
+msgstr "Supprimer le paquet"
 
 #: modules/pkgs/includes/actions/actionsuccescompletedend.php:114
 #: modules/pkgs/pkgs/detail.php:230
@@ -732,7 +732,7 @@ msgstr "Nombre de licences"
 
 #: modules/pkgs/infoPackage.inc.php:35 modules/pkgs/infoPackage.inc.php:41
 msgid "Packages"
-msgstr "Packages"
+msgstr "Paquets"
 
 #: modules/pkgs/infoPackage.inc.php:46 modules/pkgs/pkgs/localSidebar.php:48
 #: modules/pkgs/pkgs/rulesList.php:29
@@ -753,17 +753,17 @@ msgstr "Supprimer une règle"
 
 #: modules/pkgs/infoPackage.inc.php:63
 msgid "Show all packages"
-msgstr "Montrer tous les packages"
+msgstr "Montrer tous les paquets"
 
 #: modules/pkgs/infoPackage.inc.php:69 modules/pkgs/pkgs/localSidebar.php:41
 #: modules/pkgs/pkgs/localSidebar.php:45
 msgid "Add a package"
-msgstr "Ajouter un package"
+msgstr "Ajouter un paquet"
 
 #: modules/pkgs/infoPackage.inc.php:72 modules/pkgs/pkgs/edit.php:206
 #: modules/pkgs/pkgs/ajaxPackageList.php:76
 msgid "Edit a package"
-msgstr "Editer un package"
+msgstr "Editer un paquet"
 
 #: modules/pkgs/infoPackage.inc.php:75
 msgid "Package detail"
@@ -771,7 +771,7 @@ msgstr "Détails du paquet"
 
 #: modules/pkgs/infoPackage.inc.php:78
 msgid "Package File Preview"
-msgstr "Prévisualisation du fichier du package"
+msgstr "Prévisualisation du fichier du paquet"
 
 #: modules/pkgs/infoPackage.inc.php:92
 msgid "Create licence static group"
@@ -779,7 +779,7 @@ msgstr "Créer un groupe statique pour les licences"
 
 #: modules/pkgs/infoPackage.inc.php:98
 msgid "See pending packages"
-msgstr "Montrer les packages en attente"
+msgstr "Montrer les paquets en attente"
 
 #: modules/pkgs/infoPackage.inc.php:100
 #: modules/pkgs/pkgs/appstreamSettings.php:34
@@ -797,7 +797,7 @@ msgstr "Synchronisation des paquets en attente"
 #: modules/pkgs/infoPackage.inc.php:127
 #: modules/pkgs/pkgs/ajaxPackageList.php:80
 msgid "Delete a package"
-msgstr "Supprimer un package"
+msgstr "Supprimer un paquet"
 
 #: modules/pkgs/infoPackage.inc.php:131
 msgid "Delete a bundle"
@@ -813,13 +813,13 @@ msgstr "Liste des mises à jour Appstream"
 
 #: modules/pkgs/pkgs/add.php:35
 msgid "Add package"
-msgstr "Ajouter un package"
+msgstr "Ajouter un paquet"
 
 #: modules/pkgs/pkgs/add.php:124 modules/pkgs/pkgs/associate_files.php:65
 #, php-format
 msgid "Files successfully associated with package <b>%s (%s)</b>%s"
 msgstr ""
-"Les fichiers ont été associés avec le package <b>%s (%s)</b> avec succès.%s"
+"Les fichiers ont été associés avec le paquet <b>%s (%s)</b> avec succès.%s"
 
 #: modules/pkgs/pkgs/add.php:136 modules/pkgs/pkgs/associate_files.php:85
 #: modules/pkgs/pkgs/edit.php:137
@@ -834,7 +834,7 @@ msgstr "L'association de fichiers a échoué"
 
 #: modules/pkgs/pkgs/add.php:162
 msgid "Choose package source"
-msgstr "Choisissez la source des packages"
+msgstr "Choisissez la source des paquets"
 
 #: modules/pkgs/pkgs/add.php:177
 msgid "Already uploaded on the server"
@@ -846,11 +846,11 @@ msgstr "Envoyer depuis cette page"
 
 #: modules/pkgs/pkgs/add.php:177
 msgid "Make an empty package"
-msgstr "Faire un package vide"
+msgstr "Faire un paquet vide"
 
 #: modules/pkgs/pkgs/add.php:187
 msgid "Package source"
-msgstr "Source des packages"
+msgstr "Source des paquets"
 
 #: modules/pkgs/pkgs/add.php:188 modules/pkgs/pkgs/add.php:542
 msgid "Files directory"
@@ -858,7 +858,7 @@ msgstr "Répertoire des fichiers"
 
 #: modules/pkgs/pkgs/add.php:191
 msgid "Package Creation"
-msgstr "Création du package"
+msgstr "Création du paquet"
 
 #: modules/pkgs/pkgs/add.php:225 modules/pkgs/pkgs/edit.php:322
 #: modules/pkgs/pkgs/ajaxPackageList.php:288
@@ -871,7 +871,7 @@ msgstr "Nom"
 
 #: modules/pkgs/pkgs/add.php:231
 msgid "Enter package name"
-msgstr "Entrez le nom du package"
+msgstr "Entrez le nom du paquet"
 
 #: modules/pkgs/pkgs/add.php:233
 #: modules/pkgs/pkgs/ajaxPendingPackageList.php:72
@@ -1014,7 +1014,7 @@ msgstr "La liste des ordinateurs a été tronquée à %d ordinateurs"
 
 #: modules/pkgs/pkgs/ajaxPendingPackageList.php:50
 msgid "Associate package"
-msgstr "Associer des fichiers à un package"
+msgstr "Associer des fichiers à un paquet"
 
 #: modules/pkgs/pkgs/ajaxPendingPackageList.php:68
 #: modules/pkgs/pkgs/ajaxAppstreamAvailablePackageList.php:52
@@ -1022,7 +1022,7 @@ msgstr "Associer des fichiers à un package"
 #: modules/pkgs/pkgs/ajaxPackageList.php:285
 #: modules/pkgs/pkgs/ajaxPackageList.php:427
 msgid "Package name"
-msgstr "Nom du package"
+msgstr "Nom du paquet"
 
 #: modules/pkgs/pkgs/ajaxPendingPackageList.php:74
 #: modules/pkgs/pkgs/ajaxPackageList.php:294
@@ -1098,7 +1098,7 @@ msgstr "Élément de recherche dans Strings"
 
 #: modules/pkgs/pkgs/index.php:30 modules/pkgs/pkgs/localSidebar.php:38
 msgid "Packages list"
-msgstr "Liste des packages"
+msgstr "Liste des paquets"
 
 #: modules/pkgs/pkgs/deletePackage.php:38
 msgid "Delete this rule"
@@ -1155,19 +1155,19 @@ msgstr "Mise à jour Appstream"
 
 #: modules/pkgs/pkgs/remove.php:39
 msgid "The package has been deleted."
-msgstr "Le package a été supprimé."
+msgstr "Le paquet a été supprimé."
 
 #: modules/pkgs/pkgs/remove.php:53
 msgid "The package failed to delete"
-msgstr "La suppression du package a échoué."
+msgstr "La suppression du paquet a échoué."
 
 #: modules/pkgs/pkgs/remove.php:66
 msgid "Delete this package"
-msgstr "Supprimer ce package"
+msgstr "Supprimer ce paquet"
 
 #: modules/pkgs/pkgs/ajaxRefreshPackageTempDir.php:109
 msgid "Package API temporary directory is empty"
-msgstr "Le répertoire temporaire de l'API de package est vide"
+msgstr "Le répertoire temporaire de l'API de paquets est vide"
 
 #: modules/pkgs/pkgs/activateAppstreamFlow.php:37
 msgid ""
@@ -1187,25 +1187,25 @@ msgstr "Activer ce flux Appstream ?"
 
 #: modules/pkgs/pkgs/edit.php:39
 msgid "Edit package"
-msgstr "Modifier le package"
+msgstr "Modifier le paquet"
 
 #: modules/pkgs/pkgs/edit.php:105
 #, php-format
 msgid "Package successfully added in %s"
-msgstr "Package ajouté avec succès %s"
+msgstr "Paquet ajouté avec succès %s"
 
 #: modules/pkgs/pkgs/edit.php:112
 msgid "Package successfully edited"
-msgstr "Le package a été correctement édité"
+msgstr "Le paquet a été correctement édité"
 
 #: modules/pkgs/pkgs/edit.php:128
 #, php-format
 msgid "Files successfully added to the package <b>%s (%s)</b>"
-msgstr "Fichiers ajoutés au package <b>%s (%s)</b>"
+msgstr "Fichiers ajoutés au paquet <b>%s (%s)</b>"
 
 #: modules/pkgs/pkgs/edit.php:153
 msgid "Package failed to save"
-msgstr "La sauvegarde du package a échoué"
+msgstr "La sauvegarde du paquet a échoué"
 
 #: modules/pkgs/pkgs/edit.php:186
 #, php-format
@@ -1223,11 +1223,11 @@ msgstr "Impossible de supprimer les fichiers"
 
 #: modules/pkgs/pkgs/edit.php:261
 msgid "Package label"
-msgstr "Libellé du package"
+msgstr "Libellé du paquet"
 
 #: modules/pkgs/pkgs/edit.php:262
 msgid "Package version"
-msgstr "Version du package"
+msgstr "Version du paquet"
 
 #: modules/pkgs/pkgs/edit.php:270
 msgid "Command : "
@@ -1268,7 +1268,7 @@ msgstr "Code retour"
 
 #: modules/pkgs/pkgs/detail.php:67
 msgid "Alternate Package"
-msgstr "Package alternatif"
+msgstr "Paquet alternatif"
 
 #: modules/pkgs/pkgs/detail.php:72
 msgid "Set Environ Variable"
@@ -1316,7 +1316,7 @@ msgstr "Inventaire activé"
 
 #: modules/pkgs/pkgs/detail.php:167
 msgid "Clear package after install"
-msgstr "Supprimer le package après installation"
+msgstr "Supprimer le paquet après installation"
 
 #: modules/pkgs/pkgs/detail.php:172
 msgid "If error go to"
@@ -1326,9 +1326,10 @@ msgstr "Si erreur aller à"
 msgid "If success go to"
 msgstr "Si succès aller à"
 
-#: modules/pkgs/pkgs/detail.php:188
-msgid "Detail of Package "
-msgstr "Détails du package"
+#: modules/pkgs/pkgs/detail.php
+#, php-format
+msgid "Details of package %s"
+msgstr "Détails du paquet %s"
 
 #: modules/pkgs/pkgs/detail.php:193
 msgid "Context"
@@ -1336,7 +1337,7 @@ msgstr "Contexte"
 
 #: modules/pkgs/pkgs/detail.php:195
 msgid "Package Name"
-msgstr "Nom du package"
+msgstr "Nom du paquet"
 
 #: modules/pkgs/pkgs/detail.php:196
 msgid "Creator"
@@ -1429,7 +1430,7 @@ msgstr "Séquences"
 
 #: modules/pkgs/pkgs/localSidebar.php:47 modules/pkgs/pkgs/pending.php:29
 msgid "Pending packages list"
-msgstr "Liste des packages en attente"
+msgstr "Liste des paquets en attente"
 
 #: modules/pkgs/pkgs/rulesList.php:35
 #, php-format
@@ -1501,7 +1502,7 @@ msgstr "Mot de passe"
 
 #: modules/pkgs/pkgs/ajaxPackageList.php:77
 msgid "Please switch to Expert mode to edit this package"
-msgstr "Passer en mode expert pour éditer le package"
+msgstr "Passer en mode expert pour éditer le paquet"
 
 #: modules/pkgs/pkgs/ajaxPackageList.php:78
 msgid "You must have write rights to edit this package"
@@ -1537,10 +1538,11 @@ msgstr "Non précisé"
 msgid "Permissions"
 msgstr "Permissions"
 
-#: modules/pkgs/pkgs/ajaxPackageList.php:295
-#: modules/pkgs/pkgs/ajaxPackageList.php:434
-msgid "Package size"
-msgstr "Taille du package"
+#: modules/admin/admin/packageslist.php
+#: modules/xmppmaster/xmppmaster/relays/packageslist.php
+#, php-format
+msgid "Relay %s Packages list"
+msgstr "Liste des paquets du relais %s"
 
 #: modules/pkgs/pkgs/ajaxPackageList.php:296
 msgid "Share usage"
@@ -1589,8 +1591,8 @@ msgid "or"
 msgstr "ou"
 
 #: modules/pkgs/pkgs/index.php
-msgid "Hide Windows Updates"
-msgstr "Masquer les MAJ Windows"
+msgid "Hide update packages"
+msgstr "Masquer les paquets de mise à jour"
 
 #. Badge on a disabled workflow action, %s is an operating system list
 #: modules/pkgs/pkgs/addXMPP.php
@@ -1599,7 +1601,7 @@ msgstr "%s uniquement"
 
 #: modules/pkgs/pkgs/remove.php
 msgid "Delete the package <b>%s</b>%s?"
-msgstr "Supprimer le package <b>%s</b>%s&nbsp;?"
+msgstr "Supprimer le paquet <b>%s</b>%s&nbsp;?"
 
 #: modules/pkgs/pkgs/remove.php
 msgid "Its active convergence will also be deleted."
@@ -1619,16 +1621,16 @@ msgstr "Mode sélection"
 
 #: modules/pkgs/pkgs/ajaxPackageList.php
 msgid "Delete this package?"
-msgstr "Supprimer ce package ?"
+msgstr "Supprimer ce paquet ?"
 
 #: modules/pkgs/pkgs/ajaxPackageList.php
 #, php-format
 msgid "Delete %d packages?"
-msgstr "Supprimer %d packages ?"
+msgstr "Supprimer %d paquets ?"
 
 #: modules/pkgs/pkgs/ajaxPackageList.php
 msgid "Some packages could not be deleted:"
-msgstr "Certains packages n'ont pas pu être supprimés :"
+msgstr "Certains paquets n'ont pas pu être supprimés :"
 
 #: modules/pkgs/pkgs/ajaxPackageList.php
 msgid "An error occurred while deleting."
@@ -1637,3 +1639,15 @@ msgstr "Une erreur est survenue lors de la suppression."
 #: modules/pkgs/pkgs/ajaxPackageList.php
 msgid "Close"
 msgstr "Fermer"
+
+#: modules/pkgs/pkgs/ajaxPackageList.php
+msgid "No package"
+msgstr "Aucun paquet"
+
+#: modules/pkgs/pkgs/ajaxPendingPackageList.php
+msgid "No pending package"
+msgstr "Aucun paquet en attente"
+
+#: modules/pkgs/pkgs/ajaxPackageList.php
+msgid "No package matches the search"
+msgstr "Aucun paquet ne correspond à la recherche"

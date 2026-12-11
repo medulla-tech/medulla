@@ -485,7 +485,7 @@ msgstr "Prise en main à distance"
 #: modules/xmppmaster/infoPackage.inc.php:405
 #: modules/xmppmaster/infoPackage.inc.php:410
 msgid "Packages List"
-msgstr "Liste de packages"
+msgstr "Liste de paquets"
 
 #: modules/xmppmaster/xmppmaster/relays/ajaxXmppRelaysList.php:124
 msgid "Relays Xmpp"
@@ -555,7 +555,7 @@ msgstr ""
 
 #: modules/xmppmaster/xmppmaster/relays/ajaxpackageslist.php:78
 msgid "Package name"
-msgstr "Nom du package"
+msgstr "Nom du paquet"
 
 #: modules/xmppmaster/xmppmaster/relays/ajaxpackageslist.php:80
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:551
@@ -575,7 +575,7 @@ msgstr "OS"
 
 #: modules/xmppmaster/xmppmaster/relays/ajaxpackageslist.php:83
 msgid "Package size"
-msgstr "Taille du package"
+msgstr "Taille du paquet"
 
 #: modules/xmppmaster/xmppmaster/relays/ajaxpackageslist.php:84
 msgid "Transfer Method"
@@ -1008,7 +1008,7 @@ msgstr "Adresse MAC"
 
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:342
 msgid "Package Details"
-msgstr "les détails du package"
+msgstr "les détails du paquet"
 
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:348
 #: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:286
@@ -1035,7 +1035,7 @@ msgstr "le plan de déploiement"
 
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:402
 msgid "Package Name"
-msgstr "Nom du package"
+msgstr "Nom du paquet"
 
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:405
 #: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:281
@@ -1083,7 +1083,7 @@ msgstr "IP master"
 
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:539
 msgid "Package and Dependency"
-msgstr "le package et ses dépendances"
+msgstr "le paquet et ses dépendances"
 
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:548
 msgid "Software"
@@ -1162,7 +1162,7 @@ msgstr "Code retour"
 
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:765
 msgid "Alternate Package"
-msgstr "Package alternatif"
+msgstr "Paquet alternatif"
 
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:770
 msgid "Set Environ Variable"
@@ -1208,7 +1208,7 @@ msgstr "Inventaire"
 
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:818
 msgid "Clear package after install"
-msgstr "Supprimer le package après installation"
+msgstr "Supprimer le paquet après installation"
 
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:827
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:831
@@ -1467,7 +1467,7 @@ msgstr "Détails du paquet"
 #: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:606
 #: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:607
 msgid "Package deleted"
-msgstr "Package supprimé"
+msgstr "Paquet supprimé"
 
 #: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:650
 msgid "Associated Inventory"
@@ -1557,11 +1557,11 @@ msgstr "Nom du propriétaire"
 
 #: modules/xmppmaster/xmppmaster/logs/viewgroupschedulerlogs.php:248
 msgid "Packages Info"
-msgstr "Infos des packages"
+msgstr "Infos des paquets"
 
 #: modules/xmppmaster/xmppmaster/logs/viewgroupschedulerlogs.php:254
 msgid "pkg Name"
-msgstr "Nom du package"
+msgstr "Nom du paquet"
 
 #: modules/xmppmaster/xmppmaster/logs/viewgroupschedulerlogs.php:257
 msgid "description"
@@ -1618,7 +1618,7 @@ msgstr "Aucun problème détecté dans le format des descripteurs de déploiemen
 
 #: modules/xmppmaster/xmppmaster/logs/viewgroupschedulerlogs.php:411
 msgid "package location detail"
-msgstr "détail de la localisation du package"
+msgstr "détail de la localisation du paquet"
 
 #: modules/xmppmaster/xmppmaster/logs/viewgroupschedulerlogs.php:450
 msgid "detail descripteur file xmppdeploy"
@@ -1785,7 +1785,7 @@ msgstr ""
 
 #: modules/xmppmaster/xmppmaster/deployxmpp.php:96
 msgid "Select a package"
-msgstr "Sélectionnez un package"
+msgstr "Sélectionnez un paquet"
 
 #: modules/xmppmaster/includes/html.inc.php:87
 msgid "Change refresh"

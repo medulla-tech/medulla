@@ -669,7 +669,7 @@ msgstr "QA lancées"
 
 #: modules/admin/admin/ajaxRelaysList.php:71
 msgid "Packages List"
-msgstr "Liste de packages"
+msgstr "Liste de paquets"
 
 #: modules/admin/admin/reconfiguremachines.php:25
 msgid "You have to check the box <b>\"I am aware that this action is forcing a <em><b>reconfiguration of all the machines</b></em> managed by the relayserver."
@@ -2217,13 +2217,13 @@ msgid "None"
 msgstr "Aucun"
 
 msgid "Package creation"
-msgstr "Package création"
+msgstr "Création de paquet"
 
 msgid "Package deletion"
-msgstr "Package suppression"
+msgstr "Suppression de paquet"
 
 msgid "Package edition"
-msgstr "Package édition"
+msgstr "Édition de paquet"
 
 msgid "Planned"
 msgstr "Planifié"
@@ -2340,3 +2340,40 @@ msgstr "Chargement..."
 #: graph/header.inc.php:71
 msgid "Search..."
 msgstr "Saisir un mot-clé..."
+
+#: includes/UIComponents.php - ByteSize
+msgid "B"
+msgstr "o"
+
+#: includes/UIComponents.php - ByteSize
+msgid "KB"
+msgstr "Ko"
+
+#: includes/UIComponents.php - ByteSize
+msgid "MB"
+msgstr "Mo"
+
+#: includes/UIComponents.php - ByteSize
+msgid "GB"
+msgstr "Go"
+
+#: includes/UIComponents.php - ByteSize
+msgid "TB"
+msgstr "To"
+
+#: includes/UIComponents.php - PackageName
+msgid "Package in expert mode"
+msgstr "Paquet en mode expert"
+
+#: includes/UIComponents.php - PackageName
+msgid "Package in standard mode"
+msgstr "Paquet en mode standard"
+
+#: includes/UIComponents.php - PackageName
+msgid "Package in manual mode"
+msgstr "Paquet en mode manuel"
+
+#: includes/UIComponents.php - PackageName
+#, php-format
+msgid "%s files:"
+msgstr "%s fichiers :"

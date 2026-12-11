@@ -33,7 +33,7 @@ msgstr "Pour plus d'informations, voir le README."
 
 #: modules/medulla_server/update/viewProductUpdates.php:118
 msgid "Package name"
-msgstr "Nom du package"
+msgstr "Nom du paquet"
 
 #: modules/medulla_server/update/viewProductUpdates.php:119
 msgid "Description"

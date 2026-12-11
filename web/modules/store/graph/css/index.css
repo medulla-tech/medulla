@@ -363,26 +363,33 @@
 .listinfos .store-software-cell {
     display: flex;
     align-items: center;
-    gap: 8px;
 }
 
-.listinfos .store-pkg-icon,
-.listinfos .product-checkbox {
-    flex: none;
-}
-
-.listinfos .product-checkbox {
-    width: 18px;
-    height: 18px;
-    margin: 0 2px 0 0;
+label.store-software-cell {
+    margin: 0;
     cursor: pointer;
 }
 
-.listinfos .store-software-name {
+/* Icon and name are flex items here: the cell centres them, the name is cut on one line */
+.listinfos .store-software-cell > .package-name-icon {
+    flex: none;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.listinfos .store-software-cell > .package-name-icon + span {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.listinfos .product-checkbox {
+    flex: none;
+    width: 15px;
+    height: 15px;
+    margin: 0 10px 0 0;
+    cursor: pointer;
 }
 
 /* ===========================================

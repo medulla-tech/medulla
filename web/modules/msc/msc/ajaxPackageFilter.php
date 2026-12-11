@@ -131,11 +131,8 @@ $params = array();
 
 global $conf;
 $maxperpage = $conf["global"]["maxperpage"];
-if (isset($_GET["start"])) {
-    $start = $_GET["start"];
-} else {
-    $start = 0;
-}
+$start = filter_var($_GET['start'] ?? 0, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+$start = ($start === false) ? 0 : $start;
 
 
 $filter['xmppmaster']=getFilteredGetParams();
@@ -167,7 +164,12 @@ if (isset($_GET['uuid'])) {
 
 
 
-list($count, $packages) =  get_all_packages_deploy($_SESSION['login'], $start, $start + $maxperpage, $filter);
+if (isset($_GET['hide_win_updates']) && $_GET['hide_win_updates'] === 'true') {
+    $filter['hide_updates'] = true;
+}
+
+// The server reads the third argument as a number of rows
+list($count, $packages) =  get_all_packages_deploy($_SESSION['login'], $start, (int) $maxperpage, $filter);
 // list($count, $packages) =  xmlrpc_xmppGetAllPackages($filter, $start, $start + $maxperpage);
 $packages[0][1] = 0;
 $packages[0][2] = array();
@@ -176,7 +178,6 @@ $packages[0][2]["server"] = "localhost";
 $packages[0][2]["protocol"] = "https";
 $packages[0][2]["uuid"] = "UUID/package_api_get1";
 $packages[0][2]["port"] = 9990;
-$hideWinUpdates = isset($_GET['hide_win_updates']) && $_GET['hide_win_updates'] === 'true';
 $err = array();
 foreach ($packages as $c_package) {
     $elt_convergence_status = "";
@@ -192,18 +193,11 @@ foreach ($packages as $c_package) {
     } else {
 
         if($package != null) {
-            // Skip winupdates packages if checkbox is checked
-            $locServer = isset($c_package[0]['localisation_server']) ? $c_package[0]['localisation_server'] : '';
-            if ($hideWinUpdates && stripos($locServer, 'winupdate') !== false) {
-                $count--;
-                continue;
-            }
-            $a_packages[] = $package->label;
-            $descText = htmlspecialchars($package->description);
-            $a_description[] = "<span class='pkg-description' title=\"$descText\">$descText</span>";
+            $a_packages[] = PackageName::renderWithFiles($package->label, $c_package[0]['metagenerator'] ?? null);
+            $a_description[] = PackageDescription::render($package->description);
             $a_pversions[] = $package->version ;
-            $a_pos[] = str_replace(',', '<br>', $package->targetos);
-            $a_sizes[] = formatSizeMb($package->size);
+            $a_pos[] = OsIcon::render($package->targetos);
+            $a_sizes[] = ByteSize::text($package->size);
 
             if ($group != null) {
                 $current_convergence_status = ($package != null) ? getConvergenceStatus(
@@ -280,6 +274,15 @@ if ($err) {
     new NotifyWidgetFailure(implode('<br/>', array_merge($err, array(_T("Please contact your administrator.", "msc")))));
 }
 
+if ($count <= 0) {
+    EmptyStateBox::show(
+        $filter['filter'] != ''
+            ? _T("No package matches the search", "msc")
+            : _T("No package", "msc")
+    );
+    return;
+}
+
 // Avoiding the CSS selector (tr id) to start with a number
 $ids_deploy = [];
 foreach($params as $pid_pkgs) {
@@ -290,7 +293,7 @@ $n = new OptimizedListInfos($a_packages, _T("Package name", "pkgs"));
 $n->setResizable();
 $n->setcssIds($ids_deploy);
 $n->addExtraInfo($a_description, _T("Description", "msc"));
-$n->addExtraInfoCentered($a_pversions, _T("Version", "msc"));
+$n->addExtraInfoCentered(VersionPill::renderAll($a_pversions), _T("Version", "msc"));
 $n->addExtraInfoCentered($a_sizes, _T("Size", "pkgs"));
 $n->addExtraInfoCentered($a_pos, _T("Os", "pkgs"));
 if ($group != null) {
@@ -353,9 +356,5 @@ jQuery(function() {
         max-width: 250px;
         overflow: hidden;
         text-overflow: ellipsis;
-    }
-    /* Package description */
-    .pkg-description {
-        line-height: 1.4;
     }
 </style>
