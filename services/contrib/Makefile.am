@@ -51,6 +51,7 @@ nobase_dist_contrib_DATA = dyngroup/sql/clean-db.sql \
 	admin/sql/schema-022.sql \
 	admin/sql/schema-023.sql \
 	admin/sql/schema-024.sql \
+	admin/sql/schema-025.sql \
 	dyngroup/sql/schema-001.sql \
 	dyngroup/sql/schema-002.sql \
 	dyngroup/sql/schema-003.sql \
