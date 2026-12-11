@@ -35,26 +35,18 @@ require("modules/base/includes/edit.inc.php");
 
 $root = $conf["global"]["root"];
 
-if (isset($_POST["delog"])) {
-    // redirect to the treatment of OIDC disconnection
-    if (isset($_SESSION['selectedProvider'])) {
-        header("Location: " . $root . "providers.php?signout=1");
-        exit;
-    }
-
+// Logout only from the navbar form: POST carrying the session token
+$token = $_POST['auth_token'] ?? '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delog'])
+    && is_string($token) && !empty($_SESSION['auth_token']) && hash_equals($_SESSION['auth_token'], $token)) {
     $_SESSION = array();
     if (isset($_COOKIE[session_name()])) {
         setcookie(session_name(), '', time()-42000, '/');
     }
     session_destroy();
-    header("Location: " . $root . "index.php");
+    header("Location: " . $root . "index.php?signout=1");
     exit;
 }
 
-?>
-<div class="popup-logout">
-    <p><?php echo _("Your session will be closed") ?></p>
-    <form method="post" action="logout/index.php">
-        <input type="submit" name="delog" class="btnPrimary" value="<?php echo _("Logout") ?>" />
-    </form>
-</div>
+header("Location: " . $root . "main.php");
+exit;

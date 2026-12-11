@@ -316,16 +316,6 @@ function handleAuthentication($providerKey) {
     }
 }
 
-function handleSignout() {
-    if (isset($_GET['signout']) && strtolower($_GET['signout']) === '1') {
-        session_unset();
-        session_destroy();
-        header("Location: /mmc/index.php?signout=1");
-        exit;
-    }
-}
-
-handleSignout();
 handleSession();
 $providerKey = handleProviderSelection();
 handleAuthentication($providerKey);
