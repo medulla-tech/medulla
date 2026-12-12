@@ -64,6 +64,14 @@ def activate():
         return False
     return True
 
+
+def normalize_profile_name(name):
+    """Normalised profile name used to match GLPI and Medulla ACL profiles:
+    case, spaces, '-' and '_' are ignored ('super-admin', 'Super Admin' and
+    'Super-Admin' are the same profile)."""
+    return re.sub(r"[\s_-]+", "", name or "").lower()
+
+
 def get_glpi_client(tokenuser=None, app_token=None, url_base=None):
     """
     Initializes and returns a GLPI customer with an active session.
@@ -370,7 +378,7 @@ def get_profiles_in_conf(profil_user, tokenuser):
     except Exception:
         glpi = []
 
-    norm = lambda s: re.sub(r'[\s_-]+', '', s or '').lower()
+    norm = normalize_profile_name
     index = {norm(p.get('name','')): p.get('id') for p in glpi}
 
     result = [{'name': n, 'id': index.get(norm(n))} for n in profils]
@@ -1066,7 +1074,7 @@ def create_glpi_profile_and_register(profile_name, tokenuser=None):
             return {"ok": False, "error": "could not initialise GLPI client"}
 
         # Normalised matching, same logic as get_profiles_in_conf
-        norm = lambda s: re.sub(r'[\s_-]+', '', s or '').lower()
+        norm = normalize_profile_name
         try:
             existing = client.get_list('profiles', False) or []
         except Exception:
@@ -1134,7 +1142,7 @@ def delete_acl_profile(profile_name, tokenuser=None):
     try:
         client = get_glpi_client(tokenuser=tokenuser)
         if client:
-            norm = lambda s: re.sub(r'[\s_-]+', '', s or '').lower()
+            norm = normalize_profile_name
             try:
                 existing = client.get_list('profiles', False) or []
             except Exception as e:
