@@ -45,7 +45,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
 
 verifyCSRFToken($_POST);
 
-xmlrpc_runXmppReverseSSHforGuacamole($_POST['uuid'], $_POST['cux_id'], $_POST['cux_type']);
+// Identifiant de journal : le relais y écrit GUACAMOLE_TUNNEL_READY dès que
+// le tunnel inverse écoute (plugin guacamole du relais >= 1.23).
+$waitid = "guacwait" . bin2hex(random_bytes(8));
+xmlrpc_runXmppReverseSSHforGuacamole($_POST['uuid'], $_POST['cux_id'], $_POST['cux_type'], $waitid);
 
 xmlrpc_setfromxmppmasterlogxmpp('Reverse SSH for Guacamole on machine '. $_POST['cn']."[".$_POST['uuid']."]".', connecion id: '.$_POST['cux_id'].', connection type: '.$_POST['cux_type'],
                                 $type = "Remote",
@@ -58,12 +61,39 @@ xmlrpc_setfromxmppmasterlogxmpp('Reverse SSH for Guacamole on machine '. $_POST[
                                 $touser =  $_POST['cn'],
                                 $fromuser = "session user ".$_SESSION["login"],
                                 'Remote_desktop | Guacamole');
-// Wait for the reverse SSH connection to be established before redirecting to the Guacamole URL
-// Use `reversessh_timeout` configuration parameter to override the wait (seconds). Default: 30, bounded 0-120.
+// Attente du tunnel inverse avant l'ouverture de Guacamole.
+// `reversessh_timeout` (mmc.ini.local, section [guacamole]) est le délai
+// MAXIMAL, en secondes (30 par défaut, entre 0 et 120) : on rend la main dès
+// que le relais signale que le tunnel écoute. Un relais qui ne le signale pas
+// (version précédente) donne le comportement d'origine : délai complet.
 $delay = 30;
 if (isset($conf['guacamole']['reversessh_timeout'])) {
     $delay = intval($conf['guacamole']['reversessh_timeout']);
 }
 $delay = max(0, min(120, $delay));
-sleep($delay);
+
+// Libère la session PHP pendant l'attente : sinon toutes les pages de
+// l'utilisateur restent bloquées jusqu'à la fin du délai.
+session_write_close();
+
+$status = "timeout";
+$deadline = microtime(true) + $delay;
+while (microtime(true) < $deadline) {
+    usleep(500000);
+    $logs = xmlrpc_getlinelogssession($waitid);
+    if (is_array($logs) && !empty($logs['log'])) {
+        foreach ($logs['log'] as $line) {
+            if (strpos($line['text'], 'GUACAMOLE_TUNNEL_READY') === 0) {
+                $status = "ready";
+                break 2;
+            }
+            if (strpos($line['text'], 'GUACAMOLE_TUNNEL_TIMEOUT') === 0) {
+                $status = "failed";
+                break 2;
+            }
+        }
+    }
+}
+
+echo json_encode(array("status" => $status));
 ?>
