@@ -63,10 +63,10 @@ xmlrpc_setfromxmppmasterlogxmpp('Reverse SSH for Guacamole on machine '. $_POST[
                                 'Remote_desktop | Guacamole');
 // Attente du tunnel inverse avant l'ouverture de Guacamole.
 // `reversessh_timeout` (mmc.ini.local, section [guacamole]) est le délai
-// MAXIMAL, en secondes (30 par défaut, entre 0 et 120) : on rend la main dès
+// MAXIMAL, en secondes (60 par défaut, entre 0 et 120) : on rend la main dès
 // que le relais signale que le tunnel écoute. Un relais qui ne le signale pas
 // (version précédente) donne le comportement d'origine : délai complet.
-$delay = 30;
+$delay = 60;
 if (isset($conf['guacamole']['reversessh_timeout'])) {
     $delay = intval($conf['guacamole']['reversessh_timeout']);
 }
