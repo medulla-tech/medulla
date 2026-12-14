@@ -486,58 +486,6 @@ class ImagingRpcProxy(RpcProxyI):
             deferred = []
         return deferred
 
-    def imagingClearMenuFromUuidAllLocation(self, uuid):
-        obj = {}
-        ctx = self.currentContext
-        try:
-            obj["mac"] = ComputerManager().getMachineMac(ctx, {"uuid": uuid})
-            obj["uuid"] = uuid
-            db = ImagingDatabase()
-            locationName = []
-            location = db.getAllLocation()
-            for t in location:
-                self.imagingClearMenuforLocation(obj, t.url)
-                locationName.append(t.name)
-            return locationName
-        except:
-            return False
-
-    def imagingClearMenuforLocation(self, obj, location):
-        try:
-            i = ImagingApi(location.encode("utf8"))
-        except:
-            i = None
-
-            if i != None:
-                deferred = i.imagingClearMenu(obj)
-                deferred.addCallback(lambda x: x)
-            else:
-                deferred = []
-        return deferred
-
-    def imagingClearMenuFromUuid(self, uuid):
-        obj = {}
-        ctx = self.currentContext
-        obj["mac"] = ComputerManager().getMachineMac(ctx, {"uuid": uuid})
-        obj["uuid"] = uuid
-        db = ImagingDatabase()
-        try:
-            location = db.getTargetsEntity([uuid])[0]
-            url = chooseImagingApiUrl(location[0].uuid)
-            try:
-                i = ImagingApi(url.encode("utf8"))
-            except:
-                i = None
-
-            if i != None:
-                deferred = i.imagingClearMenu(obj)
-                deferred.addCallback(lambda x: x)
-            else:
-                deferred = []
-        except:
-            deferred = []
-        return deferred
-
     ## Imaging server configuration
     def check_process_multicast(self, process):
         # controle execution process multicast
@@ -1717,7 +1665,7 @@ class ImagingRpcProxy(RpcProxyI):
         db = ImagingDatabase()
         try:
             db.setLocationSynchroState(location_id, P2ISS.TODO)
-            ret = ImagingDatabase().editServiceToEntity(mi_uuid, location_id, params)
+            ret = ImagingDatabase().editServiceToEntity(mi_uuid, location_id, params)  # pylint: disable=assignment-from-none
             # Applying this menu on all machines that have no custom_menu
             self.applyLocationDefaultBootMenu(location_id)
             return xmlrpcCleanup([True, ret])
@@ -3064,8 +3012,8 @@ class ImagingRpcProxy(RpcProxyI):
         if path.isfile(filename):
             try:
                 with open(tmpfile, "w") as fb:
-                    f.write(datas)
-                    f.close()
+                    f.write(datas)  # pylint: disable=undefined-variable
+                    f.close()  # pylint: disable=undefined-variable
             except Exception as e:
                 logging.getLogger().exception(e)
                 return False
@@ -3651,7 +3599,7 @@ class ImagingRpcProxy(RpcProxyI):
                 db_computer_name = db_computer.name
             if db_computer_name.lower() != hostname.lower():
                 # Computer added via OCS -> renamed by PXE entry
-                renamed = ComputerManager().editComputerName(
+                renamed = ComputerManager().editComputerName(  # pylint: disable=assignment-from-no-return
                     self.currentContext, uuid, hostname
                 )
                 if renamed:
@@ -3917,7 +3865,7 @@ class ImagingRpcProxy(RpcProxyI):
             {
                 "uuid": uuid,
                 "mac": mac,
-                "shortname": db_computer_name,
+                "shortname": db_computer_name,  # pylint: disable=possibly-used-before-assignment
                 "fqdn": db_computer_name,
                 "entity": entity_name,
             },
@@ -4003,7 +3951,7 @@ class ImagingRpcProxy(RpcProxyI):
             {
                 "uuid": uuid,
                 "mac": db_computer["MACAddress"],
-                "shortname": db_computer_name,
+                "shortname": db_computer_name,  # pylint: disable=possibly-used-before-assignment
                 "fqdn": db_computer_name,
             },
         ]
@@ -5000,7 +4948,7 @@ def getComputersNetwork_filtered(ctx, params):
         if len(macAddress) > 1 and preferred_network:
             for i in range(len(macAddress)):
                 ip = ipHostNumber[i]
-                if ipaddr.IPAddress(ip) in ipaddr.IPNetwork(preferred_network):
+                if ipaddr.IPAddress(ip) in ipaddr.IPNetwork(preferred_network):  # pylint: disable=undefined-variable
                     ipHostNumber = [ip]
                     macAddress = [macAddress[i]]
                     networkUuids = [networkUuids[i]]

@@ -3518,3 +3518,7 @@ msgstr "Ce fichier compte %s caractères, plus que les %s qu'une commande peut p
 #: modules/reflex/includes/html.inc.php
 msgid "Command read from %s."
 msgstr "Commande lue depuis %s."
+
+#: modules/reflex/includes/html.inc.php
+msgid "Machine removed"
+msgstr "Machine supprimée"

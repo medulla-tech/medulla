@@ -770,11 +770,6 @@ function xmlrpc_get_list_of_users_for_shared_qa($namecmd)
     return xmlCall("xmppmaster.get_list_of_users_for_shared_qa", array($namecmd));
 }
 
-function xmppmaster_delcomputer($uuid, $cn)
-{
-    return xmlCall("xmppmaster.delcomputer", array($uuid, $cn));
-}
-
 function xmlrpc_get_log_status()
 {
     return xmlCall("xmppmaster.get_log_status", array());
@@ -783,6 +778,12 @@ function xmlrpc_get_log_status()
 function xmlrpc_get_xmppmachines_list($start = -1, $limit = -1, $filter = "", $presence = 'all')
 {
     return xmlCall("xmppmaster.get_xmppmachines_list", [$start, $limit, $filter, $presence]);
+}
+
+function xmlrpc_xmppmaster_delete_machines($selection, $withImaging = false)
+{
+    // The server only honours a real boolean.
+    return xmlCall("xmppmaster.delete_machines", [$selection, $withImaging === true]);
 }
 
 function xmlrpc_get_xmpprelays_list($start = -1, $limit = -1, $filter = "", $presence = 'all')

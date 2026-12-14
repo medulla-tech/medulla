@@ -516,6 +516,7 @@ JS;
             'condition_changed' => _T("Condition changed", "reflex"),
             'condition_disabled' => _T("Condition switched off", "reflex"),
             'condition_removed' => _T("Condition removed", "reflex"),
+            'machine_removed' => _T("Machine removed", "reflex"),
             'superseded' => _T("Superseded by a more severe alert", "reflex")
         );
         $key = strtolower($reason);

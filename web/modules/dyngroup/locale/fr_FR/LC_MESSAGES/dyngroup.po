@@ -984,3 +984,13 @@ msgstr "Certains groupes n'ont pas pu être supprimés :"
 #: modules/dyngroup/dyngroup/ajaxListGroups.php
 msgid "Upgrade this group"
 msgstr "Mettre à niveau ce groupe"
+
+#: includes/UIComponents.php
+#, php-format
+msgid "Deleting: %d of %d"
+msgstr "Suppression en cours : %d sur %d"
+
+#: includes/UIComponents.php
+#, php-format
+msgid "%d of %d deleted."
+msgstr "%d sur %d supprimé(s)."

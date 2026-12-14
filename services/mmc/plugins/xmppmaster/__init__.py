@@ -26,6 +26,7 @@ from mmc.plugins.base import (with_xmpp_context,
                               with_optional_xmpp_context,
                               Contexte_XmlRpc_surcharge_info_Glpi)
 from pulse2.database.xmppmaster import XmppMasterDatabase
+from mmc.plugins.xmppmaster import machine_removal
 from pulse2.database.pkgs import PkgsDatabase
 from mmc.plugins.msc.database import MscDatabase
 from mmc.plugins.glpi.database import Glpi
@@ -388,10 +389,6 @@ class RpcProxy(RpcProxyI):
 
     def getstepdeployinsession(self,sessionname):
         return XmppMasterDatabase().getstepdeployinsession(sessionname)
-
-
-    def delMachineXmppPresence(self,uuidinventory):
-        return XmppMasterDatabase().delMachineXmppPresence(uuidinventory)
 
     #
     # def setlogxmpp(self,
@@ -1211,52 +1208,10 @@ class RpcProxy(RpcProxyI):
         return callXmppPlugin(*args, **kwargs)
 
 
-    def callrestartbot(self, uuid):
-        jid = XmppMasterDatabase().getjidMachinefromuuid(uuid)
-        if jid != "":
-            callrestartbotbymaster(jid)
-            return jid
-        else:
-            logging.getLogger().error(
-                "call restart bot for machine %s : jid xmpp missing" % uuid
-            )
-            return "jid missing"
-
-
-    def callrestartbothostname(self, hostname):
-        """
-        This function is used to restart a computer based on the hostname.
-        Args:
-            hostname: The hostname of the machine we want to restart.
-        """
-        machine = XmppMasterDatabase().get_machine_from_hostname(hostname)
-        if machine:
-            if len(machine) > 1:
-                logging.getLogger().warning(
-                    "Several Machine have the same hostname %s in the xmppmaster SQL database"
-                    % hostname
-                )
-            else:
-                if machine[0]["jid"]:
-                    logging.getLogger().debug(
-                        "Restarting the agent for the machine %s" % hostname
-                    )
-                    callrestartbotbymaster(machine[0]["jid"])
-                else:
-                    logging.getLogger().error(
-                        "The machine %s has not been found in the xmppmaster SQL database."
-                        % hostname
-                    )
-                    logging.getLogger().error("Please check the logs in the client machine")
-
-
-    def delcomputer(self, uuid, hostname=""):
-        if uuid not in [None, ""]:
-            self.callrestartbot(uuid)
-            return XmppMasterDatabase().delMachineXmppPresence(uuid)
-        else:
-            self.callrestartbothostname(hostname)
-            return XmppMasterDatabase().delMachineXmppPresenceHostname(hostname)
+    @with_optional_xmpp_context
+    def delete_machines(self, selection, with_imaging=False, ctx=None):
+        """Remove the selected machines (see machine_removal.delete_machines)."""
+        return machine_removal.delete_machines(selection, with_imaging, ctx)
 
 
 

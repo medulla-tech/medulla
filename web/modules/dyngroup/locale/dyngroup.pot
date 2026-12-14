@@ -872,3 +872,13 @@ msgstr ""
 #: modules/dyngroup/dyngroup/save.php:165
 msgid "Display content"
 msgstr ""
+
+#: includes/UIComponents.php
+#, php-format
+msgid "Deleting: %d of %d"
+msgstr ""
+
+#: includes/UIComponents.php
+#, php-format
+msgid "%d of %d deleted."
+msgstr ""

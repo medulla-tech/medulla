@@ -1740,7 +1740,7 @@ msgstr "Réveil réseau"
 
 #: modules/xmppmaster/xmppmaster/localSidebar.php:34
 msgid "List of Uninventoried Machines"
-msgstr "Liste des machines non-inventoriées"
+msgstr "Tous les ordinateurs non inventoriés"
 
 #: modules/xmppmaster/xmppmaster/localSidebar.php:42
 #: modules/xmppmaster/infoPackage.inc.php:415
@@ -2013,11 +2013,11 @@ msgstr "Rechargement du déploiement"
 
 #: modules/xmppmaster/xmppmaster/ajaxXmppMachinesList.php
 msgid "No uninventoried machines"
-msgstr "Aucune machine non inventoriée"
+msgstr "Aucun ordinateur non inventorié"
 
 #: modules/xmppmaster/xmppmaster/ajaxXmppMachinesList.php
 msgid "All connected machines have been inventoried."
-msgstr "Toutes les machines connectées ont été inventoriées."
+msgstr "Tous les ordinateurs connectés ont été inventoriés."
 
 #: modules/xmppmaster/xmppmaster/ajaxFiltercustom.php
 msgid "No quick actions"
@@ -2499,3 +2499,131 @@ msgstr "Aucune sortie"
 #: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
 msgid "No response from the machine."
 msgstr "Aucune réponse du poste."
+
+#: modules/glpi/infoPackage.inc.php
+msgid "Delete selected machines"
+msgstr "Supprimer les machines sélectionnées"
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Delete selection"
+msgstr "Supprimer la sélection"
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Cancel"
+msgstr "Annuler"
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Selection mode"
+msgstr "Mode sélection"
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Delete this machine?"
+msgstr "Supprimer cette machine ?"
+
+#: modules/xmppmaster/includes/html.inc.php
+#, php-format
+msgid "Delete %d machines?"
+msgstr "Supprimer %d machines ?"
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Delete"
+msgstr "Supprimer"
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Deletion report:"
+msgstr "Bilan de la suppression :"
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "An error occurred while deleting the machines."
+msgstr "Une erreur est survenue pendant la suppression des machines."
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Close"
+msgstr "Fermer"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "invalid reference"
+msgstr "référence invalide"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "not found"
+msgstr "introuvable"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "outside your entities"
+msgstr "hors de vos entités"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "relay server, not deleted"
+msgstr "serveur relais, non supprimé"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "inventoried in the meantime, not deleted"
+msgstr "inventoriée entre-temps, non supprimée"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "deletion refused by GLPI, nothing was deleted"
+msgstr "suppression refusée par GLPI, rien n'a été supprimé"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "deleted from Medulla, still present in GLPI"
+msgstr "supprimée de Medulla, toujours présente dans GLPI"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "deleted, cleanup incomplete"
+msgstr "supprimée, nettoyage incomplet"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+#, php-format
+msgid "deleted, cleanup incomplete (%s)"
+msgstr "supprimée, nettoyage incomplet (%s)"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "deletion not confirmed"
+msgstr "suppression non confirmée"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "No machine was selected."
+msgstr "Aucune machine sélectionnée."
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "The deletion request returned no report."
+msgstr "La demande de suppression n'a renvoyé aucun bilan."
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+#, php-format
+msgid "%s: %s"
+msgstr "%s : %s"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+#, php-format
+msgid "%d machine(s) deleted"
+msgstr "%d machine(s) supprimée(s)"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+#, php-format
+msgid "%d machine(s) fully deleted out of %d."
+msgstr "%d machine(s) entièrement supprimée(s) sur %d."
+
+#: modules/glpi/infoPackage.inc.php
+msgid "Delete selected uninventoried machines"
+msgstr "Supprimer les machines non inventoriées sélectionnées"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "not allowed"
+msgstr "non autorisé"
+
+#: modules/xmppmaster/includes/html.inc.php
+#, php-format
+msgid "Deleting: %d of %d"
+msgstr "Suppression en cours : %d sur %d"
+
+#: modules/base/computers/delete.php
+msgid "This machine is not inventoried: it is deleted from the list of uninventoried machines."
+msgstr "Cette machine n'est pas inventoriée : elle se supprime depuis la liste des machines non inventoriées."
+
+#: modules/base/computers/delete.php
+#, php-format
+msgid "Delete %s?"
+msgstr "Supprimer %s ?"
+
