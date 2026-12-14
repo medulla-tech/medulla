@@ -135,7 +135,7 @@ else{
   $ma = xmlrpc_getMachinefromjid($machine);
 }
 $tab = explode("/",$machine);
-$p = new PageGenerator(_T("Edit config file", 'xmppmaster')." on ". $ma['hostname']);
+$p = new PageGenerator(_T("Edit config file", 'xmppmaster')." on ". htmlspecialchars((string)($ma['hostname'] ?? ''), ENT_QUOTES, 'UTF-8'));
 $p->setSideMenu($sidemenu);
 $p->display();
 
@@ -206,7 +206,7 @@ include_once('modules/medulla_server/includes/menu_actionaudit.php');
                     {
                         "file" : jQuery('#namefileconf option:selected').text(),
                         "action" : 'save',
-                        "machine" : "<? echo $ma['jid']; ?>",
+                        "machine" : <?php echo json_encode((string)($ma['jid'] ?? ''), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
                         'content' : jQuery('#resultat').val()
                     },
                     function(data) {
@@ -244,16 +244,16 @@ include_once('modules/medulla_server/includes/menu_actionaudit.php');
                         ?>";
                         var params ="<?php
                         if(isset($_GET['agenttype'])){
-                            echo '&agenttype='.$_GET['agenttype'];
+                            echo '&agenttype='.rawurlencode($_GET['agenttype']);
                         }
                         if(isset($_GET['objectUUID'])){
-                          echo '&objectUUID='.$_GET['objectUUID'];
+                          echo '&objectUUID='.rawurlencode($_GET['objectUUID']);
                         }
                         if(isset($_GET['hostname'])){
-                          echo '&hostname='.$_GET['hostname'];
+                          echo '&hostname='.rawurlencode($_GET['hostname']);
                         }
                         if(isset($_GET['jid'])){
-                          echo '&jid='.$_GET['jid'];
+                          echo '&jid='.rawurlencode($_GET['jid']);
                         }
                         ?>";
                         document.location.href="main.php?module="+module+"&submod="+submod+"&action="+action+params;
@@ -265,7 +265,7 @@ include_once('modules/medulla_server/includes/menu_actionaudit.php');
             {
                 "file" : param,
                 "action" : 'loadfile',
-                "machine" : "<? echo $ma['jid']; ?>"
+                "machine" : <?php echo json_encode((string)($ma['jid'] ?? ''), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>
             },
             function(data) {
                 jQuery('#resultat').text(data['result']);
@@ -316,7 +316,7 @@ include_once('modules/medulla_server/includes/menu_actionaudit.php');
     });
 
     jQuery( document ).ready(function() {
-        var file = "<?php echo $_GET['name'];?>"
+        var file = <?php echo json_encode((string)($_GET['name'] ?? ''), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);?>
 
         if(typeof(file) == "undefined"){
           jQuery("#namefileconf").prop("selectedIndex", 0).attr("selected", "selected");
