@@ -12,6 +12,7 @@ from mmc.database.database_helper import DatabaseHelper
 from pulse2.database.security.schema import Cve, SoftwareCve, Scan
 from pulse2.managers.group import ComputerGroupManager
 import logging
+import os
 import re
 from mmc.database.sqlalchemy_session import bind_metadata
 
@@ -1516,6 +1517,8 @@ class SecurityDatabase(DatabaseHelper):
             return
         try:
             from mmc.plugins.store import get_all_software, get_client_subscriptions
+            from mmc.plugins.store.config import StoreConfig
+            config = StoreConfig("store")
             subscribed = set(get_client_subscriptions() or [])
             builds = {}
             for soft in get_all_software().get('data', []):
@@ -1533,13 +1536,26 @@ class SecurityDatabase(DatabaseHelper):
                 build = self._store_build(builds[max(names, key=len), 'win'], glpi_name, subscribed)
                 software['store_name'] = build['name']
                 software['store_version'] = build['version']
-                software['store_package_uuid'] = (build.get('package_uuids') or '').split(',')[0] or None
-                # Déployable seulement si abonné et sûrement plus récent : des numérotations différentes
-                # (Teams : installeur 1.0 / application 25290) ressembleraient à un retour en arrière
-                software['store_has_update'] = (build['id'] in subscribed
-                                                and self._is_version_newer(build['version'], software['software_version']) is True)
+                # Déployable seulement si abonné, présent sur le serveur et sûrement plus récent : des numérotations
+                # différentes (Teams : installeur 1.0 / application 25290) ressembleraient à un retour en arrière
+                if (build['id'] in subscribed
+                        and self._is_version_newer(build['version'], software['software_version']) is True):
+                    software['store_package_uuid'] = self._local_package(build, config)
+                    software['store_has_update'] = software['store_package_uuid'] is not None
         except Exception as e:
             logger.warning(f"Could not enrich with store info: {e}")
+
+    @staticmethod
+    def _local_package(build, config):
+        """Package of the build present on the server (one per language), in the order of the Store `lang`."""
+        uuids = (build.get('package_uuids') or '').split(',')
+        langs = (build.get('downloaded_langs') or '').split(',')
+        present = [u for u in uuids if u and os.path.isfile(os.path.join(config.packages_path, u, 'conf.json'))]
+        if len(uuids) == len(langs):
+            by_lang = dict(zip(langs, uuids))
+            wanted = [by_lang.get(lang.strip()) for lang in config.lang.split(',')]
+            present = [u for u in wanted if u in present] or present
+        return present[0] if present else None
 
     @staticmethod
     def _store_build(candidates, glpi_name, subscribed):
