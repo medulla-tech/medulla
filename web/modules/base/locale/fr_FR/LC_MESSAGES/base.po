@@ -473,7 +473,7 @@ msgstr "Inverser la sélection"
 
 #: modules/base/users/ajaxFilter.php:140 modules/base/views/index.tpl.php:93
 msgid "Delete"
-msgstr "Suppression"
+msgstr "Supprimer"
 
 #: includes/PageGenerator.php:1047 includes/PageGenerator.php:1296
 msgid "to"

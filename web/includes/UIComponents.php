@@ -392,6 +392,7 @@ class BulkSelectBar extends UIComponent
     private $i18n;
     private $items = array();
     private $tableSelector = '.listinfos';
+    private $batchSize = 0;
 
     public function __construct($deleteUrl, $itemType = '0', $cssClass = 'bulk-select', $i18n = array())
     {
@@ -408,7 +409,18 @@ class BulkSelectBar extends UIComponent
             'partialErrors'     => _T("Some items could not be deleted:", "dyngroup"),
             'deleteError'       => _T("An error occurred while deleting.", "dyngroup"),
             'close'             => _T("Close", "dyngroup"),
+            'progress'          => _T("Deleting: %d of %d", "dyngroup"),
+            'batchSummary'      => _T("%d of %d deleted.", "dyngroup"),
         ), $i18n);
+    }
+
+    /**
+     * Send the selection in successive requests of $size items, with a
+     * progress line in the popup. Off by default: one request for everything.
+     */
+    public function setBatchSize($size)
+    {
+        $this->batchSize = max(0, (int) $size);
     }
 
     /**
@@ -504,6 +516,8 @@ class BulkSelectBar extends UIComponent
         // The bar posts to a page that changes data: without the CSRF token
         // that page cannot call verifyCSRFToken().
         $jsAuthToken     = addslashes($_SESSION['auth_token'] ?? '');
+        // Empty unless setBatchSize() was called: the script is then unchanged.
+        $jsBatch         = $this->batchScript();
 
         return <<<SCRIPT
 <script type="text/javascript">
@@ -686,9 +700,112 @@ class BulkSelectBar extends UIComponent
             content.appendChild(body);
             PopupWindow(null, null, 400, null, content);
         });
-    }
+    }{$jsBatch}
 })();
 </script>
+SCRIPT;
+    }
+
+    /**
+     * Script replacing the single request by successive ones. Each request
+     * adds batch_total, batch_sent and batch_done to the usual fields; a
+     * numeric "done" in the answers is summed for the final report.
+     */
+    private function batchScript()
+    {
+        if ($this->batchSize < 1) {
+            return '';
+        }
+        $size  = $this->batchSize;
+        $texts = addslashes(json_encode(
+            [
+                'progress' => $this->i18n['progress'],
+                'summary'  => $this->i18n['batchSummary'],
+                'title'    => $this->i18n['partialErrors'],
+                'error'    => $this->i18n['deleteError'],
+                'close'    => $this->i18n['close'],
+            ],
+            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+        ));
+
+        return <<<SCRIPT
+
+    doBulkDelete = function(ids) {
+        var batchSize = {$size};
+        var batchTexts = JSON.parse('{$texts}');
+        var total = ids.length, sent = 0, done = 0, counted = false, errors = [];
+
+        var names = {};
+        var boxes = document.querySelectorAll('.' + cssClass + ':checked');
+        for (var j = 0; j < boxes.length; j++) names[boxes[j].value] = boxes[j].getAttribute('data-name');
+
+        var progress = el('p', 'bulk-confirm-progress');
+        var body = document.querySelector('#__popup_container .bulk-confirm');
+        if (body) {
+            var buttons = body.querySelectorAll('button');
+            for (var j = 0; j < buttons.length; j++) buttons[j].disabled = true;
+            body.insertBefore(progress, body.querySelector('.bulk-confirm-actions'));
+        }
+
+        function fill(text, a, b) { return text.replace('%d', a).replace('%d', b); }
+
+        function finish() {
+            closePopup();
+            if (!errors.length) { window.location.reload(); return; }
+            if (counted) errors.unshift(fill(batchTexts.summary, done, total));
+            var content = document.createDocumentFragment();
+            content.appendChild(el('h2', 'popup-title-warning', batchTexts.title));
+            var report = el('div', 'bulk-confirm');
+            var list = el('ul', 'bulk-confirm-list');
+            for (var k = 0; k < errors.length; k++) {
+                var row = el('li');
+                row.appendChild(el('span', 'bulk-confirm-name', errors[k]));
+                list.appendChild(row);
+            }
+            report.appendChild(list);
+            var actions = el('div', 'bulk-confirm-actions');
+            var closeBtn = el('button', 'btnSecondary', batchTexts.close);
+            closeBtn.type = 'button';
+            closeBtn.addEventListener('click', function() { closePopup(); window.location.reload(); });
+            actions.appendChild(closeBtn);
+            report.appendChild(actions);
+            content.appendChild(report);
+            PopupWindow(null, null, 520, null, content);
+        }
+
+        function next() {
+            if (sent >= total) { finish(); return; }
+            var batch = ids.slice(sent, sent + batchSize);
+            progress.textContent = fill(batchTexts.progress, sent + batch.length, total);
+            var params = 'auth_token=' + encodeURIComponent(authToken);
+            params += '&type=' + encodeURIComponent(itemType);
+            params += '&batch_total=' + total + '&batch_sent=' + sent + '&batch_done=' + done;
+            for (var k = 0; k < batch.length; k++) { params += '&gid[]=' + encodeURIComponent(batch[k]); }
+            var xhr = new XMLHttpRequest();
+            xhr.open('POST', deleteUrl, true);
+            xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState !== 4) return;
+                var resp = null;
+                if (xhr.status === 200) { try { resp = JSON.parse(xhr.responseText); } catch(e) {} }
+                if (resp && typeof resp === 'object') {
+                    if (typeof resp.done === 'number') { done += resp.done; counted = true; }
+                    if (resp.errors && resp.errors.length) {
+                        for (var k = 0; k < resp.errors.length; k++) errors.push(String(resp.errors[k]));
+                    }
+                } else {
+                    var failed = [];
+                    for (var k = 0; k < batch.length; k++) failed.push(names[batch[k]] || batch[k]);
+                    errors.push(batchTexts.error + ' (' + failed.join(', ') + ')');
+                }
+                sent += batch.length;
+                next();
+            };
+            xhr.send(params);
+        }
+
+        next();
+    };
 SCRIPT;
     }
 }

@@ -29,7 +29,7 @@ require_once("modules/medulla_server/includes/utilities.php");
 global $conf;
 
 
-$p = new PageGenerator(_T("Machines List view xmpp", 'glpi'));
+$p = new PageGenerator(_("All computers"));
 $p->setSideMenu($sidemenu);
 $p->display();
 

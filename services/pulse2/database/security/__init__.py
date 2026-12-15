@@ -532,6 +532,24 @@ class SecurityDatabase(DatabaseHelper):
             self._prepare(session, policy, False)
 
     @DatabaseHelper._sessionm
+    def delete_machines_data(self, session, glpi_ids):
+        """Forget the installs and the CVE counters of machines (GLPI ids).
+        Returns the number of rows deleted."""
+        glpi_ids = sorted({int(glpi_id) for glpi_id in glpi_ids or []})
+        if not glpi_ids:
+            return 0
+        try:
+            deleted = 0
+            for sql in ("DELETE FROM software_machines WHERE machine_id IN :machine_ids",
+                        "DELETE FROM machine_stats WHERE machine_id IN :machine_ids"):
+                deleted += int(_run(session, sql, machine_ids=glpi_ids).rowcount or 0)
+            session.commit()
+            return deleted
+        except Exception:
+            session.rollback()
+            raise
+
+    @DatabaseHelper._sessionm
     def prepare_views(self, session, policy, installs=True):
         """Rebuild what the lists read; installs=False keeps the snapshot of the installs (policies change).
         Returns the number of (installs read, machines, softwares)."""

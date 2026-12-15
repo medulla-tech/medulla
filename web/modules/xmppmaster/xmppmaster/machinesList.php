@@ -26,7 +26,7 @@ require("modules/base/computers/localSidebar.php");
 
 require_once("modules/xmppmaster/includes/xmlrpc.php");
 
-$p = new PageGenerator(_T("XMPP Machines list", 'glpi'));
+$p = new PageGenerator(_T("List of Uninventoried Machines", "xmppmaster"));
 $p->setSideMenu($sidemenu);
 $p->display();
 

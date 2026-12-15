@@ -1806,6 +1806,35 @@ class UpdatesDatabase(DatabaseHelper):
         return linux_release_rows(reports, tracked, catalog)
 
     @DatabaseHelper._sessionm
+    def delete_machine_reports(self, session, jids, glpi_uuids):
+        """Forget the reports (with their KBs and updates) and the upgrades of
+        machines named by bare jid or by GLPI uuid ("UUID<n>"). Returns the
+        number of reports deleted."""
+        jids = {str(jid) for jid in jids or [] if jid}
+        glpi_uuids = sorted({str(uuid) for uuid in glpi_uuids or [] if uuid})
+        try:
+            if glpi_uuids:
+                jids.update(row.jid for row in session.execute(
+                    text("SELECT jid FROM machine_reports WHERE glpi_uuid IN :glpi_uuids")
+                    .bindparams(bindparam("glpi_uuids", expanding=True)),
+                    {"glpi_uuids": glpi_uuids}))
+            if not jids:
+                session.commit()
+                return 0
+            params = {"jids": sorted(jids)}
+            session.execute(
+                text("DELETE FROM machine_upgrades WHERE jid IN :jids")
+                .bindparams(bindparam("jids", expanding=True)), params)
+            result = session.execute(
+                text("DELETE FROM machine_reports WHERE jid IN :jids")
+                .bindparams(bindparam("jids", expanding=True)), params)
+            session.commit()
+            return int(result.rowcount or 0)
+        except Exception:
+            session.rollback()
+            raise
+
+    @DatabaseHelper._sessionm
     def get_linux_releases(self, session, entity_id, allowed_ids=None):
         """Linux versions to choose from for the entity, with the effective selection."""
         entity_id = int(entity_id)
