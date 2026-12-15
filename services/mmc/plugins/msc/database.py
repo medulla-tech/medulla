@@ -23,7 +23,6 @@ from mmc.database.sqlalchemy_session import create_session
 # MMC modules
 from mmc.plugins.base.computers import ComputerManager
 
-# from mmc.plugins.msc.mirror_api import MirrorApi
 from mmc.plugins.msc.scheduler_api import SchedulerApi
 from mmc.database.database_helper import DatabaseHelper
 

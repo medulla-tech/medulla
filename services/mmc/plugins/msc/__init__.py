@@ -38,7 +38,6 @@ from mmc.plugins.msc.config import MscConfig
 from mmc.plugins.msc.machines import Machines, Machine
 from mmc.plugins.dyngroup.database import DyngroupDatabase
 from mmc.plugins.dyngroup.config import DGConfig
-import mmc.plugins.msc.keychain
 import mmc.plugins.msc.package_api
 
 # Package API
@@ -1014,10 +1013,6 @@ def restart_bundle(c_id):
 ##
 # common
 ##
-def get_keychain():
-    return xmlrpcCleanup(mmc.plugins.msc.keychain.get_keychain())
-
-
 def file_exists(filename):
     return os.path.exists(filename)
 
