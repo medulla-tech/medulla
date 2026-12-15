@@ -95,11 +95,6 @@ a.info:hover span {
   border-color: black;
 }
 
-.pkg-icon {
-  position: relative;
-  top: 5px;
-}
-
 /* ============================================ */
 /* Package Detail - Actions                     */
 /* ============================================ */
@@ -817,18 +812,6 @@ td.package {
   color: grey;
 }
 
-/* ============================================ */
-/* Package List Table Headers                   */
-/* ============================================ */
-
-.pkg-name-header {
-  padding-left: 32px;
-}
-
-.pkg-actions-header {
-  text-align: center;
-}
-
 .pkg-list-spacer {
   height: 2em;
 }
@@ -881,8 +864,4 @@ td.package {
  * 1: Package name, 2: Description, 3: Version, 4: Size,
  * 5: OS, 6: Share, 7: Licenses, 8+: Actions
  */
-
-.pkg-description {
-  line-height: 1.4;
-}
 

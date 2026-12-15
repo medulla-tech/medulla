@@ -512,7 +512,7 @@ echo "<tr>";
 echo '<td><span title="'.$files.'">'.$package['name'].'</span></td>';
 echo '<td>'.$package['description'].'</td>';
 echo '<td class="text-center">'.$package['version'].'</td>';
-echo '<td class="text-center">'.formatSizeMb($package['size']).'</td>';
+echo '<td class="text-center">'.ByteSize::text($package['size']).'</td>';
 echo '<td class="text-center">'.(empty($associatedInventory) ? '-' : join(' / ', $associatedInventory)).'</td>';
 echo "</tr>";
 echo "</tbody>";

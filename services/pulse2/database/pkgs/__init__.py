@@ -71,6 +71,13 @@ NB_DB_CONN_TRY = 2
 # hidden from package listings and deployment selection queries.
 # We keep a conf_json fallback check for backward compatibility.
 HIDE_FROM_VIEW_MARKER = "@@generique ne pas afficher@@"
+# pkgs_shares.type of the shares holding the update packages.
+UPDATE_SHARE_TYPE = "update"
+# SQL condition excluding these shares, to be executed with UPDATE_SHARE_PARAMS.
+UPDATE_SHARE_EXCLUSION = (
+    "AND (pkgs_shares.type IS NULL OR pkgs_shares.type <> :update_share_type)"
+)
+UPDATE_SHARE_PARAMS = {"update_share_type": UPDATE_SHARE_TYPE}
 
 # TODO need to check for useless function (there should be many unused one...)
 
@@ -80,6 +87,8 @@ class PkgsDatabase(DatabaseHelper):
     Singleton Class to query the Pkgs database.
 
     """
+
+    is_activated = False
 
     def db_check(self):
         self.my_name = "pkgs"
@@ -403,6 +412,12 @@ class PkgsDatabase(DatabaseHelper):
         # --- OS filter ---
         _filter1 = f"AND packages.os LIKE '%%{filter_os}%%'" if filter_os else ""
 
+        _hide_updates = ""
+        params = {}
+        if ctx.get("hide_updates", False) is True:
+            _hide_updates = UPDATE_SHARE_EXCLUSION
+            params = UPDATE_SHARE_PARAMS
+
         # --- Restrict to allowed sharing IDs ---
         sharing_ids = ",".join(str(int(x)) for x in list_sharing)
         where_clause = f"AND packages.pkgs_share_id IN ({sharing_ids})"
@@ -432,6 +447,7 @@ class PkgsDatabase(DatabaseHelper):
                 {_filter}
                 {_filter1}
                 {where_clause}
+                {_hide_updates}
                 -- Hide generic helper packages from all deployable views.
                 -- Primary source: packages.label.
                 -- Compatibility source: packages.conf_json.
@@ -448,7 +464,7 @@ class PkgsDatabase(DatabaseHelper):
             ;
         """
         # --- Execute SQL ---
-        ret = session.execute(text(sql))
+        ret = session.execute(text(sql), params)
         ret_count = session.execute(text("SELECT FOUND_ROWS();"))
 
         # --- Prepare result ---
@@ -459,7 +475,14 @@ class PkgsDatabase(DatabaseHelper):
 
     @DatabaseHelper._sessionm
     def get_all_packages(
-        self, session, login, sharing_activated=False, start=-1, end=-1, ctx={}
+        self,
+        session,
+        login,
+        sharing_activated=False,
+        start=-1,
+        end=-1,
+        ctx={},
+        hide_updates=False,
     ):
         """
         Get the list of all the packages stored in database.
@@ -469,6 +492,7 @@ class PkgsDatabase(DatabaseHelper):
             sharing_activated: True, if the sharing system is activated
             start: int of the starting offset
             end: int of the limit
+            hide_updates: True to leave out the packages of the update shares
         Returns:
             It returns the list of the packages.
 
@@ -519,6 +543,8 @@ class PkgsDatabase(DatabaseHelper):
             end = int(end)
         except BaseException:
             end = -1
+
+        hide_updates = hide_updates is True
 
         if sharing_activated is True:
             # No sharing found no need to continue, there
@@ -607,17 +633,21 @@ class PkgsDatabase(DatabaseHelper):
                                 AND (packages.conf_json IS NULL OR packages.conf_json NOT LIKE '%%%s%%')
                             )
                             %s
+                            %s
                         AND pkgs_shares.enabled = 1 ORDER BY packages.pkgs_share_id ASC, packages.label ASC, packages.version ASC
                         %s %s;""" % (
                 idsharestr,
                 HIDE_FROM_VIEW_MARKER,
                 HIDE_FROM_VIEW_MARKER,
                 _filter,
+                UPDATE_SHARE_EXCLUSION if hide_updates else "",
                 limit,
                 offset,
             )
 
-            ret = session.execute(text(sql))
+            ret = session.execute(
+                text(sql), UPDATE_SHARE_PARAMS if hide_updates else {}
+            )
             sql_count = "SELECT FOUND_ROWS();"
             ret_count = session.execute(text(sql_count))
             count = ret_count.first()[0]
@@ -641,6 +671,15 @@ class PkgsDatabase(DatabaseHelper):
             )
             if filter != "":
                 query = query.filter(Packages.conf_json.contains(filter))
+            if hide_updates:
+                query = query.filter(
+                    ~session.query(Pkgs_shares.id)
+                    .filter(
+                        Pkgs_shares.id == Packages.pkgs_share_id,
+                        Pkgs_shares.type == UPDATE_SHARE_TYPE,
+                    )
+                    .exists()
+                )
             count = query.count()
             if start >= 0 and end > 0:
                 query = query.offset(start).limit(end)

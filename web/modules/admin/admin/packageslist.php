@@ -30,7 +30,7 @@ global $config;
 $agenttype= (isset($_GET['agenttype'])) ? $_GET['agenttype'] : "";
 $jid = (isset($_GET['jid'])) ? $_GET['jid'] : "";
 
-$p = new PageGenerator(_T("Relay $jid Packages list", 'pkgs'));
+$p = new PageGenerator(sprintf(_T("Relay %s Packages list", 'pkgs'), htmlspecialchars($jid, ENT_QUOTES, 'UTF-8')));
 $p->setSideMenu($sidemenu);
 $p->display();
 

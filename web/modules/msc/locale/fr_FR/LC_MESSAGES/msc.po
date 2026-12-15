@@ -419,23 +419,23 @@ msgstr ""
 
 #, php-format
 msgid "The package '%s' is not available on any mirror."
-msgstr "Le package '%s' n'est accessible sur aucun miroir."
+msgstr "Le paquet '%s' n'est accessible sur aucun miroir."
 
 #, php-format
 msgid ""
 "Can't get files URI for package '%s' on mirror %s.\n"
 "Please check that the package and its files have not been modified since the planning of the command."
 msgstr ""
-"Les URI des fichiers du package '%s' n'ont pas pu être récupérées sur le miroir principal '%s'.\n"
-"Veuillez vérifier que le package et ses fichiers n'ont pas été modifiés depuis la planification de la commande."
+"Les URI des fichiers du paquet '%s' n'ont pas pu être récupérées sur le miroir principal '%s'.\n"
+"Veuillez vérifier que le paquet et ses fichiers n'ont pas été modifiés depuis la planification de la commande."
 
 #, php-format
 msgid ""
 "Can't get files URI for package '%s' on fallback mirror %s.\n"
 "Please check that the package and its files have not been modified since the planning of the command."
 msgstr ""
-"Les URI des fichiers du package '%s' n'ont pas pu être récupérées sur le miroir de secours '%s'.\n"
-"Veuillez vérifier que le package et ses fichiers n'ont pas été modifiés depuis la planification de la commande."
+"Les URI des fichiers du paquet '%s' n'ont pas pu être récupérées sur le miroir de secours '%s'.\n"
+"Veuillez vérifier que le paquet et ses fichiers n'ont pas été modifiés depuis la planification de la commande."
 
 #, php-format
 msgid ""
@@ -474,12 +474,12 @@ msgid ""
 "Package '%s' is NOT available on primary mirror %s\n"
 "Package '%s' is available on fallback mirror %s"
 msgstr ""
-"Le package '%s' n'est pas accessible sur le miroir principal%s\n"
-"Le package '%s' est accessible sur le miroir de secours %s"
+"Le paquet '%s' n'est pas accessible sur le miroir principal%s\n"
+"Le paquet '%s' est accessible sur le miroir de secours %s"
 
 #, php-format
 msgid "Package '%s' is available on primary mirror %s"
-msgstr "Le package '%s' est accessible sur le miroir principal %s"
+msgstr "Le paquet '%s' est accessible sur le miroir principal %s"
 
 #: modules/msc/includes/command_history.php:512
 msgid "next attempt"
@@ -585,7 +585,7 @@ msgstr "Actions possibles"
 
 #, php-format
 msgid "MMC failed to contact package server %s."
-msgstr "La MMC a échoué à contacter le serveur de package %s."
+msgstr "La MMC a échoué à contacter le serveur de paquets %s."
 
 #: modules/msc/includes/bundle_widgets.php:218 modules/msc/msc/packages.php:43
 msgid "Launch"
@@ -813,7 +813,7 @@ msgstr "Enlever cette machine du mode pull"
 
 #: modules/msc/infoPackage.inc.php:95
 msgid "Deploy specific package"
-msgstr "Déployer un paquetage précis"
+msgstr "Déployer un paquet précis"
 
 #: modules/msc/infoPackage.inc.php:100
 msgid "Secure control on a group of computers"
@@ -885,7 +885,7 @@ msgstr "Statut de la commande"
 
 #: modules/msc/infoPackage.inc.php:197
 msgid "Show package's details"
-msgstr "Montrer les détails pour ce package"
+msgstr "Montrer les détails pour ce paquet"
 
 #: modules/msc/infoPackage.inc.php:204
 msgid "Launch a command"
@@ -909,7 +909,7 @@ msgstr "Lancer une action rapide"
 
 #: modules/msc/infoPackage.inc.php:234 modules/msc/msc/packages.php:29
 msgid "Packages"
-msgstr "Packages"
+msgstr "Paquets"
 
 #: modules/msc/infoPackage.inc.php:239
 msgid "Ping and probe"
@@ -1006,7 +1006,7 @@ msgstr "Statut"
 
 #: modules/msc/msc/packages.php:40 modules/msc/msc/ajaxPackageFilter.php:274
 msgid "Package"
-msgstr "Package"
+msgstr "Paquet"
 
 #: modules/msc/logs/ajaxConsultLogsFilter.php:154
 msgid "Unavailable computer"
@@ -1531,7 +1531,7 @@ msgstr "Description"
 
 #: modules/msc/msc/ajaxPackageFilter.php:278
 msgid "Package size"
-msgstr "Taille du package"
+msgstr "Taille du paquet"
 
 #: modules/msc/msc/ajaxPackageFilter.php:297
 msgid "Advanced launch"
@@ -1604,83 +1604,83 @@ msgstr "erreur: cmd_id ou bundle_id doit être renseigné"
 
 #: modules/msc/msc/msctabsstatus.php:61
 msgid "<b>No</b> package installation was successful"
-msgstr "<b>Aucune</b> installation de package n'a réussi"
+msgstr "<b>Aucune</b> installation de paquet n'a réussi"
 
 #: modules/msc/msc/msctabsstatus.php:62
 msgid "<b>One</b> package installation was successful"
-msgstr "<b>Une</b> installation de packages a réussi"
+msgstr "<b>Une</b> installation de paquets a réussi"
 
 #, php-format
 msgid "<b>%s</b> packages installation were successful"
-msgstr "<b>%s</b> installations de packages ont réussi"
+msgstr "<b>%s</b> installations de paquets ont réussi"
 
 #: modules/msc/msc/msctabsstatus.php:64
 msgid "Success: %percent% (%d packages)"
-msgstr "Terminé: %percent% (%d packages)"
+msgstr "Terminé: %percent% (%d paquets)"
 
 #: modules/msc/msc/msctabsstatus.php:67
 msgid "<b>No</b> package installation is stopped"
-msgstr "<b>Aucune</b> installation de package n'est arrêtée"
+msgstr "<b>Aucune</b> installation de paquet n'est arrêtée"
 
 #: modules/msc/msc/msctabsstatus.php:68
 msgid "<b>One</b> package installation is stopped"
-msgstr "<b>Une</b> installation de packages a échoué"
+msgstr "<b>Une</b> installation de paquets a échoué"
 
 #, php-format
 msgid "<b>%s</b> packages installation are stopped"
-msgstr "<b>%s</b> installations de packages en cours"
+msgstr "<b>%s</b> installations de paquets en cours"
 
 #: modules/msc/msc/msctabsstatus.php:70
 msgid "Stopped: %percent% (%d packages)"
-msgstr "Arrêt: %percent% (%d packages)"
+msgstr "Arrêt: %percent% (%d paquets)"
 
 #: modules/msc/msc/msctabsstatus.php:73
 msgid "<b>No</b> package installation is paused"
-msgstr "<b>Aucune</b> installation de package n'est en pause"
+msgstr "<b>Aucune</b> installation de paquet n'est en pause"
 
 #: modules/msc/msc/msctabsstatus.php:74
 msgid "<b>One</b> package installation is paused"
-msgstr "<b>Une</b> installation de packages en pause"
+msgstr "<b>Une</b> installation de paquets en pause"
 
 #, php-format
 msgid "<b>%s</b> packages installation are paused"
-msgstr "<b>%s</b> installations de packages en pause"
+msgstr "<b>%s</b> installations de paquets en pause"
 
 #: modules/msc/msc/msctabsstatus.php:76
 msgid "Paused: %percent% (%d packages)"
-msgstr "En pause: %percent% (%d packages)"
+msgstr "En pause: %percent% (%d paquets)"
 
 #: modules/msc/msc/msctabsstatus.php:79
 msgid "<b>No</b> package installation is in progress"
-msgstr "<b>Aucune</b> installation de package n'est en cours"
+msgstr "<b>Aucune</b> installation de paquet n'est en cours"
 
 #: modules/msc/msc/msctabsstatus.php:80
 msgid "<b>One</b> package installation is in progress"
-msgstr "<b>Une</b> installation de packages est en cours"
+msgstr "<b>Une</b> installation de paquets est en cours"
 
 #, php-format
 msgid "<b>%s</b> packages installation are in progress"
-msgstr "<b>%s</b> installations de packages en cours"
+msgstr "<b>%s</b> installations de paquets en cours"
 
 #: modules/msc/msc/msctabsstatus.php:82
 msgid "In progress: %percent% (%d packages)"
-msgstr "En cours: %percent% (%d packages)"
+msgstr "En cours: %percent% (%d paquets)"
 
 #: modules/msc/msc/msctabsstatus.php:85
 msgid "<b>No</b> package installation failed"
-msgstr "<b>Aucune</b> installation de package a échoué"
+msgstr "<b>Aucune</b> installation de paquet a échoué"
 
 #: modules/msc/msc/msctabsstatus.php:86
 msgid "<b>One</b> package installation failed"
-msgstr "<b>Une</b> installation de packages a échoué"
+msgstr "<b>Une</b> installation de paquets a échoué"
 
 #, php-format
 msgid "<b>%s</b> packages installation failed"
-msgstr "<b>%s</b> installations de packages ont échoué"
+msgstr "<b>%s</b> installations de paquets ont échoué"
 
 #: modules/msc/msc/msctabsstatus.php:88
 msgid "Failed: %percent% (%d packages)"
-msgstr "échec: %percent% (%d packages)"
+msgstr "échec: %percent% (%d paquets)"
 
 #: modules/msc/msc/msctabsstatus.php:94
 msgid "<b>No</b> computer was successfully deployed"
@@ -1812,7 +1812,7 @@ msgstr "échec de l'envoi: %percent% (%d machines)"
 
 #: modules/msc/msc/msctabsstatus.php:148
 msgid "Upload Failed: %percent% (%d packages)"
-msgstr "échec de l'envoi: %percent% (%d packages)"
+msgstr "échec de l'envoi: %percent% (%d paquets)"
 
 #: modules/msc/msc/msctabsstatus.php:150
 msgid "Execution Failed: %percent% (%d computers)"
@@ -1820,7 +1820,7 @@ msgstr "échec de l'exécution: %percent% (%d machines)"
 
 #: modules/msc/msc/msctabsstatus.php:151
 msgid "Execution Failed: %percent% (%d packages)"
-msgstr "échec de l'exécution: %percent% (%d packages)"
+msgstr "échec de l'exécution: %percent% (%d paquets)"
 
 #: modules/msc/msc/msctabsstatus.php:153
 msgid "Delete Failed: %percent% (%d computers)"
@@ -1828,7 +1828,7 @@ msgstr "échec de la suppression: %percent% (%d machines)"
 
 #: modules/msc/msc/msctabsstatus.php:154
 msgid "Delete Failed: %percent% (%d packages)"
-msgstr "échec de la suppression: %percent% (%d packages)"
+msgstr "échec de la suppression: %percent% (%d paquets)"
 
 #: modules/msc/msc/msctabsstatus.php:155
 msgid "failed during inventory"
@@ -1840,7 +1840,7 @@ msgstr "échec de l'inventaire: %percent% (%d machines)"
 
 #: modules/msc/msc/msctabsstatus.php:157
 msgid "Inventory Failed: %percent% (%d packages)"
-msgstr "échec de l'inventaire: %percent% (%d packages)"
+msgstr "échec de l'inventaire: %percent% (%d paquets)"
 
 #: modules/msc/msc/msctabsstatus.php:158
 msgid "out of the valid period of execution"
@@ -1852,7 +1852,7 @@ msgstr "Délai dépassé: %percent% (%d machines)"
 
 #: modules/msc/msc/msctabsstatus.php:160
 msgid "Over-timed: %percent% (%d packages)"
-msgstr "Délai dépassé: %percent% (%d packages)"
+msgstr "Délai dépassé: %percent% (%d paquets)"
 
 #: modules/msc/msc/msctabsstatus.php:161
 msgid "failed during awake"
@@ -1864,7 +1864,7 @@ msgstr "échec du réveil: %percent% (%d machines)"
 
 #: modules/msc/msc/msctabsstatus.php:163
 msgid "Awake Failed: %percent% (%d packages)"
-msgstr "échec du réveil: %percent% (%d packages)"
+msgstr "échec du réveil: %percent% (%d paquets)"
 
 #: modules/msc/msc/msctabsstatus.php:164
 msgid "failed during reboot"
@@ -1876,7 +1876,7 @@ msgstr "échec du redémarrage: %percent% (%d machines)"
 
 #: modules/msc/msc/msctabsstatus.php:166
 msgid "Reboot Failed: %percent% (%d packages)"
-msgstr "échec du redémarrage: %percent% (%d packages)"
+msgstr "échec du redémarrage: %percent% (%d paquets)"
 
 #: modules/msc/msc/msctabsstatus.php:167
 msgid "failed during halt"
@@ -1888,7 +1888,7 @@ msgstr "échec de l'extinction: %percent% (%d machines)"
 
 #: modules/msc/msc/msctabsstatus.php:169
 msgid "Halt Failed: %percent% (%d packages)"
-msgstr "échec de l'extinction: %percent% (%d packages)"
+msgstr "échec de l'extinction: %percent% (%d paquets)"
 
 #: modules/msc/msc/msctabsstatus.php:277
 msgid "One"
@@ -1940,11 +1940,11 @@ msgstr "Taille"
 
 #, php-format
 msgid "These packages can be installed on computer \"%s\""
-msgstr "Les packages suivants peuvent être installés sur le client \"%s\""
+msgstr "Les paquets suivants peuvent être installés sur le client \"%s\""
 
 #, php-format
 msgid "These packages can be installed on group \"%s\""
-msgstr "Les packages suivants peuvent être installés sur le groupe \"%s\""
+msgstr "Les paquets suivants peuvent être installés sur le groupe \"%s\""
 
 #, php-format
 msgid "Single advanced launch : action \"%s\" on \"%s\""
@@ -2067,10 +2067,18 @@ msgid "Enable"
 msgstr "Activer"
 
 #: modules/msc/msc/launch.php
-msgid "Hide Windows Updates"
-msgstr "Masquer les MAJ Windows"
+msgid "Hide update packages"
+msgstr "Masquer les paquets de mise à jour"
 
 #: modules/msc/msc/start_command.php
 #: modules/msc/includes/launch_functions.php
 msgid "No target machine: the deployment was not launched."
 msgstr "Aucune machine cible : le déploiement n'a pas été lancé."
+
+#: modules/msc/msc/ajaxPackageFilter.php
+msgid "No package"
+msgstr "Aucun paquet"
+
+#: modules/msc/msc/ajaxPackageFilter.php
+msgid "No package matches the search"
+msgstr "Aucun paquet ne correspond à la recherche"

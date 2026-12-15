@@ -1131,6 +1131,17 @@ td.file {
   display: block;
 }
 
+/* Bulk select bar (BulkSelectBar component): shown as a flex row by its script */
+.bulk-select-bar {
+  display: none;
+  padding: 8px 12px;
+  margin-top: 5px;
+  background: #f5f5f5;
+  border-radius: 4px;
+  align-items: center;
+  gap: 10px;
+}
+
 /* Bulk checkbox: when visible, first cell becomes flex row */
 .listinfos td.bulk-active {
   display: flex !important;
@@ -2333,17 +2344,21 @@ td img[src*="img/other/"],
   border-style: solid;
 }
 
+/* Checkbox of a search bar and its label: the bar is a flex row that
+   centres them; vertical-align covers a bar that would not be one. */
 .form-checkbox-inline {
-  top: 2px;
-  left: 5px;
   position: relative;
-  float: left;
+  left: 5px;
+  flex: none;
+  align-self: center;
+  vertical-align: middle;
 }
 
 .form-checkbox-label {
   padding: 7px 15px;
-  position: relative;
-  float: left;
+  flex: none;
+  align-self: center;
+  vertical-align: middle;
 }
 
 /* ---------------------------------------- */
@@ -2545,6 +2560,66 @@ td img[src*="img/other/"],
 }
 
 /* ---------------------------------------- */
+/* Full Page Box (FullPageBox component)    */
+/* ---------------------------------------- */
+
+.full-page-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  margin-left: -80px;
+}
+
+.full-page-box .empty-state-box {
+  max-width: 700px;
+  margin: 0;
+  text-align: left;
+  padding: 40px 48px;
+}
+
+.full-page-box .empty-state-box-title {
+  text-align: center;
+  font-size: 18px;
+  margin-bottom: 24px;
+}
+
+.full-page-box .empty-state-box-description {
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+.full-page-box p {
+  margin-bottom: 16px;
+}
+
+.full-page-box p.full-page-box-list-intro {
+  margin-bottom: 10px;
+}
+
+.full-page-box ul {
+  margin: 0 0 20px 10px;
+  padding-left: 16px;
+}
+
+.full-page-box li {
+  margin-bottom: 6px;
+}
+
+.full-page-box p.full-page-box-contact {
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-bg-gray);
+}
+
+.full-page-box-contact a,
+.full-page-box-contact a:visited,
+.full-page-box-contact a:hover {
+  color: #3c8dbc;
+  font-weight: 600;
+}
+
+/* ---------------------------------------- */
 /* Stat Cards                               */
 /* ---------------------------------------- */
 
@@ -2641,6 +2716,58 @@ a.stat-card {
   font-size: 0.55em;
   font-weight: normal;
   color: var(--color-text-light);
+}
+
+/* ---------------------------------------- */
+/* OS Icon (OsIcon component)               */
+/* ---------------------------------------- */
+
+.os-icon {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  margin: 0 3px;
+  opacity: .7;
+}
+
+/* Icon inside a sentence. The drawing fills 70% of its box: 1.3em gives
+   a glyph of about 0.9em, centred at half the height of capitals and
+   digits; the negative margin takes back most of the empty border. */
+.os-icon.os-icon-inline {
+  width: 1.3em;
+  height: 1.3em;
+  vertical-align: -0.29em;
+  margin: 0 -0.1em;
+}
+
+/* ---------------------------------------- */
+/* Version Pill (VersionPill component)     */
+/* ---------------------------------------- */
+
+.version-pill {
+  background: #e9ecef;
+  border: 1px solid var(--color-border-light);
+  padding: 1px 7px;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+/* ---------------------------------------- */
+/* Package name and description in lists    */
+/* (PackageName, PackageDescription)        */
+/* ---------------------------------------- */
+
+/* The 25px icon is centred on the text of the row (4.5px above the
+   baseline in a list cell) so that the name stays level with the other
+   cells; the vertical margin keeps the row 28px high. */
+.package-name-icon {
+  vertical-align: -8px;
+  margin: 0.5px 0 2.5px;
+}
+
+.package-description {
+  line-height: 1.4;
 }
 
 /* ---------------------------------------- */

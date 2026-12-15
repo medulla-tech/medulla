@@ -1081,11 +1081,11 @@ msgstr "Génération du menu de démarrage pour le groupe d'imaging %s"
 
 #, php-format
 msgid "Boot menu generation Success for Package Server on location %s"
-msgstr "Menu de démarrage généré avec succès sur le package server sur le site %s"
+msgstr "Menu de démarrage généré avec succès sur le serveur de paquets sur le site %s"
 
 #, php-format
 msgid "Boot menu generation failed for package server on location %s [%s]"
-msgstr "La génération du menu de démarrage a échoué pour le serveur de package sur site %s [%s]"
+msgstr "La génération du menu de démarrage a échoué pour le serveur de paquets sur site %s [%s]"
 
 #: modules/imaging/manage/ajaxAddProfilescript.php:80
 msgid "Not selected"
@@ -1301,7 +1301,7 @@ msgstr "La génération du menu de démarrage de l'ordinateur %s a échoué"
 
 #, php-format
 msgid "Boot menu generation failed for package server: %s"
-msgstr "La génération du menu de démarrage sur le package server a échoué : %s"
+msgstr "La génération du menu de démarrage sur le serveur de paquets a échoué : %s"
 
 #: modules/imaging/manage/service_show_used.php:163
 msgid "Show all targets that use that image in their boot menu"
@@ -2577,7 +2577,7 @@ msgstr "Le service <strong>%s</strong> a été supprimé du menu de démarrage p
 
 #, php-format
 msgid "Boot menu generation failed for package server: %s<br /><br />Check /var/log/mmc/pulse2-package-server.log"
-msgstr "La génération du menu de démarrage sur le package server %s a échoué.<br /><br />Vérifiez /var/log/mmc/pulse2-package-server.log"
+msgstr "La génération du menu de démarrage sur le serveur de paquets %s a échoué.<br /><br />Vérifiez /var/log/mmc/pulse2-package-server.log"
 
 #, php-format
 msgid "Remove this boot service from imaging server %s"
@@ -2769,7 +2769,7 @@ msgstr "<b>%s</b> a déjà été converti en service de démarrage"
 
 #, php-format
 msgid "Link between package server <strong>%s</strong> and the entity <strong>%s</strong> succeeded."
-msgstr "Le lien entre le package <strong>%s</strong> et l'entité <strong>%s</strong> effectué"
+msgstr "Le lien entre le serveur de paquets <strong>%s</strong> et l'entité <strong>%s</strong> a été effectué"
 
 #, php-format
 msgid "Do you really want to link the Imaging Server '<b>%s</b>' to the entity '<b>%s</b>'"
