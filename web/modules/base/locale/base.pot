@@ -81,6 +81,19 @@ msgid ""
 "password. Both fields are case sensitive."
 msgstr ""
 
+#: index.php
+msgid "Unable to log in at the moment. Please contact your administrator."
+msgstr ""
+
+#: index.php
+msgid "or"
+msgstr ""
+
+#: index.php
+#, php-format
+msgid "Sign in with %s"
+msgstr ""
+
 #: index.php:174
 msgid ""
 "You have been logged out because the session between the MMC web interface "

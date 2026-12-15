@@ -38,8 +38,13 @@ if (isset($_SESSION['sessiontimeout']) || isset($_SESSION['expire'])) {
     session_destroy();
 }
 
-if (isset($_POST['lang']))      $_SESSION['lang'] = $_POST['lang'];
-elseif (isset($_GET['lang']))   $_SESSION['lang'] = $_GET['lang'];
+// Only a locale shipped with the interface may be requested
+$reqLang = $_POST['lang'] ?? $_GET['lang'] ?? null;
+$reqLangValid = is_string($reqLang) && ($reqLang === 'C'
+    || (preg_match('/^[A-Za-z_]+$/', $reqLang) && is_file(__DIR__ . "/modules/base/locale/$reqLang/LC_MESSAGES/base.mo")));
+if ($reqLangValid) {
+    $_SESSION['lang'] = $reqLang;
+}
 
 require_once "includes/utils.inc.php";
 require_once "includes/config.inc.php";
@@ -51,6 +56,18 @@ require_once "includes/PageGenerator.php";
 global $conf;
 $error = "";
 $login = "";
+$safe = function ($value) {
+    return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+};
+
+$servLabelList = array();
+$servDescList = array();
+foreach ($conf as $key => $value) {
+    if (strstr((string)$key, "server_")) {
+        $servDescList[] = $conf[$key]["description"];
+        $servLabelList[] = (string)$key;
+    }
+}
 
 // Organisation (o)
 if (array_key_exists('o', $_GET)) {
@@ -164,13 +181,13 @@ if (isset($_POST["bConnect"]) || isset($_POST["bMagicLink"])) {
     $_SESSION["connection_serveur_web_local"]   = date('Y-m-d H:i:s');
     $_SESSION["ip_addr"]                        = $_SERVER["REMOTE_ADDR"];
 
-    $srvKey = $_POST["server"] ?? '';
-    if (isset($conf[$srvKey])) {
+    $srvKey = is_string($_POST["server"] ?? null) ? $_POST["server"] : '';
+    if (in_array($srvKey, $servLabelList, true)) {
         $_SESSION["XMLRPC_agent"]               = parse_url($conf[$srvKey]["url"]);
         $_SESSION["agent"]                      = $srvKey;
         $_SESSION["XMLRPC_server_description"]  = $conf[$srvKey]["description"];
     } else {
-        $error = sprintf(_("The server %s does not exist"), $srvKey);
+        $error = sprintf(_("The server %s does not exist"), $safe($srvKey));
     }
 
     $_SESSION['o'] = $client;
@@ -202,9 +219,28 @@ if (isset($_POST["bConnect"]) || isset($_POST["bMagicLink"])) {
             }
         }
     }
+
+    // A failed attempt is shown after a redirect, so that reloading the page
+    // does not send the form again.
+    $_SESSION['login_flash'] = array('error' => $error, 'login' => $login);
+    if ($reqLangValid) {
+        $_SESSION['lang'] = $reqLang;
+    }
+    $back = "index.php";
+    if (safeCount($servLabelList) > 1 && in_array($srvKey, $servLabelList, true)) {
+        $back .= "?server=" . rawurlencode($srvKey);
+    }
+    header("Location: " . $back);
+    exit;
 }
 
-if (!empty($_GET["error"])) {
+if (isset($_SESSION['login_flash']) && is_array($_SESSION['login_flash'])) {
+    $error = (string)($_SESSION['login_flash']['error'] ?? '');
+    $login = (string)($_SESSION['login_flash']['login'] ?? '');
+    unset($_SESSION['login_flash']);
+}
+
+if (!empty($_GET["error"]) && is_string($_GET["error"])) {
     $error = htmlspecialchars(urldecode($_GET["error"]), ENT_QUOTES, 'UTF-8') . "<br/>" . $error;
 }
 if (isset($_GET["agentsessionexpired"])) {
@@ -213,58 +249,89 @@ if (isset($_GET["agentsessionexpired"])) {
 if (isset($_GET["sessionexpired"])) {
     $error = _("Your session has expired due to inactivity. Please log in again.");
 }
+// Display flag only: the message is good news, not an error
+$alertSuccess = false;
 if (isset($_GET["signout"])) {
     $error = _("You have been successfully logged out.");
+    $alertSuccess = true;
     $_SESSION = array();
     session_destroy();
 }
 if (isset($_GET["update"])) {
     if ($_GET["update"] === "success") {
         $error = _("Update successful. Please reconnect.");
+        $alertSuccess = true;
     } elseif ($_GET["update"] === "fail") {
         $error = _("Error updating. You have been disconnected for security reasons.");
+        $alertSuccess = false;
     }
     $_SESSION = array();
     session_destroy();
 }
+
+// Language of the rendered texts, for the lang attribute of the page
+$htmlLang = defined('LC_MESSAGES') ? str_replace('_', '-', (string)strtok((string)setlocale(LC_MESSAGES, 0), '.@')) : '';
+if (in_array($htmlLang, array('', 'C', 'POSIX'), true)) {
+    $htmlLang = 'en';
+}
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="<?= $safe($htmlLang) ?>">
 
 <head>
     <title>Medulla / Management Console</title>
-    <link href="graph/css/login.css" rel="stylesheet" media="screen" type="text/css" />
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="graph/css/login.css" rel="stylesheet" media="screen" type="text/css" />
     <link rel="icon" href="img/common/favicon.ico" />
     <script src="jsframework/lib/jquery-3.2.1.min.js" type="text/javascript"></script>
     <script src="jsframework/lib/jquery-ui-1.12.1/jquery-ui.min.js" type="text/javascript"></script>
 </head>
 
-<body onload="jQuery('#username').focus()">
+<body>
 
-    <div id="loginBox">
+    <main id="loginBox">
+        <div id="header">
+            <img src="img/logo/medulla.svg" alt="Medulla" />
+        </div>
         <div id="interface">
-            <div id="header">
-                <img src="img/logo/medulla.svg" alt="Medulla" />
-            </div>
             <div id="content">
 
                 <?php
-                if (isset($_SESSION['notify']) && safeCount($_SESSION['notify']) > 0) {
+                // Notifications are never printed as HTML here: plain text in a
+                // standard alert box is shown escaped, anything else (XML-RPC
+                // error box, traceback) becomes one generic line.
+                $notices = array();
+                $technical = false;
+                if (isset($_SESSION['notify']) && is_array($_SESSION['notify'])) {
                     foreach ($_SESSION['notify'] as $n) {
                         $n = unserialize($n);
-                        foreach ($n->strings as $s) {
-                            if ($error) {
-                                $error .= '<br/>';
+                        if (!($n instanceof NotifyWidget)) {
+                            continue;
+                        }
+                        foreach ((array)$n->strings as $s) {
+                            if (is_string($s) && preg_match('#^<div class="alert[a-z -]*">([^<]+)</div>$#', $s, $m) && trim($m[1]) !== '') {
+                                $notices[] = htmlspecialchars(trim($m[1]), ENT_QUOTES, 'UTF-8', false);
+                            } else {
+                                $technical = true;
                             }
                         }
-                        $error .= $s;
                         $n->flush();
                     }
                 }
-                if ($error) {
-                    echo '<div id="alert">' . stripslashes($error) . '</div>';
+                unset($_SESSION['notify']);
+                if ($technical) {
+                    $notices[] = $safe(_("Unable to log in at the moment. Please contact your administrator."));
+                }
+                foreach (array_unique($notices) as $notice) {
+                    $error .= ($error ? '<br/>' : '') . $notice;
+                }
+                $alertSuccess = $alertSuccess && !$notices;
+                if ($error && $alertSuccess) {
+                    echo '<div id="alert" class="is-success" role="status">' . stripslashes($error) . '</div>';
+                } elseif ($error) {
+                    echo '<div id="alert" role="alert">' . stripslashes($error) . '</div>';
                 }
                 ?>
                 <div id="login">
@@ -277,40 +344,38 @@ if (isset($_GET["update"])) {
                         <input type="hidden" id="connection_utc" name="connection_utc">
                         <?php
 
-                        $servLabelList = array();
-                        $servDescList = array();
-                        foreach ($conf as $key => $value) {
-                            if (strstr($key, "server_")) {
-                                $servDescList[] = $conf[$key]["description"];
-                                $servLabelList[] = $key;
-                            }
-                        }
-                        $servList = new SelectItem("server", "changeServerLang");
-                        $servList->setElements($servDescList);
-                        $servList->setElementsVal($servLabelList);
-                        if (isset($_GET['server'])) {
-                            $servList->setSelected($_GET['server']);
+                        $reqServer = $_GET['server'] ?? null;
+                        if (is_string($reqServer) && in_array($reqServer, $servLabelList, true)) {
+                            $selectedServer = $reqServer;
                         } else {
-                            $servList->setSelected($servLabelList[0]);
+                            $selectedServer = $servLabelList[0] ?? '';
                         }
+                        // SelectItem escapes neither values nor labels
+                        $servList = new SelectItem("server", "changeServerLang");
+                        $servList->setElements(array_map(function ($desc) {
+                            return htmlspecialchars((string)$desc, ENT_QUOTES, 'UTF-8', false);
+                        }, $servDescList));
+                        $servList->setElementsVal(array_map($safe, $servLabelList));
+                        $servList->setSelected($safe($selectedServer));
 
                         $langLabelList = array();
                         $langDescList = array();
                         $languages = list_system_locales(realpath("modules/base/locale/"));
                         $langDesc = getArrLocale();
                         foreach ($languages as $value) {
-                            if ($langDesc[$value]) {
+                            if (!empty($langDesc[$value])) {
                                 $langDescList[] = $langDesc[$value];
                             } else {
-                                $langDescList[] = $value;
+                                $langDescList[] = $safe($value);
                             }
-                            $langLabelList[] = $value;
+                            $langLabelList[] = $safe($value);
                         }
                         $langList = new SelectItem("lang", "changeServerLang");
                         $langList->setElements($langDescList);
                         $langList->setElementsVal($langLabelList);
 
-                        if (!isset($_GET['lang'])) {
+                        $reqLang = $_GET['lang'] ?? null;
+                        if (!is_string($reqLang) || !in_array($reqLang, $languages, true)) {
                             // Get browser lang
                             $acceptLanguageHeader = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '';
                             $lang_1 = substr($acceptLanguageHeader, 0, 2);
@@ -333,56 +398,44 @@ if (isset($_GET["update"])) {
                             }
                         }
 
-                        if (isset($_SESSION['lang'])) {
-                            $langList->setSelected($_SESSION['lang']);
+                        if (isset($_SESSION['lang']) && in_array($_SESSION['lang'], $languages, true)) {
+                            $selectedLang = $_SESSION['lang'];
                         } else {
-                            $langList->setSelected($langDescList[0]);
+                            $selectedLang = html_entity_decode((string)($langDescList[0] ?? ''), ENT_QUOTES, 'UTF-8');
                         }
-
-                        if ($conf[$servList->selected]['forgotPassword']) {
-                        ?>
-                            <p><a href="forgotpassword.php?server=<?= $servList->selected ?>&lang=<?= $langList->selected ?>"><?= _("Forgot password ?") ?></a></p>
-                        <?php
-                        }
+                        $langList->setSelected($safe($selectedLang));
 
                         if (safeCount($servDescList) == 1) {
-                            printf('<input type="hidden" id="server" name="server" value="%s" />', $servLabelList[0]);
+                            printf('<input type="hidden" id="server" name="server" value="%s" />', $safe($servLabelList[0]));
                         } else {
                         ?>
                             <div class="control-group">
                                 <label class="control-label" for="server"><?php echo  _("Server"); ?></label>
-                                <div class="controls">
+                                <div class="controls select-control">
                                     <?php $servList->display(); ?>
                                 </div>
                             </div>
                         <?php } ?>
                         <div class="control-group">
-                            <label class="control-label" for="lang"><?php echo  _("Language"); ?></label>
-                            <div class="controls">
-                                <?= $langList->display() ?>
-                            </div>
-                        </div>
-                        <div class="control-group">
                             <label class="control-label" for="username"><?php echo  _("Login"); ?></label>
                             <div class="controls">
-                                <input name="username" type="text" class="input-small" id="username" value="<?= htmlspecialchars($login, ENT_QUOTES, 'UTF-8') ?>" />
+                                <input name="username" type="text" class="input-small" id="username" value="<?= htmlspecialchars($login, ENT_QUOTES, 'UTF-8') ?>" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus />
                             </div>
                         </div>
                         <?php if (!$conf['global']['magic_link']): ?>
                         <div class="control-group">
                             <label class="control-label" for="password"><?= _("Password"); ?></label>
                             <div class="controls">
-                                <input name="password" type="password" class="input-small" id="password" value="" />
+                                <input name="password" type="password" class="input-small" id="password" value="" autocomplete="current-password" />
                             </div>
                         </div>
                         <?php endif; ?>
                         <script type="text/javascript">
                             function changeServerLang() {
-                                window.location = "index.php?server=" + jQuery('#server').val() + "&lang=" + jQuery('#lang').val();
+                                window.location = "index.php?server=" + encodeURIComponent(jQuery('#server').val()) + "&lang=" + encodeURIComponent(jQuery('#lang').val());
                             }
                         </script>
-                        <div class="control-group">
-                            <label class="control-label"></label>
+                        <div class="control-group login-submit">
                             <div class="controls">
                                 <?php if ($conf['global']['magic_link']): ?>
                                     <input name="bMagicLink" type="submit" class="btn btn-primary" id="magic_link_button" value="<?= _("Send Magic Link"); ?>" />
@@ -405,8 +458,8 @@ if (isset($_GET["update"])) {
                                     $logoUrl = htmlspecialchars($row['logo_url'] ?: './img/login/oidc.png', ENT_QUOTES, 'UTF-8');
                                 ?>
                                     <button class="login-btn provider-btn" type="submit" name="selectedProvider" value="<?= $providerSafe ?>">
-                                        <img src="<?= $logoUrl ?>" alt="<?= $providerSafe ?> Logo">
-                                        <?= sprintf(_("Sign in with %s"), $providerSafe) ?>
+                                        <img src="<?= $logoUrl ?>" alt="">
+                                        <span><?= sprintf(_("Sign in with %s"), $providerSafe) ?></span>
                                     </button>
                                 <?php endforeach; ?>
 
@@ -418,14 +471,15 @@ if (isset($_GET["update"])) {
                 </div> <!-- login -->
             </div> <!-- content -->
         </div> <!-- interface -->
-        <div id="footer">
-            <div id="footerLeft">
-                <div id="footerRight">
-                </div>
-            </div>
-        </div>
 
-    </div>
+        <!-- Posted with loginForm through its form attribute -->
+        <div class="login-lang">
+            <label for="lang"><?= _("Language") ?></label>
+            <select class="mmc-select" name="lang" id="lang" form="loginForm" onchange="changeServerLang(); return false;">
+                <?php $langList->displayContent(); ?>
+            </select>
+        </div>
+    </main>
     <?php
     if (isCommunityVersion() && is_file("license.php")) {
         require("license.php");
@@ -433,12 +487,24 @@ if (isset($_GET["update"])) {
     if ($conf["global"]["demo"]) {
         require("demobanner.php");
     }
-    if ($error) {
+    if ($error && !$alertSuccess) {
         print '<script type="text/javascript">$("#alert").effect("shake");</script>';
     }
     ?>
 
     <script type="text/javascript">
+        // One-time messages leave the address: a reload shows a clean page
+        (function() {
+            if (!window.history.replaceState || typeof URL !== 'function') {
+                return;
+            }
+            var url = new URL(window.location.href);
+            ['signout', 'sessionexpired', 'agentsessionexpired', 'update', 'error'].forEach(function(name) {
+                url.searchParams.delete(name);
+            });
+            window.history.replaceState(null, '', url.pathname + url.search);
+        })();
+
         function NOW(offset) {
 
             var date = new Date();
