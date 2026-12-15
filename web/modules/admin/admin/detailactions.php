@@ -56,6 +56,7 @@ if(isset($_GET['jid']))
   echo '</select>';
   echo '<input type="hidden" name="jid" value="'.htmlspecialchars($jid).'"/>';
   echo '<input type="hidden" name="launch_relay_qa" value="'.htmlspecialchars($jid).'"/>';
+  echo '<input type="hidden" name="auth_token" value="'.htmlspecialchars($_SESSION['auth_token'] ?? '', ENT_QUOTES, 'UTF-8').'"/>';
   echo '<input class="btnPrimary" type="submit" value="'._T("Send custom command", "xmppmaster").'">';
   echo '</div>';
   echo '</form>';
