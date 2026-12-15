@@ -955,3 +955,13 @@ msgstr "Algunos grupos no se han podido eliminar:"
 #: modules/dyngroup/dyngroup/ajaxListGroups.php
 msgid "Upgrade this group"
 msgstr "Actualizar la versión de este grupo"
+
+#: includes/UIComponents.php
+#, php-format
+msgid "Deleting: %d of %d"
+msgstr "Eliminación en curso: %d de %d"
+
+#: includes/UIComponents.php
+#, php-format
+msgid "%d of %d deleted."
+msgstr "%d de %d eliminado(s)."

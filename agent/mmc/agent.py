@@ -1389,10 +1389,10 @@ class MmcServer(XMLRPC, object):
             if isinstance(obj, PluginConfig):
                 try:
                     with open(obj.conffile, "r") as fid:
-                        obj.readfp(fid, obj.conffile)
+                        obj.read_file(fid, obj.conffile)
                     if os.path.isfile(obj.conffile + ".local"):
                         with open(obj.conffile + ".local", "r") as fid:
-                            obj.readfp(fid, obj.conffile + ".local")
+                            obj.read_file(fid, obj.conffile + ".local")
                     obj.readConf()
                 except Exception as e:
                     logger.error(f"Erreur lors du rechargement du fichier {obj.conffile}")
@@ -2270,7 +2270,9 @@ class PluginManager(Singleton):
             # Set base plugin as the first plugin to load
             plugins.remove("base")
             plugins.insert(0, "base")
-            plugins.insert(1, "admin")
+            if "admin" in plugins:
+                plugins.remove("admin")
+                plugins.insert(1, "admin")
 
         # Put pulse2 plugins as the last to be imported, else we may get a mix
         # up with pulse2 module available in the main python path

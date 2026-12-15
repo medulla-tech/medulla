@@ -3513,3 +3513,7 @@ msgstr ""
 #: modules/reflex/includes/html.inc.php
 msgid "Command read from %s."
 msgstr ""
+
+#: modules/reflex/includes/html.inc.php
+msgid "Machine removed"
+msgstr ""

@@ -20,8 +20,11 @@
  * along with MMC.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-$start = (isset($_GET['start'])) ? htmlentities($_GET['start']) : 0;
-$maxperpage = (isset($_GET['maxperpage'])) ? htmlentities($_GET['maxperpage']) : 0;
+$start = isset($_GET['start']) ? max(0, (int)$_GET['start']) : 0;
+$maxperpage = isset($_GET['maxperpage']) ? (int)$_GET['maxperpage'] : 0;
+if ($maxperpage <= 0) {
+    $maxperpage = (int)$conf["global"]["maxperpage"];
+}
 $filter = (isset($_GET['filter'])) ? htmlentities($_GET['filter']) : "";
 $rules = xmlrpc_get_relays_for_rule($_GET['id'], $start, $maxperpage, $filter);
 $total = $rules['total'];
@@ -85,7 +88,15 @@ jQuery(".clickable").on("click", function(){
   pushSearch();
 });
 
-jQuery(".up:first").hide();
-jQuery(".down:last").hide();
-jQuery(".up:last").css("margin-right", "35px");
+var relaysStart = <?php echo (int)$start; ?>;
+var relaysShown = <?php echo (int)count($rules['datas']['hostname']); ?>;
+var relaysTotal = <?php echo (int)$total; ?>;
+
+if(relaysStart == 0){
+  jQuery(".up:first").hide();
+}
+if(relaysStart + relaysShown >= relaysTotal){
+  jQuery(".down:last").hide();
+  jQuery(".up:last").css("margin-right", "35px");
+}
 </script>

@@ -755,23 +755,6 @@ msgstr "Consola"
 msgid "Select a machine"
 msgstr "Seleccione una máquina"
 
-#: modules/xmppmaster/xmppmaster/consolexmpp.php:107
-msgid "Shell command"
-msgstr "Comando shell"
-
-#: modules/xmppmaster/xmppmaster/consolexmpp.php:111
-#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php:131
-msgid "Press return key to start your command"
-msgstr "Pulse la tecla de retorno para iniciar su comando"
-
-#: modules/xmppmaster/xmppmaster/consolexmpp.php:125
-msgid "Command result : "
-msgstr "Resultado del comando : "
-
-#: modules/xmppmaster/xmppmaster/consolexmpp.php:129
-msgid "Error Code :"
-msgstr "Código de error :"
-
 #: modules/xmppmaster/xmppmaster/auditdeploy.php:33
 #: modules/xmppmaster/xmppmaster/localSidebarxmpp.php:28
 msgid "All users tasks"
@@ -1720,7 +1703,7 @@ msgstr "Wake on LAN"
 
 #: modules/xmppmaster/xmppmaster/localSidebar.php:34
 msgid "List of Uninventoried Machines"
-msgstr "Lista de máquinas sin inventariar"
+msgstr "Todos los equipos sin inventariar"
 
 #: modules/xmppmaster/xmppmaster/localSidebar.php:42
 #: modules/xmppmaster/infoPackage.inc.php:415
@@ -2450,3 +2433,160 @@ msgstr "Solicitud de inventario <strong>enviada</strong> para el grupo [%s] (%d 
 
 msgid "Choose a command"
 msgstr "Elegir un comando"
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "Timeout (seconds)"
+msgstr "Tiempo de espera (segundos)"
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "Time limit"
+msgstr "Espera"
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "Run"
+msgstr "Ejecutar"
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "Command running..."
+msgstr "Comando en curso…"
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+#, php-format
+msgid "Return code: %s"
+msgstr "Código de retorno: %s"
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "No output"
+msgstr "Sin salida"
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "No response from the machine."
+msgstr "Sin respuesta del equipo."
+
+#: modules/glpi/infoPackage.inc.php
+msgid "Delete selected machines"
+msgstr "Eliminar los equipos seleccionados"
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Delete selection"
+msgstr "Eliminar la selección"
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Selection mode"
+msgstr "Modo selección"
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Delete this machine?"
+msgstr "¿Eliminar este equipo?"
+
+#: modules/xmppmaster/includes/html.inc.php
+#, php-format
+msgid "Delete %d machines?"
+msgstr "¿Eliminar %d equipos?"
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Delete"
+msgstr "Eliminar"
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Deletion report:"
+msgstr "Informe de la eliminación:"
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "An error occurred while deleting the machines."
+msgstr "Se produjo un error al eliminar los equipos."
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Close"
+msgstr "Cerrar"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "invalid reference"
+msgstr "referencia no válida"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "not found"
+msgstr "no encontrado"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "outside your entities"
+msgstr "fuera de sus entidades"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "relay server, not deleted"
+msgstr "relé, no eliminado"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "inventoried in the meantime, not deleted"
+msgstr "inventariado entretanto, no eliminado"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "deletion refused by GLPI, nothing was deleted"
+msgstr "eliminación rechazada por GLPI, no se eliminó nada"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "deleted from Medulla, still present in GLPI"
+msgstr "eliminado de Medulla, sigue presente en GLPI"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "deleted, cleanup incomplete"
+msgstr "eliminado, limpieza incompleta"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+#, php-format
+msgid "deleted, cleanup incomplete (%s)"
+msgstr "eliminado, limpieza incompleta (%s)"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "deletion not confirmed"
+msgstr "eliminación no confirmada"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "No machine was selected."
+msgstr "Ningún equipo seleccionado."
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "The deletion request returned no report."
+msgstr "La solicitud de eliminación no devolvió ningún informe."
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+#, php-format
+msgid "%s: %s"
+msgstr "%s: %s"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+#, php-format
+msgid "%d machine(s) deleted"
+msgstr "%d equipo(s) eliminado(s)"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+#, php-format
+msgid "%d machine(s) fully deleted out of %d."
+msgstr "%d equipo(s) eliminado(s) por completo de %d."
+
+#: modules/glpi/infoPackage.inc.php
+msgid "Delete selected uninventoried machines"
+msgstr "Eliminar los equipos no inventariados seleccionados"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "not allowed"
+msgstr "no autorizado"
+
+#: modules/xmppmaster/includes/html.inc.php
+#, php-format
+msgid "Deleting: %d of %d"
+msgstr "Eliminación en curso: %d de %d"
+
+#: modules/base/computers/delete.php
+msgid "This machine is not inventoried: it is deleted from the list of uninventoried machines."
+msgstr "Este equipo no está inventariado: se elimina desde la lista de equipos no inventariados."
+
+#: modules/base/computers/delete.php
+#, php-format
+msgid "Delete %s?"
+msgstr "¿Eliminar %s?"
+

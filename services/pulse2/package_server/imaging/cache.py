@@ -79,7 +79,7 @@ class UUIDCache(pulse2.utils.Singleton):
         try:
             self.log.info("Reading my UUID Cache File %s" % (self.cachePath))
             fp = open(self.cachePath, "r")
-            self.config.readfp(fp)
+            self.config.read_file(fp)
             fp.close()
         except Exception as e:
             self.log.warn("Can't read my UUID Cache File %s : %s" % (self.cachePath, e))

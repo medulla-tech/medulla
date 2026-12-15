@@ -32,7 +32,7 @@ except ImportError:  # pragma: no cover - depends on the installed packages
     unpad = None
     CRYPTO_AVAILABLE = False
 
-from sqlalchemy import create_engine, MetaData, text
+from sqlalchemy import create_engine, MetaData, bindparam, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from mmc.database.database_helper import DatabaseHelper
@@ -212,6 +212,7 @@ TARGET_STATE_DELETED = 'deleted'
 ALERT_RESOLVED_BY_EXCLUSION = "probe_excluded"
 ALERT_RESOLVED_BY_UNASSIGN = "probe_unassigned"
 ALERT_RESOLVED_BY_SCOPE = "probe_out_of_scope"
+ALERT_RESOLVED_BY_MACHINE_REMOVAL = "machine_removed"
 # Spelled as the substitute spells it when its sweep finds an alert whose
 # condition no longer exists: the same event closed by another path.
 ALERT_RESOLVED_BY_CONDITION_REMOVED = "condition_removed"
@@ -5349,6 +5350,44 @@ class ReflexDatabase(DatabaseHelper):
             return refused(REFUSAL_MISSING,
                            "This machine is not excepted from this probe")
         return True
+
+    @DatabaseHelper._sessionm
+    def forget_machines(self, session, jidusers):
+        """Forget machines removed from the estate: their exceptions, their
+        own placements and their distributed configuration; their standing
+        alerts are closed. Measures are left to the retention purge. Returns
+        the number of alerts closed."""
+        names = sorted({name for name in (_jiduser_or_none(raw)
+                                          for raw in jidusers or [])
+                        if name is not None})
+        if not names:
+            return 0
+        params = {'jidusers': names}
+        try:
+            session.execute(text(
+                "DELETE FROM probe_exclusions WHERE jiduser IN :jidusers"
+                ).bindparams(bindparam('jidusers', expanding=True)), params)
+            session.execute(text(
+                "DELETE FROM probe_agent_config WHERE jiduser IN :jidusers"
+                ).bindparams(bindparam('jidusers', expanding=True)), params)
+            session.execute(text(
+                "DELETE FROM probe_assignments "
+                " WHERE target_type = 'machine' AND target_id IN :jidusers"
+                ).bindparams(bindparam('jidusers', expanding=True)), params)
+            result = session.execute(text(
+                "UPDATE alerts SET status = 'resolved', resolved_at = NOW(), "
+                "       resolved_reason = :reason "
+                " WHERE jiduser IN :jidusers AND " + alert_active_sql('')
+                ).bindparams(bindparam('jidusers', expanding=True)),
+                dict(params, reason=ALERT_RESOLVED_BY_MACHINE_REMOVAL))
+            session.commit()
+        except Exception:
+            session.rollback()
+            raise
+        resolved = _to_int(result.rowcount, 0)
+        logger.debug("Reflex: %d machine(s) forgotten, %d alert(s) resolved",
+                     len(names), resolved)
+        return resolved
 
     @DatabaseHelper._sessionm
     def get_probe_exclusions(self, session, login, probe_id):

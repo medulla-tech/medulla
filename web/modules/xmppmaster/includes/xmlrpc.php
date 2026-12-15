@@ -98,11 +98,6 @@ function xmlrpc_remotecommandshell($command, $jidmachine, $timeout)
     return xmlCall("xmppmaster.remotecommandshell", array($command, $jidmachine, $timeout));
 }
 
-function xmlrpc_remoteXmppMonitoring($subjectinfo, $jidmachine, $timeout)
-{
-    return xmlCall("xmppmaster.remoteXmppMonitoring", array($subjectinfo, $jidmachine, $timeout));
-}
-
 function xmlrpc_listremotefileedit($jidmachine)
 {
     return xmlCall("xmppmaster.listremotefileedit", array($jidmachine));
@@ -386,9 +381,14 @@ function xmlrpc_getlinelogssession($sessionxmpp)
     return xmlCall("xmppmaster.getlinelogssession", array($sessionxmpp));
 }
 
-function xmlrpc_runXmppReverseSSHforGuacamole($uuid, $cux_id, $cux_type)
+function xmlrpc_runXmppReverseSSHforGuacamole($uuid, $cux_id, $cux_type, $waitid = "")
 {
-    return xmlCall("xmppmaster.CallXmppPlugin", array("guacamole", array("uuid" => $uuid, "cux_id" => $cux_id, "cux_type" => $cux_type)));
+    $data = array("uuid" => $uuid, "cux_id" => $cux_id, "cux_type" => $cux_type);
+    if ($waitid !== "") {
+        // Journal où le relais signale que le tunnel inverse est prêt
+        $data["waitid"] = $waitid;
+    }
+    return xmlCall("xmppmaster.CallXmppPlugin", array("guacamole", $data));
 }
 
 function xmlrpc_get_deploy_for_machine($uuidinventory, $state, $duree, $min, $max, $filt, $typedeploy = "command")
@@ -770,11 +770,6 @@ function xmlrpc_get_list_of_users_for_shared_qa($namecmd)
     return xmlCall("xmppmaster.get_list_of_users_for_shared_qa", array($namecmd));
 }
 
-function xmppmaster_delcomputer($uuid, $cn)
-{
-    return xmlCall("xmppmaster.delcomputer", array($uuid, $cn));
-}
-
 function xmlrpc_get_log_status()
 {
     return xmlCall("xmppmaster.get_log_status", array());
@@ -783,6 +778,12 @@ function xmlrpc_get_log_status()
 function xmlrpc_get_xmppmachines_list($start = -1, $limit = -1, $filter = "", $presence = 'all')
 {
     return xmlCall("xmppmaster.get_xmppmachines_list", [$start, $limit, $filter, $presence]);
+}
+
+function xmlrpc_xmppmaster_delete_machines($selection, $withImaging = false)
+{
+    // The server only honours a real boolean.
+    return xmlCall("xmppmaster.delete_machines", [$selection, $withImaging === true]);
 }
 
 function xmlrpc_get_xmpprelays_list($start = -1, $limit = -1, $filter = "", $presence = 'all')

@@ -76,6 +76,39 @@ function handleAuthentication($providerKey) {
             $headers = ['Content-Type' => 'application/x-www-form-urlencoded'];
             return $this->requestTokens($code, $headers);
         }
+
+        public function supportsScope($scope) {
+            $supported = $this->getProviderConfigValue('scopes_supported', []);
+            return is_array($supported) && in_array($scope, $supported, true);
+        }
+
+        // Claims de l'id_token une fois signature, iss, aud et exp vérifiés
+        public function getValidatedIdTokenClaims($idToken) {
+            $parts = explode('.', $idToken);
+            if (count($parts) !== 3) {
+                throw new Exception("malformed id_token");
+            }
+            if (!$this->verifyJWTSignature($idToken)) {
+                throw new Exception("invalid id_token signature");
+            }
+            $payload = strtr($parts[1], '-_', '+/');
+            $payload .= str_repeat('=', (4 - strlen($payload) % 4) % 4);
+            $claims = json_decode((string)base64_decode($payload, true), false);
+            if (!is_object($claims)) {
+                throw new Exception("unreadable id_token payload");
+            }
+            if (!isset($claims->iss) || !is_string($claims->iss) || !$this->validateIssuer($claims->iss)) {
+                throw new Exception("unexpected id_token issuer");
+            }
+            $aud = $claims->aud ?? null;
+            if ($aud !== $this->getClientID() && !(is_array($aud) && in_array($this->getClientID(), $aud, true))) {
+                throw new Exception("unexpected id_token audience");
+            }
+            if (!isset($claims->exp) || !is_numeric($claims->exp) || $claims->exp < time() - $this->getLeeway()) {
+                throw new Exception("expired id_token");
+            }
+            return $claims;
+        }
     }
 
     try {
@@ -90,6 +123,10 @@ function handleAuthentication($providerKey) {
         $oidc->addScope(['openid', 'profile', 'email']);
 
         if (!isset($_GET['code'])) {
+            // ADFS ne met l'identité dans l'id_token que si ce scope est demandé
+            if (!isset($_REQUEST['error']) && $oidc->supportsScope('allatclaims')) {
+                $oidc->addScope(['allatclaims']);
+            }
             // $oidc->addAuthParam(['prompt' => 'login']); // optionnel
             $oidc->authenticate();
         } else {
@@ -105,9 +142,46 @@ function handleAuthentication($providerKey) {
                 die("Une erreur est survenue lors de l'authentification.");
             }
 
+            if (!is_object($tokens) || !is_string($tokens->access_token ?? null) || $tokens->access_token === '') {
+                $detail = [];
+                foreach (['error', 'error_description'] as $field) {
+                    if (is_object($tokens) && isset($tokens->$field) && is_string($tokens->$field)) {
+                        $detail[] = $field . '=' . preg_replace('/[\x00-\x1F\x7F]+/', ' ', substr($tokens->$field, 0, 300));
+                    }
+                }
+                error_log("[OIDC] Token exchange failed for provider '$providerKey'" . ($detail ? ': ' . implode(', ', $detail) : ''));
+                new NotifyWidgetFailure("The identity provider refused the authentication request. Please check the configuration settings for the provider.");
+                header("Location: /mmc/index.php"); exit;
+            }
+
             // USERINFO
             $oidc->setAccessToken($tokens->access_token);
             $userInfo = $oidc->requestUserInfo();
+
+            // Identité absente du userinfo : complétée par l'id_token
+            $loginClaim = !empty($prov['ldap_uid']) ? $prov['ldap_uid'] : 'preferred_username';
+            if (empty($userInfo->$loginClaim) && empty($userInfo->preferred_username)
+                && is_string($tokens->id_token ?? null) && $tokens->id_token !== '') {
+                try {
+                    $idClaims = $oidc->getValidatedIdTokenClaims($tokens->id_token);
+                    if (!is_object($userInfo)) {
+                        $userInfo = new stdClass();
+                    }
+                    $wanted = array_filter([
+                        $prov['ldap_uid'], $prov['ldap_givenName'], $prov['ldap_sn'], $prov['ldap_mail'],
+                        'preferred_username', 'given_name', 'family_name', 'email',
+                    ]);
+                    foreach (array_unique($wanted) as $claim) {
+                        $value = $idClaims->$claim ?? null;
+                        if (is_string($value) && $value !== ''
+                            && (!isset($userInfo->$claim) || $userInfo->$claim === '')) {
+                            $userInfo->$claim = $value;
+                        }
+                    }
+                } catch (Throwable $e) {
+                    error_log("[OIDC] id_token ignored for provider '$providerKey': " . $e->getMessage());
+                }
+            }
 
             // Création session locale MMC
             $error = ""; $login = "";
@@ -144,7 +218,12 @@ function handleAuthentication($providerKey) {
                     : null;
             }
 
-            $newUser     = $userMappedData['uid'] ?? $userInfo->preferred_username;
+            $newUser     = $userMappedData['uid'] ?? $userInfo->preferred_username ?? null;
+            if ($newUser === null || $newUser === '') {
+                error_log("[OIDC] No user identifier returned by provider '$providerKey' (expected claim: $loginClaim)");
+                new NotifyWidgetFailure("The identity provider did not return a user identifier.");
+                header("Location: /mmc/index.php"); exit;
+            }
             $newPassUser = generatePassword(50);
             $userExists  = false;
 

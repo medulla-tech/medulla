@@ -1284,9 +1284,10 @@ msgstr "Si se produce un error, vaya a"
 msgid "If success go to"
 msgstr "Si tiene éxito, vaya a"
 
-#: modules/pkgs/pkgs/detail.php:188
-msgid "Detail of Package "
-msgstr "Detalle del paquete "
+#: modules/pkgs/pkgs/detail.php
+#, php-format
+msgid "Details of package %s"
+msgstr "Detalles del paquete %s"
 
 #: modules/pkgs/pkgs/detail.php:193
 msgid "Context"
@@ -1493,10 +1494,11 @@ msgstr "No precisa"
 msgid "Permissions"
 msgstr "Permisos"
 
-#: modules/pkgs/pkgs/ajaxPackageList.php:295
-#: modules/pkgs/pkgs/ajaxPackageList.php:434
-msgid "Package size"
-msgstr "Tamaño del envase"
+#: modules/admin/admin/packageslist.php
+#: modules/xmppmaster/xmppmaster/relays/packageslist.php
+#, php-format
+msgid "Relay %s Packages list"
+msgstr "Lista de paquetes del servidor de retransmisión %s"
 
 #: modules/pkgs/pkgs/ajaxPackageList.php:296
 msgid "Share usage"
@@ -1582,3 +1584,19 @@ msgstr "Se ha producido un error durante la eliminación."
 #: modules/pkgs/pkgs/ajaxPackageList.php
 msgid "Close"
 msgstr "Cerrar"
+
+#: modules/pkgs/pkgs/ajaxPackageList.php
+msgid "No package"
+msgstr "Ningún paquete"
+
+#: modules/pkgs/pkgs/ajaxPendingPackageList.php
+msgid "No pending package"
+msgstr "Ningún paquete pendiente"
+
+#: modules/pkgs/pkgs/ajaxPackageList.php
+msgid "No package matches the search"
+msgstr "Ningún paquete coincide con la búsqueda"
+
+#: modules/pkgs/pkgs/index.php
+msgid "Hide update packages"
+msgstr "Ocultar los paquetes de actualización"

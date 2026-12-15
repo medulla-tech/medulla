@@ -935,39 +935,39 @@
   padding: 0;
   max-height: 310px;
   overflow-y: auto;
-  text-align: left;
-  border-bottom: 1px solid var(--gray-200);
+  text-align: center;
 }
 
 .bulk-confirm-list li {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
   margin: 0;
-  padding: 6px 12px;
+  padding: 4px 12px;
   line-height: 18px;
-  border-top: 1px solid var(--gray-200);
-}
-
-.bulk-confirm-list li:first-child {
-  border-top: none;
 }
 
 .bulk-confirm-name {
-  flex: 1;
-  min-width: 0;
   overflow-wrap: anywhere;
   color: var(--color-text-dark);
+  font-weight: 600;
 }
 
 .bulk-confirm-note {
-  flex-shrink: 0;
+  margin-left: 8px;
   color: var(--color-text-medium);
   font-size: var(--text-sm);
-  white-space: nowrap;
 }
 
 .bulk-confirm-actions {
   display: flex;
   justify-content: center;
+}
+
+.bulk-confirm-progress {
+  margin: 0 0 15px;
+  color: var(--color-text-dark);
+  font-weight: bold;
+}
+
+.bulk-confirm-actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
 }

@@ -281,6 +281,8 @@ for ($index = 0; $index < safeCount($datas['hostname']); $index++) {
     $cn[] = sprintf('<span class="infomach" mydata="%s">%s</span>', $chainestr, $datas['hostname'][$index]);
 }
 
+$bulkBar = new MachinesBulkDeleteBar('glpi', canDelComputer());
+
 $index = 0;
 foreach($datas['enabled'] as $valeue) {
 
@@ -338,6 +340,9 @@ foreach($datas['enabled'] as $valeue) {
     'vnctype' => (in_array("guacamole", $_SESSION["supportModList"])) ? "guacamole" : ((web_def_use_no_vnc() == 1) ? "novnc" : "appletjava"),
         'from' => "machinesList",
     ];
+
+    // Raw hostname: $datas went through htmlentities and the bar escapes itself.
+    $bulkBar->add($datas['uuid_inventorymachine'][$index], $machines1['data']['hostname'][$index]);
 
     $index++;
 }
@@ -441,6 +446,7 @@ $n->setNavBar(new AjaxNavBar($total, $location));
 $n->start = 0;
 $n->end = $total;
 $n->display();
+$bulkBar->display();
 ?>
 
 <script>

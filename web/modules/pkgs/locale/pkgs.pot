@@ -1296,8 +1296,9 @@ msgstr ""
 msgid "If success go to"
 msgstr ""
 
-#: modules/pkgs/pkgs/detail.php:188
-msgid "Detail of Package "
+#: modules/pkgs/pkgs/detail.php
+#, php-format
+msgid "Details of package %s"
 msgstr ""
 
 #: modules/pkgs/pkgs/detail.php:193
@@ -1505,9 +1506,10 @@ msgstr ""
 msgid "Permissions"
 msgstr ""
 
-#: modules/pkgs/pkgs/ajaxPackageList.php:295
-#: modules/pkgs/pkgs/ajaxPackageList.php:434
-msgid "Package size"
+#: modules/admin/admin/packageslist.php
+#: modules/xmppmaster/xmppmaster/relays/packageslist.php
+#, php-format
+msgid "Relay %s Packages list"
 msgstr ""
 
 #: modules/pkgs/pkgs/ajaxPackageList.php:296
@@ -1551,4 +1553,20 @@ msgstr ""
 #. Badge on a disabled workflow action, %s is an operating system list
 #: modules/pkgs/pkgs/addXMPP.php
 msgid "%s only"
+msgstr ""
+
+#: modules/pkgs/pkgs/ajaxPackageList.php
+msgid "No package"
+msgstr ""
+
+#: modules/pkgs/pkgs/ajaxPendingPackageList.php
+msgid "No pending package"
+msgstr ""
+
+#: modules/pkgs/pkgs/ajaxPackageList.php
+msgid "No package matches the search"
+msgstr ""
+
+#: modules/pkgs/pkgs/index.php
+msgid "Hide update packages"
 msgstr ""

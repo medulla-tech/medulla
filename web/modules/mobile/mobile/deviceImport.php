@@ -121,7 +121,7 @@ jQuery(document).ready(function() {
     jQuery('#importForm').on('submit', function(e) {
         e.preventDefault();
         var btn = jQuery(this).find('input[type=submit]');
-        btn.prop('disabled', true).val('<?php echo _T("Importing...", "mobile"); ?>');
+        btn.prop('disabled', true).val('<?php echo addslashes(_T("Importing...", "mobile")); ?>');
         jQuery.ajax({
             url: importActionUrl,
             method: 'POST',
@@ -129,7 +129,7 @@ jQuery(document).ready(function() {
             processData: false,
             contentType: false,
             success: function(resp) {
-                btn.prop('disabled', false).val('<?php echo _T("Import from CSV", "mobile"); ?>');
+                btn.prop('disabled', false).val('<?php echo addslashes(_T("Import from CSV", "mobile")); ?>');
                 if (resp.status === 'error') {
                     showImportError(resp.message || 'Import failed');
                     return;
@@ -161,7 +161,7 @@ jQuery(document).ready(function() {
                 }
             },
             error: function() {
-                btn.prop('disabled', false).val('<?php echo _T("Import from CSV", "mobile"); ?>');
+                btn.prop('disabled', false).val('<?php echo addslashes(_T("Import from CSV", "mobile")); ?>');
                 showImportError('Request failed. Please try again.');
             }
         });

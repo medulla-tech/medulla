@@ -2911,13 +2911,6 @@ class Computers(ldapUserGroupControl, ComputerI):
     def canDelComputer(self):
         return True
 
-    def delComputer(self, ctx, uuid, backup):
-        """
-        Remove a computer, given its uuid
-        """
-        dn = f"objectUUID={uuid},{self.baseComputersDN}"
-        return self.l.delete_s(dn)
-
 
 #
 #
@@ -3034,10 +3027,6 @@ class RpcProxy(RpcProxyI):
 
     def canDelComputer(self):
         return ComputerManager().canDelComputer()
-
-    def delComputer(self, uuid, backup):
-        ctx = self.currentContext
-        ComputerManager().delComputer(ctx, uuid, backup)
 
     def getComputer(self, filt=None, empty_macs=False):
         ctx = self.currentContext

@@ -171,6 +171,11 @@ $tab = new Tab("tab8", _T("Antivirus tab (GLPI)",      'glpi')); $pageGlpiPhoneT
 $tab = new Tab("tab9", _T("Registry tab (GLPI)",       'glpi')); $pageGlpiPhoneTabs->addTab($tab);
 $submod->addPage($pageGlpiPhoneTabs);
 
+$pageDeleteGlpiPhone = new Page("deleteGlpiPhone", _T('Delete phone inventory', 'mobile'));
+$pageDeleteGlpiPhone->setFile("modules/mobile/mobile/deleteGlpiPhone.php");
+$pageDeleteGlpiPhone->setOptions(array("AJAX" => false, "visible" => false, "noHeader" => true));
+$submod->addPage($pageDeleteGlpiPhone);
+
 ################################
 # Files page
 ################################

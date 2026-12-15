@@ -156,9 +156,6 @@ $submod->addPage($page);
 $page = new Page("wakeonlan", _T('Wake on LAN', 'xmppmaster'));
 $submod->addPage($page);
 
-$page = new Page("xmppMonitoring", _T('Quick Monitoring', 'xmppmaster'));
-$submod->addPage($page);
-
 $page = new Page("ajaxdeploylog");
 $page->setFile("modules/xmppmaster/xmppmaster/ajaxdeploylog.php");
 $page->setOptions(array("AJAX" => true, "visible" => false));

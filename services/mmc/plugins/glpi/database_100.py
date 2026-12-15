@@ -232,9 +232,9 @@ class Glpi100(DyngroupDatabaseHelper):
         ):
             setattr(self, i, Table(i, self.metadata, autoload_with=self.db))
             j = self.getTableName(i)
-            exec("class %s(DbTOA): pass" % j)
-            mapper_registry.map_imperatively(eval(j), getattr(self, i))
-            self.klass[i] = eval(j)
+            klass = type(j, (DbTOA,), {})
+            mapper_registry.map_imperatively(klass, getattr(self, i))
+            self.klass[i] = klass
 
         # declare all the glpi_device* and glpi_computer_device*
         # two of these tables have a nomenclature one (devicecasetypes and devicememorytypes) but we dont need it for the moment.
@@ -259,9 +259,9 @@ class Glpi100(DyngroupDatabaseHelper):
             setattr(self, i, Table("glpi_%s" %
                     i, self.metadata, autoload_with=self.db))
             j = self.getTableName(i)
-            exec("class %s(DbTOA): pass" % j)
-            mapper_registry.map_imperatively(eval(j), getattr(self, i))
-            self.klass[i] = eval(j)
+            klass = type(j, (DbTOA,), {})
+            mapper_registry.map_imperatively(klass, getattr(self, i))
+            self.klass[i] = klass
 
             setattr(
                 self,
@@ -276,9 +276,9 @@ class Glpi100(DyngroupDatabaseHelper):
                 ),
             )
             j = self.getTableName("computers_%s" % i)
-            exec("class %s(DbTOA): pass" % j)
-            mapper_registry.map_imperatively(eval(j), getattr(self, "computers_%s" % i))
-            self.klass["computers_%s" % i] = eval(j)
+            klass = type(j, (DbTOA,), {})
+            mapper_registry.map_imperatively(klass, getattr(self, "computers_%s" % i))
+            self.klass["computers_%s" % i] = klass
 
         # entity
         self.entities = Table("glpi_entities", self.metadata, autoload_with=self.db)
@@ -8966,6 +8966,9 @@ class Glpi100(DyngroupDatabaseHelper):
         query = query.add_column(model_col)
         query = query.add_column(last_update_col)
         query = query.add_column(alt_user_col)
+
+        if "is_deleted" in phones_table.c.keys():
+            query = query.filter(phones_table.c.is_deleted == 0)
 
         if location:
             listentity = [int(x.strip()) for x in location.split(",")]

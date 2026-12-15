@@ -158,6 +158,8 @@ $tooltipGroups = [
     _T("Other", "xmppmaster")     => ['ad_ou_machine', 'ad_ou_user'],
 ];
 
+$bulkBar = new MachinesBulkDeleteBar('glpi', canDelComputer());
+
 foreach($datas['uuid'] as $uuid) {
 
     // A GLPI computer is not necessarily managed by Medulla: without an agent
@@ -242,6 +244,8 @@ foreach($datas['uuid'] as $uuid) {
     'vnctype' => (in_array("guacamole", $_SESSION["supportModList"])) ? "guacamole" : ((web_def_use_no_vnc() == 1) ? "novnc" : "appletjava"),
         'from' => "machinesListglpi",
     ];
+
+    $bulkBar->add('UUID' . $datas['uuid'][$raw], $datas['cn'][$raw]);
 
     foreach($datas as $field => $table) {
         /*The reg array is composed of multiple array. This example reproduces the datas structure with the reg key
@@ -387,6 +391,7 @@ $n->setNavBar(new AjaxNavBar($count, $location));
 $n->start = 0;
 $n->end = $count;
 $n->display();
+$bulkBar->display();
 ?>
 
 <script>

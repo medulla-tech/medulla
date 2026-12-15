@@ -575,12 +575,6 @@ Requires:       python3-netifaces
 
 Obsoletes:      python3-mmc-backuppc < %version-%release
 Obsoletes:      mmc-web-backuppc < %version-%release
-Obsoletes:      python3-mmc-services < %version-%release
-Obsoletes:      mmc-web-services < %version-%release
-Obsoletes:      python3-mmc-report < %version-%release
-Obsoletes:      mmc-web-report < %version-%release
-Obsoletes:      python3-mmc-ppolicy < %version-%release
-Obsoletes:      mmc-web-ppolicy < %version-%release
 Obsoletes:      python3-mmc-inventory < %version-%release
 Obsoletes:      mmc-web-inventory < %version-%release
 Obsoletes:      python3-pulse2-common-database-inventory < %version-%release

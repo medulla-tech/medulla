@@ -2348,11 +2348,11 @@ jQuery(document).ready(function() {
         var settingComment = jQuery('#appsetting_comment').val().trim();
         
         if (!appId || !appName) {
-            jQuery('#appsetting_modal_error').text('<?php echo _T("Please select an application", "mobile"); ?>').show();
+            jQuery('#appsetting_modal_error').text('<?php echo addslashes(_T("Please select an application", "mobile")); ?>').show();
             return;
         }
         if (!settingName) {
-            jQuery('#appsetting_modal_error').text('<?php echo _T("Please enter an attribute name", "mobile"); ?>').show();
+            jQuery('#appsetting_modal_error').text('<?php echo addslashes(_T("Please enter an attribute name", "mobile")); ?>').show();
             return;
         }
         jQuery('#appsetting_modal_error').hide().text('');
@@ -2481,8 +2481,8 @@ jQuery(document).ready(function() {
             jQuery('#appsetting_comment').val('');
             appSettingSelectedApp = null;
             
-            jQuery('#appsetting_modal_title').text('<?php echo _T("Add Application Setting", "mobile"); ?>');
-            jQuery('#add_appsetting_btn').text('<?php echo _T("Add Setting", "mobile"); ?>');
+            jQuery('#appsetting_modal_title').text('<?php echo addslashes(_T("Add Application Setting", "mobile")); ?>');
+            jQuery('#add_appsetting_btn').text('<?php echo addslashes(_T("Add Setting", "mobile")); ?>');
             
             $modal.removeData('editing-row');
             $modal.removeData('editing-idx');
@@ -2529,8 +2529,8 @@ jQuery(document).ready(function() {
         jQuery('#appsetting-modal').data('editing-row', $row);
         jQuery('#appsetting-modal').data('editing-idx', idx);
         
-        jQuery('#appsetting_modal_title').text('<?php echo _T("Edit Application Setting", "mobile"); ?>');
-        jQuery('#add_appsetting_btn').text('<?php echo _T("Save Changes", "mobile"); ?>');
+        jQuery('#appsetting_modal_title').text('<?php echo addslashes(_T("Edit Application Setting", "mobile")); ?>');
+        jQuery('#add_appsetting_btn').text('<?php echo addslashes(_T("Save Changes", "mobile")); ?>');
         
         jQuery('#appsetting_app_name').val(appName);
         jQuery('#appsetting_app_id').val(appId);
@@ -2558,8 +2558,8 @@ jQuery(document).ready(function() {
         jQuery('#appsetting-modal').data('editing-row', $row);
         jQuery('#appsetting-modal').data('editing-idx', idx);
         
-        jQuery('#appsetting_modal_title').text('<?php echo _T("Edit Application Setting", "mobile"); ?>');
-        jQuery('#add_appsetting_btn').text('<?php echo _T("Save Changes", "mobile"); ?>');
+        jQuery('#appsetting_modal_title').text('<?php echo addslashes(_T("Edit Application Setting", "mobile")); ?>');
+        jQuery('#add_appsetting_btn').text('<?php echo addslashes(_T("Save Changes", "mobile")); ?>');
         
         jQuery('#appsetting_app_name').val(appName);
         jQuery('#appsetting_app_id').val(appId);

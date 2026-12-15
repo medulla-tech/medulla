@@ -49,6 +49,16 @@ function isExpertMode1()
 {
     return 1;
 }
+
+/**
+ * To call once a package is saved, after its files are in place and
+ * before the redirection.
+ */
+function refreshPackageSizeAndOwner($uuid)
+{
+    xmlrpc_update_package_size($uuid);
+    xmlrpc_chown($uuid);
+}
 // var formating
 $_GET['p_api'] = isset($_GET['p_api']) ? $_GET['p_api'] : "";
 $_GET['p_api'] = "UUID/package_api_get1";
@@ -97,9 +107,7 @@ if (isset($_POST["bcreate"]) || isset($_POST["bassoc"])) {
         restart_active_convergence_commands($p_api_id, $package);
     }
 
-    $package_uuid = "";
     if(isset($_POST['saveList'])) {
-        $package_uuid = $ret[2];
         $saveList = $_POST['saveList'];
         $saveList1 = clean_json($saveList);
         //$saveList1 = iconv("utf-8","ascii//TRANSLIT",$saveList1);
@@ -108,19 +116,21 @@ if (isset($_POST["bcreate"]) || isset($_POST["bassoc"])) {
 
     if (!isXMLRPCError() and $ret and $ret != -1) {
         if ($ret[0]) {
+            $package_uuid = $ret[1];
             if ($_GET["action"] == "add") {
                 $str = sprintf(_T("Package successfully added in %s", "pkgs"), $ret[2]);
                 new NotifyWidgetSuccess($str);
                 if (!isset($_POST["bassoc"])) {
+                    refreshPackageSizeAndOwner($package_uuid);
                     header("Location: " . urlStrRedirect("pkgs/pkgs/index", array('location' => base64_encode($p_api_id)))); # TODO add params to go on the good p_api
                     exit;
                 }
             } else {//ICI
                 $str = _T("Package successfully edited", "pkgs");
                 new NotifyWidgetSuccess($str);
+                refreshPackageSizeAndOwner($package_uuid);
                 header("Location: " . urlStrRedirect("pkgs/pkgs/index"));
                 exit;
-                $package = $ret[3];
             }
             $pid = $package['id'];
 
@@ -129,6 +139,7 @@ if (isset($_POST["bcreate"]) || isset($_POST["bassoc"])) {
             if ($_POST['files_uploaded']) {
                 // === BEGIN ASSOCIATING FILES ==========================
                 $ret = associatePackages($pid, $cbx, 1);
+                refreshPackageSizeAndOwner($package_uuid);
                 if (!isXMLRPCError() and is_array($ret)) {
                     if ($ret[0]) {
                         // ICI$_POST['files_uploaded']
@@ -150,6 +161,7 @@ if (isset($_POST["bcreate"]) || isset($_POST["bassoc"])) {
                 }
             // === END ASSOCIATING FILES ==========================
             } else {
+                refreshPackageSizeAndOwner($package_uuid);
                 header("Location: " . urlStrRedirect("pkgs/pkgs/index", array('location' => base64_encode($p_api_id))));
                 exit;
             }
@@ -159,10 +171,6 @@ if (isset($_POST["bcreate"]) || isset($_POST["bassoc"])) {
     } else {
         $str = _T("Package failed to save", "pkgs");
         new NotifyWidgetFailure($str);
-    }
-    if($package_uuid != "") {
-        xmlrpc_update_package_size($pid);
-        xmlrpc_chown($package_uuid);
     }
 }
 

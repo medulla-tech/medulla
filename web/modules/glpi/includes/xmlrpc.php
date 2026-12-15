@@ -82,6 +82,25 @@ function getGlpiMachineUri() {
     return $_SESSION["glpi.getGlpiMachineUri"];
 }
 
+function getGlpiPhoneUri() {
+    if (!isset($_SESSION["glpi.getGlpiPhoneUri"])) {
+        $_SESSION["glpi.getGlpiPhoneUri"] = xmlCall("glpi.getGlpiPhoneUri");
+    }
+    return $_SESSION["glpi.getGlpiPhoneUri"];
+}
+
+function xmlrpc_get_phone_inventory($id) {
+    return xmlCall("glpi.getPhoneInventory", array($id));
+}
+
+function xmlrpc_get_phone_inventory_part($id, $part) {
+    return xmlCall("glpi.getPhoneInventoryPart", array($id, $part));
+}
+
+function xmlrpc_delete_phone($id) {
+    return xmlCall("glpi.deletePhone", array($id));
+}
+
 function getMachineNumberByState() {
     return xmlCall("glpi.getMachineNumberByState");
 }

@@ -468,4 +468,115 @@ function formatMacAddress($mac) {
     $mac = strtoupper(preg_replace('/[^a-fA-F0-9]/', '', $mac));
     return (strlen($mac) === 12) ? implode(':', str_split($mac, 2)) : $mac;
 }
+
+/**
+ * Selection bar deleting several machines at once, shared by the machines lists.
+ * Draws nothing for a user who may not delete.
+ */
+class MachinesBulkDeleteBar
+{
+    // Page of base/computers handling each kind of selection value: one ACL each.
+    const ACTIONS = array(
+        'glpi' => 'ajaxDeleteMachinesBulk',
+        'xmpp' => 'ajaxDeleteUninventoriedBulk',
+    );
+
+    private $kind;
+    private $bar = null;
+    private $selectable = 0;
+
+    public function __construct($kind, $allowed = true)
+    {
+        $this->kind = $kind;
+        if (!$allowed || !isset(self::ACTIONS[$kind])
+            || !hasCorrectAcl("base", "computers", self::ACTIONS[$kind])) {
+            return;
+        }
+        $this->bar = new BulkSelectBar(
+            urlStrRedirect("base/computers/" . self::ACTIONS[$kind]),
+            '0',
+            'machine-select',
+            array(
+                'deleteSelected'    => _T("Delete selection", "xmppmaster"),
+                'cancel'            => _T("Cancel", "xmppmaster"),
+                'selectionMode'     => _T("Selection mode", "xmppmaster"),
+                'confirmDeleteOne'  => _T("Delete this machine?", "xmppmaster"),
+                'confirmDeleteMany' => _T("Delete %d machines?", "xmppmaster"),
+                'confirm'           => _T("Delete", "xmppmaster"),
+                'partialErrors'     => _T("Deletion report:", "xmppmaster"),
+                'deleteError'       => _T("An error occurred while deleting the machines.", "xmppmaster"),
+                'close'             => _T("Close", "xmppmaster"),
+                'progress'          => _T("Deleting: %d of %d", "xmppmaster"),
+                'batchSummary'      => _T("%d machine(s) fully deleted out of %d.", "xmppmaster"),
+            )
+        );
+        // One machine per request: GLPI takes about two seconds for each.
+        $this->bar->setBatchSize(1);
+    }
+
+    /**
+     * Selection value posted for a row: "glpi:UUID<n>" or "xmpp:<id>".
+     */
+    public static function isValidValue($value)
+    {
+        return is_string($value) && preg_match('/^(glpi:UUID[0-9]+|xmpp:[0-9]+)$/D', $value) === 1;
+    }
+
+    /**
+     * "hostname: reason" for one entry of the server report that is not fully
+     * deleted. Raw text: the caller escapes it for where it is shown.
+     */
+    public static function reportLine($row)
+    {
+        $reasons = array(
+            'invalid_ref'     => _T("invalid reference", "xmppmaster"),
+            'not_found'       => _T("not found", "xmppmaster"),
+            'not_visible'     => _T("outside your entities", "xmppmaster"),
+            'not_allowed'     => _T("not allowed", "xmppmaster"),
+            'is_relay'        => _T("relay server, not deleted", "xmppmaster"),
+            'now_inventoried' => _T("inventoried in the meantime, not deleted", "xmppmaster"),
+            'glpi_failed'     => _T("deletion refused by GLPI, nothing was deleted", "xmppmaster"),
+            'glpi_readonly'   => _T("deleted from Medulla, still present in GLPI", "xmppmaster"),
+        );
+        $reason = (string) ($row['reason'] ?? '');
+        if ($reason === 'cleanup_incomplete') {
+            $failed = $row['failed'] ?? array();
+            $names = is_array($failed) ? implode(', ', array_map('strval', $failed)) : '';
+            $label = ($names === '')
+                ? _T("deleted, cleanup incomplete", "xmppmaster")
+                : sprintf(_T("deleted, cleanup incomplete (%s)", "xmppmaster"), $names);
+        } else {
+            $label = $reasons[$reason] ?? _T("deletion not confirmed", "xmppmaster");
+        }
+        $name = trim((string) ($row['hostname'] ?? ''));
+        if ($name === '') {
+            $name = (string) ($row['ref'] ?? '');
+        }
+        return sprintf(_T("%s: %s", "xmppmaster"), $name, $label);
+    }
+
+    /**
+     * One call per row, in display order. $hostname is raw.
+     */
+    public function add($ref, $hostname)
+    {
+        if ($this->bar === null) {
+            return;
+        }
+        $value = $this->kind . ':' . $ref;
+        if (!self::isValidValue($value)) {
+            $this->bar->addEmpty();
+            return;
+        }
+        $this->bar->addItem($value, (string) $hostname);
+        $this->selectable++;
+    }
+
+    public function display()
+    {
+        if ($this->bar !== null && $this->selectable > 0) {
+            $this->bar->display();
+        }
+    }
+}
 ?>

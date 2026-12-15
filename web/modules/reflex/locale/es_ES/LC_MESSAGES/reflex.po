@@ -3516,3 +3516,7 @@ msgstr "Este archivo tiene %s caracteres, más de los %s que puede contener un c
 #: modules/reflex/includes/html.inc.php
 msgid "Command read from %s."
 msgstr "Comando leído de %s."
+
+#: modules/reflex/includes/html.inc.php
+msgid "Machine removed"
+msgstr "Máquina eliminada"

@@ -634,3 +634,331 @@ ul.rightfile.li {
   margin: auto;
   display: block;
 }
+
+/* Machine console (consolecomputerxmpp) */
+/* The terminal fills the window: only the footer height is kept under it */
+#content:has(.xmpp-console) {
+  padding-bottom: 35px;
+}
+
+.xmpp-console {
+  --xc-bg: var(--gray-800);
+  --xc-bar-bg: var(--gray-700);
+  --xc-line: var(--gray-600);
+  --xc-text: var(--gray-200);
+  --xc-muted: var(--gray-400);
+  --xc-bar-muted: var(--gray-300);
+  --xc-accent: var(--color-accent);
+  --xc-error: var(--color-error-light);
+  --xc-mono: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+  margin-top: 12px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--xc-bg);
+  color: var(--xc-text);
+  box-shadow: var(--shadow-md);
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .xmpp-console {
+    --xc-error: color-mix(in srgb, var(--color-error) 55%, var(--color-error-light));
+  }
+}
+
+/* global.css sets font on every element: restate it inside the terminal */
+.xmpp-console-body,
+.xmpp-console-form {
+  font-family: var(--xc-mono);
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+
+.xmpp-console-body *,
+.xmpp-console-form * {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.xmpp-console-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 9px 14px;
+  background: var(--xc-bar-bg);
+}
+
+.xmpp-console-bar span {
+  font-size: var(--text-md);
+}
+
+.xmpp-console-os {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  /* the icons are black: turn them light on the dark bar */
+  filter: invert(1) brightness(0.9);
+}
+
+.xmpp-console-host {
+  font-weight: bold;
+  color: var(--xc-text);
+}
+
+.xmpp-console-platform {
+  color: var(--xc-bar-muted);
+}
+
+.xmpp-console-entity {
+  margin-left: auto;
+  color: var(--xc-text);
+}
+
+.xmpp-console-entity-label {
+  margin-right: 6px;
+  color: var(--xc-bar-muted);
+}
+
+.xmpp-console-body {
+  /* Fallback: the page script fits the height to the window */
+  height: calc(100vh - 290px);
+  min-height: 140px;
+  padding: 12px 14px;
+  overflow: auto;
+  box-sizing: border-box;
+  color: var(--xc-text);
+  outline: none;
+  user-select: text;
+  scrollbar-width: thin;
+  scrollbar-color: var(--xc-line) transparent;
+}
+
+.xmpp-console-body::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.xmpp-console-body::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: var(--xc-line);
+}
+
+.xmpp-console-body::-webkit-scrollbar-track,
+.xmpp-console-body::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.xmpp-console-line {
+  margin-top: 10px;
+  white-space: pre;
+}
+
+.xmpp-console-line:first-child {
+  margin-top: 0;
+}
+
+.xmpp-console-prompt {
+  margin-right: 8px;
+  font-weight: bold;
+  color: var(--xc-accent);
+  white-space: pre;
+}
+
+.xmpp-console-cmd {
+  color: var(--color-text-white);
+}
+
+.xmpp-console-output {
+  margin: 2px 0 0 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--xc-text);
+  white-space: pre;
+  tab-size: 8;
+}
+
+.xmpp-console-status {
+  margin-top: 4px;
+  color: var(--xc-muted);
+  white-space: pre;
+}
+
+.xmpp-console-status-error {
+  color: var(--xc-error);
+}
+
+.xmpp-console-running {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  color: var(--xc-text);
+}
+
+.xmpp-console-elapsed {
+  color: var(--xc-muted);
+}
+
+.xmpp-console-spinner {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--xc-line);
+  border-top-color: var(--xc-accent);
+  border-radius: 50%;
+  box-sizing: border-box;
+  animation: xmpp-console-spin 0.8s linear infinite;
+}
+
+@keyframes xmpp-console-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmpp-console-spinner {
+    animation: none;
+  }
+}
+
+.xmpp-console-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--xc-line);
+  background: var(--xc-bg);
+}
+
+.xmpp-console-form:focus-within {
+  border-top-color: var(--xc-accent);
+}
+
+.xmpp-console-form label {
+  display: inline;
+  margin: 0;
+}
+
+.xmpp-console-form label.xmpp-console-prompt {
+  margin-right: 0;
+  font-weight: bold;
+}
+
+.xmpp-console .xmpp-console-form input.xmpp-console-input,
+.xmpp-console .xmpp-console-form input.xmpp-console-input:focus {
+  flex: 1 1 240px;
+  min-width: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 4px 0;
+  font-size: var(--text-md);
+  border: none;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  color: var(--color-text-white);
+  caret-color: var(--xc-accent);
+}
+
+.xmpp-console .xmpp-console-form input.xmpp-console-input:read-only {
+  color: var(--xc-muted);
+}
+
+.xmpp-console-timeout {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--xc-muted);
+}
+
+.xmpp-console .xmpp-console-form input.xmpp-console-timeout-input,
+.xmpp-console .xmpp-console-form input.xmpp-console-timeout-input:focus {
+  width: 56px;
+  height: auto;
+  margin: 0;
+  padding: 3px 6px;
+  font-size: var(--text-md);
+  border: 1px solid var(--xc-line);
+  border-radius: var(--radius-sm);
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  color: var(--xc-text);
+}
+
+.xmpp-console .xmpp-console-form input.xmpp-console-timeout-input:focus {
+  border-color: var(--xc-accent);
+}
+
+.xmpp-console .xmpp-console-form input.xmpp-console-run {
+  flex: none;
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+  padding: 5px 14px;
+  border: 1px solid var(--xc-accent);
+  border-radius: var(--radius-sm);
+  background: var(--xc-accent);
+  color: var(--color-text-white);
+  font-family: Arial, Verdana, Lucida, Geneva, Helvetica, sans-serif;
+  font-size: var(--text-base);
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.xmpp-console .xmpp-console-form input.xmpp-console-run:hover,
+.xmpp-console .xmpp-console-form input.xmpp-console-run:focus-visible {
+  border-color: var(--color-text-white);
+  outline: none;
+}
+
+.xmpp-console .xmpp-console-form input.xmpp-console-run:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+/* Relay console (consolexmpp): relay selector in the title bar */
+.xmpp-console-bar label.xmpp-console-relay-label {
+  display: inline;
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--xc-bar-muted);
+}
+
+.xmpp-console-bar select.xmpp-console-relay {
+  width: auto;
+  min-width: 220px;
+  max-width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 3px 6px;
+  border: 1px solid var(--xc-line);
+  border-radius: var(--radius-sm);
+  background-color: var(--xc-bg);
+  color: var(--xc-text);
+  font-size: var(--text-md);
+  font-weight: bold;
+  line-height: 1.4;
+}
+
+.xmpp-console-bar select.xmpp-console-relay:focus {
+  border-color: var(--xc-accent);
+  outline: none;
+}
+
+.xmpp-console-bar select.xmpp-console-relay:disabled {
+  opacity: 0.6;
+}
+
+.xmpp-console-bar select.xmpp-console-relay option {
+  background-color: var(--xc-bg);
+  color: var(--xc-text);
+  font-size: var(--text-md);
+}
