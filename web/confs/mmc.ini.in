@@ -73,5 +73,6 @@ forgotPassword = no
 ; localcert =
 
 ;[guacamole]
-; Define a timeout for reversessh connection
-;reversessh_timeout = 30
+; Maximum wait (seconds, 0-120) for the reverse SSH tunnel before opening
+; Guacamole: the connection opens as soon as the relay reports the tunnel ready
+;reversessh_timeout = 60

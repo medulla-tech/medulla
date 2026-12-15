@@ -386,9 +386,14 @@ function xmlrpc_getlinelogssession($sessionxmpp)
     return xmlCall("xmppmaster.getlinelogssession", array($sessionxmpp));
 }
 
-function xmlrpc_runXmppReverseSSHforGuacamole($uuid, $cux_id, $cux_type)
+function xmlrpc_runXmppReverseSSHforGuacamole($uuid, $cux_id, $cux_type, $waitid = "")
 {
-    return xmlCall("xmppmaster.CallXmppPlugin", array("guacamole", array("uuid" => $uuid, "cux_id" => $cux_id, "cux_type" => $cux_type)));
+    $data = array("uuid" => $uuid, "cux_id" => $cux_id, "cux_type" => $cux_type);
+    if ($waitid !== "") {
+        // Journal où le relais signale que le tunnel inverse est prêt
+        $data["waitid"] = $waitid;
+    }
+    return xmlCall("xmppmaster.CallXmppPlugin", array("guacamole", $data));
 }
 
 function xmlrpc_get_deploy_for_machine($uuidinventory, $state, $duree, $min, $max, $filt, $typedeploy = "command")
