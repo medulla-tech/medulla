@@ -9836,7 +9836,10 @@ class XmppMasterDatabase(DatabaseHelper):
                         RelayServer.jid, "/", 1) == jid.split("/")[0],
                     RelayServer.mandatory == 0,
                 )
-            ).update({RelayServer.switchonoff: switch})
+            ).update(
+                {RelayServer.switchonoff: int(switch)},
+                synchronize_session=False,
+            )
             try:
                 cluster = (
                     session.query(Has_cluster_ars.id_cluster)

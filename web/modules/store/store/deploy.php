@@ -131,5 +131,8 @@ $tabParams = array('packageUuid' => $packageUuid, 'pid' => $pid, 'packageName' =
 $p->addTab("tabmachines", _T("Machines", "store"), "", "modules/store/store/tabMachinesDeploy.php", $tabParams);
 $p->addTab("tabgroups", _T("Groups", "store"), "", "modules/store/store/tabGroupsDeploy.php", $tabParams);
 
+// The default tab is shown without its link parameters
+$_GET = array_merge($_GET, $tabParams);
+
 $p->display();
 ?>

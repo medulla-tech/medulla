@@ -316,6 +316,7 @@ function appHandleApkUpload(input) {
     jQuery('#modal_app_submit').prop('disabled', true);
     var formData = new FormData();
     formData.append('action', 'upload_apk');
+    formData.append('auth_token', '<?php echo htmlspecialchars($_SESSION['auth_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>');
     formData.append('apk_file', file);
     jQuery.ajax({
         url: 'modules/mobile/mobile/ajaxUploadApk.php',

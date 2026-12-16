@@ -30,7 +30,9 @@ if(isset($_POST['jid'], $_POST['switch'])){
   else{
     $result = xmlrpc_change_relay_switch($_POST['jid'], $_POST['switch'], false);
 
-    new NotifyWidgetSuccess(_('The machines of the relay '.htmlentities($_POST['jid']).' will be reconfigured'));
+    if (!isXMLRPCError()) {
+      new NotifyWidgetSuccess(_('The machines of the relay '.htmlentities($_POST['jid']).' will be reconfigured'));
+    }
     header("Location: " . urlStrRedirect("xmppmaster/xmppmaster/xmppRelaysList"));
     exit;
   }

@@ -359,6 +359,11 @@ msgstr ""
 msgid "Deployment started on %d machine(s)"
 msgstr ""
 
+#: modules/store/store/startDeploy.php
+#, php-format
+msgid "%d deployment(s) could not be started"
+msgstr ""
+
 #: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/startDeploy.php:131
 #: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/startDeploy.php:195
 #: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/startDeploy.php:254

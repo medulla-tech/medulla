@@ -359,6 +359,11 @@ msgstr "Ninguna máquina seleccionada"
 msgid "Deployment started on %d machine(s)"
 msgstr "Despliegue iniciado en %d máquina(s)"
 
+#: modules/store/store/startDeploy.php
+#, php-format
+msgid "%d deployment(s) could not be started"
+msgstr "No se han podido iniciar %d despliegue(s)"
+
 #: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/startDeploy.php:131
 #: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/startDeploy.php:195
 #: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/startDeploy.php:254

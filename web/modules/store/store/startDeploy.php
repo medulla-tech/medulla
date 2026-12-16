@@ -29,16 +29,23 @@ require_once("modules/msc/includes/commands_xmlrpc.inc.php");
 require_once("modules/msc/includes/package_api.php");
 require_once("modules/msc/includes/mscoptions_xmlrpc.php");
 require_once("modules/msc/includes/scheduler_xmlrpc.php");
-require_once("modules/dyngroup/includes/dyngroup.php");
+require_once("modules/msc/includes/utilities.php");
 require_once("modules/glpi/includes/xmlrpc.php");
 require_once("modules/xmppmaster/includes/xmlrpc.php");
 require_once("modules/imaging/includes/xmlrpc.inc.php");
 
-$packageUuid = $_REQUEST['packageUuid'] ?? '';
-$pid = $_REQUEST['pid'] ?? '';
-$packageName = $_REQUEST['packageName'] ?? '';
-$packageVersion = $_REQUEST['packageVersion'] ?? '';
-$deployType = $_REQUEST['deployType'] ?? '';
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    header('Location: main.php?module=store&submod=store&action=index');
+    exit;
+}
+
+verifyCSRFToken($_POST);
+
+$packageUuid = $_POST['packageUuid'] ?? '';
+$pid = $_POST['pid'] ?? '';
+$packageName = $_POST['packageName'] ?? '';
+$packageVersion = $_POST['packageVersion'] ?? '';
+$deployType = $_POST['deployType'] ?? '';
 
 if (empty($packageUuid)) {
     new NotifyWidgetFailure(_T('No package selected', 'store'));
@@ -110,7 +117,7 @@ if ($deployType === 'machines') {
             
             $id_command = add_command_api($packageUuid, $cible, $params, $mode, null, '', 0, $login);
             
-            if ($id_command && !isXMLRPCError()) {
+            if (!isXMLRPCError() && is_numeric($id_command) && $id_command > 0) {
                 $successCount++;
                 $lastCmdId = $id_command;
                 $lastUuid = $uuid;
@@ -125,10 +132,17 @@ if ($deployType === 'machines') {
     
     if ($successCount > 0) {
         new NotifyWidgetSuccess(sprintf(_T('Deployment started on %d machine(s)', 'store'), $successCount));
+        if ($errorCount > 0) {
+            new NotifyWidgetWarning(sprintf(_T('%d deployment(s) could not be started', 'store'), $errorCount));
+        }
         header('Location: main.php?module=xmppmaster&submod=xmppmaster&action=viewlogs&tab=tablogs&uuid=' . urlencode($lastUuid) . '&hostname=' . urlencode($lastHostname) . '&cmd_id=' . urlencode($lastCmdId) . '&login=' . urlencode($login));
         exit;
     } else {
-        new NotifyWidgetFailure(_T('Deployment failed', 'store'));
+        if (isXMLRPCError()) {
+            new NotifyWidgetFailure(_T('Deployment failed', 'store'));
+        } else {
+            notifyNoTargetMachine();
+        }
         header('Location: main.php?module=store&submod=store&action=deploy&packageUuid=' . urlencode($packageUuid) . '&pid=' . urlencode($pid));
         exit;
     }
@@ -142,7 +156,7 @@ if ($deployType === 'groups') {
     
     if (empty($groups)) {
         new NotifyWidgetFailure(_T('No groups selected', 'store'));
-        header('Location: main.php?module=store&submod=store&action=deploy&packageUuid=' . urlencode($packageUuid) . '&pid=' . urlencode($pid) . '&tab=groups');
+        header('Location: main.php?module=store&submod=store&action=deploy&packageUuid=' . urlencode($packageUuid) . '&pid=' . urlencode($pid) . '&tab=tabgroups');
         exit;
     }
     
@@ -175,7 +189,7 @@ if ($deployType === 'groups') {
             
             $id_command = add_command_api($packageUuid, null, $params, $mode, $gid, array(), 0, $login);
             
-            if ($id_command && !isXMLRPCError()) {
+            if (!isXMLRPCError() && is_numeric($id_command) && $id_command > 0) {
                 $successCount++;
                 $lastCmdId = $id_command;
                 $lastGid = $gid;
@@ -189,70 +203,18 @@ if ($deployType === 'groups') {
     
     if ($successCount > 0) {
         new NotifyWidgetSuccess(sprintf(_T('Deployment started on %d group(s)', 'store'), $successCount));
+        if ($errorCount > 0) {
+            new NotifyWidgetWarning(sprintf(_T('%d deployment(s) could not be started', 'store'), $errorCount));
+        }
         header('Location: main.php?module=xmppmaster&submod=xmppmaster&action=viewlogs&tab=grouptablogs&gid=' . urlencode($lastGid) . '&cmd_id=' . urlencode($lastCmdId) . '&login=' . urlencode($login));
         exit;
     } else {
-        new NotifyWidgetFailure(_T('Deployment failed', 'store'));
-        header('Location: main.php?module=store&submod=store&action=deploy&packageUuid=' . urlencode($packageUuid) . '&pid=' . urlencode($pid) . '&tab=groups');
-        exit;
-    }
-}
-
-// ===========================================
-// Deployment on SINGLE group (legacy mode)
-// ===========================================
-if ($deployType === 'group') {
-    $gid = $_REQUEST['gid'] ?? '';
-    $groupName = $_REQUEST['groupName'] ?? '';
-    
-    if (empty($gid) && empty($groupName)) {
-        new NotifyWidgetFailure(_T('No group selected', 'store'));
-        header('Location: main.php?module=store&submod=store&action=deploy&packageUuid=' . urlencode($packageUuid) . '&pid=' . urlencode($pid) . '&tab=groups');
-        exit;
-    }
-    
-    try {
-        if (empty($gid) && !empty($groupName)) {
-            $group = getPGobject($groupName, true);
-            $gid = $group->id;
-        }
-        
-        if (!$gid) {
-            throw new Exception('Group not found');
-        }
-        
-        $params = array();
-        $params['papi'] = array('' => '');
-        $params['gid'] = $gid;
-        $params['from'] = 'store|store|index|grouptablogs';
-        $params['pid'] = $packageUuid;
-        $params['ltitle'] = $deployTitle;
-        $params['title'] = $deployTitle;
-        $params['create_directory'] = 'on';
-        $params['start_script'] = 'on';
-        $params['clean_on_success'] = 'on';
-        $params['do_reboot'] = '';
-        $params['do_wol'] = web_def_awake() == 1 ? 'on' : '';
-        $params['do_inventory'] = web_def_inventory() == 1 ? 'on' : '';
-        $params['next_connection_delay'] = web_def_delay();
-        $params['max_connection_attempt'] = web_def_attempts();
-        $params['maxbw'] = web_def_maxbw();
-        $params['deployment_intervals'] = web_def_deployment_intervals();
-        $params['tab'] = 'grouptablaunch';
-        $params['issue_halt_to'] = array();
-        
-        $id_command = add_command_api($packageUuid, null, $params, $mode, $gid, array(), 0, $login);
-        
-        if ($id_command && !isXMLRPCError()) {
-            new NotifyWidgetSuccess(sprintf(_T('Deployment started on group %s', 'store'), $groupName ?: $gid));
-            header('Location: main.php?module=xmppmaster&submod=xmppmaster&action=viewlogs&tab=grouptablogs&gid=' . urlencode($gid) . '&cmd_id=' . urlencode($id_command) . '&login=' . urlencode($login));
-            exit;
+        if (isXMLRPCError()) {
+            new NotifyWidgetFailure(_T('Deployment failed', 'store'));
         } else {
-            throw new Exception('Deployment failed');
+            notifyNoTargetMachine();
         }
-    } catch (Exception $e) {
-        new NotifyWidgetFailure(_T('Deployment failed', 'store') . ': ' . $e->getMessage());
-        header('Location: main.php?module=store&submod=store&action=deploy&packageUuid=' . urlencode($packageUuid) . '&pid=' . urlencode($pid) . '&tab=groups');
+        header('Location: main.php?module=store&submod=store&action=deploy&packageUuid=' . urlencode($packageUuid) . '&pid=' . urlencode($pid) . '&tab=tabgroups');
         exit;
     }
 }

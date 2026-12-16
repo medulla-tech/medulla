@@ -20,22 +20,20 @@ $p->display();
 
 // Traiter la confirmation de suppression
 if ($_POST && isset($_POST['confirm_delete'])) {
-    if (!isset($_POST['auth_token']) || $_POST['auth_token'] !== $_SESSION['auth_token']) {
-        new NotifyWidgetFailure(_T("Security token validation failed", "admin"));
+    verifyCSRFToken($_POST);
+
+    // Supprimer vraiment le paramètre
+    $delete_data = [
+        'section' => $section,
+        'nom' => $nom,
+    ];
+    $result = xmlrpc_delete_config_data($table, $delete_data);
+    if ($result) {
+        new NotifyWidgetSuccess(_T("Parameter deleted successfully", "admin"));
+        header("Location: " . urlStrRedirect("admin/admin/parameterList", array('table' => $table)));
+        exit;
     } else {
-        // Supprimer vraiment le paramètre
-        $delete_data = [
-            'section' => $section,
-            'nom' => $nom,
-        ];
-        $result = xmlrpc_delete_config_data($table, $delete_data);
-        if ($result) {
-            new NotifyWidgetSuccess(_T("Parameter deleted successfully", "admin"));
-            header("Location: " . urlStrRedirect("admin/admin/parameterList", array('table' => $table)));
-            exit;
-        } else {
-            new NotifyWidgetFailure(_T("Failed to delete parameter", "admin"));
-        }
+        new NotifyWidgetFailure(_T("Failed to delete parameter", "admin"));
     }
 }
 

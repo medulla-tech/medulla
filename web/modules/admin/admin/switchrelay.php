@@ -30,7 +30,9 @@ if(isset($_POST['jid'], $_POST['switch'])){
   else{
     $result = xmlrpc_change_relay_switch($_POST['jid'], $_POST['switch'], true);
 
-    new NotifyWidgetSuccess(_('The relay '.htmlentities($_POST['jid']).' has been switched to '.htmlentities($_POST['switch'])));
+    if (!isXMLRPCError()) {
+      new NotifyWidgetSuccess(_('The relay '.htmlentities($_POST['jid']).' has been switched to '.htmlentities($_POST['switch'])));
+    }
     header("Location: " . urlStrRedirect("admin/admin/relaysList"));
     exit;
   }
