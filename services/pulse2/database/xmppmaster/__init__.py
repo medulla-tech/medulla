@@ -650,9 +650,9 @@ class XmppMasterDatabase(DatabaseHelper):
         listarsjid = [x for x in listarsjid if x]
         if not listarsjid:
             return {}
-        listin = ",".join(["'%s'" % x for x in listarsjid])
-        sql = self._relay_machine_stats_sql("AND groupdeploy IN (%s)" % listin)
-        result = session.execute(sql)
+        sql = self._relay_machine_stats_sql("AND groupdeploy IN :relay_jids")
+        statement = text(sql).bindparams(bindparam("relay_jids", expanding=True))
+        result = session.execute(statement, {"relay_jids": listarsjid})
         session.commit()
         session.flush()
         resultatout = {}
@@ -698,43 +698,29 @@ class XmppMasterDatabase(DatabaseHelper):
         }
 
         count = 0
+        params = {}
         # filter activate
         filterars = ""
         if filter != "":
-            filterars = """ AND (relayserver.subnet LIKE '%%%s%%' OR
-                relayserver.nameserver LIKE '%%%s%%' OR
-                relayserver.ipserver LIKE '%%%s%%' OR
-                relayserver.ipconnection LIKE '%%%s%%' OR
-                relayserver.port LIKE '%%%s%%' OR
-                relayserver.portconnection LIKE '%%%s%%' OR
-                relayserver.mask LIKE '%%%s%%' OR
-                relayserver.jid LIKE '%%%s%%' OR
-                relayserver.longitude LIKE '%%%s%%' OR
-                relayserver.latitude LIKE '%%%s%%' OR
-                relayserver.classutil LIKE '%%%s%%' OR
-                relayserver.groupdeploy LIKE '%%%s%%' OR
-                relayserver.package_server_ip LIKE '%%%s%%' OR
-                relayserver.package_server_port LIKE '%%%s%%' OR
-                relayserver.syncthing_port LIKE '%%%s%%') """ % (
-                filter,
-                filter,
-                filter,
-                filter,
-                filter,
-                filter,
-                filter,
-                filter,
-                filter,
-                filter,
-                filter,
-                filter,
-                filter,
-                filter,
-                filter,
-            )
+            filterars = """ AND (relayserver.subnet LIKE :filter OR
+                relayserver.nameserver LIKE :filter OR
+                relayserver.ipserver LIKE :filter OR
+                relayserver.ipconnection LIKE :filter OR
+                relayserver.port LIKE :filter OR
+                relayserver.portconnection LIKE :filter OR
+                relayserver.mask LIKE :filter OR
+                relayserver.jid LIKE :filter OR
+                relayserver.longitude LIKE :filter OR
+                relayserver.latitude LIKE :filter OR
+                relayserver.classutil LIKE :filter OR
+                relayserver.groupdeploy LIKE :filter OR
+                relayserver.package_server_ip LIKE :filter OR
+                relayserver.package_server_port LIKE :filter OR
+                relayserver.syncthing_port LIKE :filter) """
+            params["filter"] = "%%%s%%" % filter
 
         if listidars:
-            listin = "%s" % ",".join([str(x) for x in listidars if x != ""])
+            params["relay_ids"] = [x for x in listidars if x != ""]
             sql = """
                 SELECT SQL_CALC_FOUND_ROWS
                     relayserver.id AS relayserver_id,
@@ -772,16 +758,14 @@ class XmppMasterDatabase(DatabaseHelper):
                                                                                     FROM
                                                                                         xmppmaster.has_cluster_ars
                                                                                     WHERE
-                                                                                        id_ars in  (%s))
+                                                                                        id_ars in :relay_ids)
 
-                    )""" % (
-                filterars,
-                listin,
-            )
+                    )""" % filterars
             if start != -1 and limit != -1:
                 sql = sql + "LIMIT %s OFFSET %s" % (limit, start)
             sql = sql + ";"
-            result = session.execute(sql)
+            statement = text(sql).bindparams(bindparam("relay_ids", expanding=True))
+            result = session.execute(statement, params)
 
             #  Count the ARS
             sql_count = "SELECT FOUND_ROWS();"

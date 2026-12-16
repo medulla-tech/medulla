@@ -1003,7 +1003,7 @@ WHERE entity_id = :entity """
         sql += """ORDER BY name, creation_date ASC """
         sql += limit_str
 
-        datas = session.execute(sql, binds).all()
+        datas = session.execute(text(sql), binds).all()
         count = session.execute(text("SELECT FOUND_ROWS();")).scalar()
 
         result = {

@@ -824,10 +824,10 @@ class MscDatabase(DatabaseHelper):
         """
         listuser = []
         if isinstance(login, list):
-            listuser = ['"%s"' % x.strip() for x in login if x.strip() != ""]
+            listuser = [x.strip() for x in login if x.strip() != ""]
         datenow = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        sqlselect = (
-            """
+        params = {"datenow": datenow}
+        sqlselect = """
             SELECT
                 COUNT(*) as nbmachine,
                 target.id_group AS GRP,
@@ -857,12 +857,10 @@ class MscDatabase(DatabaseHelper):
                     INNER JOIN
                 phase ON commands_on_host.id = phase.fk_commands_on_host
             WHERE
-            commands.start_date > '%s'
-            AND commands.title NOT LIKE '%%Convergence%%'
+            commands.start_date > :datenow
+            AND commands.title NOT LIKE '%Convergence%'
             AND
             """
-            % datenow
-        )
         sqlfilter = """
             phase.name = 'execute'
                 AND
@@ -870,54 +868,42 @@ class MscDatabase(DatabaseHelper):
 
         if login:
             if listuser:
-                sqlfilter = (
-                    sqlfilter
-                    + """
+                sqlfilter += """
                 AND
-                    commands.creator REGEXP %s """
-                    % "|".join(listuser)
-                )
-            else:
-                sqlfilter = (
-                    sqlfilter
-                    + """
+                    commands.creator REGEXP :login """
+                params["login"] = "|".join(re.escape(user) for user in listuser)
+            elif isinstance(login, list):
+                sqlfilter += " AND 1 = 0"
+            elif not isinstance(login, list):
+                sqlfilter += """
                 AND
-                    commands.creator = '%s'"""
-                    % login
-                )
+                    commands.creator = :login"""
+                params["login"] = login
 
         if filt:
-            sqlfilter = (
-                sqlfilter
-                + """
+            sqlfilter += """
             AND
-            (commands.title like '%%%s%%'
+            (commands.title like :filter
             OR
-            commands.creator like '%%%s%%'
+            commands.creator like :filter
             OR
-            commands.start_date like '%%%s%%')"""
-                % (filt, filt, filt)
-            )
-
-        reqsql = sqlselect + sqlfilter
+            commands.start_date like :filter)"""
+            params["filter"] = "%%%s%%" % filt
 
         sqllimit = ""
-        if minimum and maximum:
+        if maximum:
             sqllimit = """
-                LIMIT %d
-                OFFSET %d""" % (
-                int(maximum) - int(minimum),
-                int(minimum),
-            )
-            reqsql = reqsql + sqllimit
+                LIMIT :limit
+                OFFSET :offset"""
+            params["limit"] = int(maximum) - int(minimum)
+            params["offset"] = int(minimum)
 
         sqlgroupby = """
             GROUP BY titledeploy"""
 
-        reqsql = reqsql + sqlgroupby + ";"
+        reqsql = sqlselect + sqlfilter + sqlgroupby + sqllimit + ";"
 
-        sqlselect = (
-            """
+        sqlselect = """
             Select COUNT(nb) AS TotalRecords from(
                 SELECT
                     COUNT(*) AS nb,
@@ -935,16 +921,14 @@ class MscDatabase(DatabaseHelper):
                         INNER JOIN
                     phase ON commands_on_host.id = phase.fk_commands_on_host
                 WHERE
-                    commands.start_date > '%s'
+                    commands.start_date > :datenow
             AND
             """
-            % datenow
-        )
-        reqsql1 = sqlselect + sqlfilter + sqllimit + sqlgroupby + ") as tmp;"
+        reqsql1 = sqlselect + sqlfilter + sqlgroupby + ") as tmp;"
 
         result = {}
-        resulta = session.execute(reqsql)
-        resultb = session.execute(reqsql1)
+        resulta = session.execute(text(reqsql), params)
+        resultb = session.execute(text(reqsql1), params)
         sizereq = [x for x in resultb][0][0]
         result["lentotal"] = sizereq
         result["min"] = int(minimum)
