@@ -1,6 +1,0 @@
-usr/lib/python3/*-packages/mmc/agent.py
-usr/lib/python3/*-packages/mmc/utils.py
-usr/sbin/mmc-agent
-etc/mmc/agent
-usr/share/man/man1/mmc-agent*
-usr/lib/systemd/system/mmc-agent.service

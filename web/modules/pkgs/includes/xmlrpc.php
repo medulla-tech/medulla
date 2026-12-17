@@ -63,14 +63,11 @@ function removeFilesFromPackage($pid, $files) {
 }
 
 function getLicensesCount($vendor, $software, $version) {
-    $module = (in_array('inventory', $_SESSION['modulesList'])) ? 'inventory' : 'glpi';
-    return XmlCall($module . ".getLicensesCount", array($vendor, $software, $version));
+    return XmlCall("glpi.getLicensesCount", array($vendor, $software, $version));
 }
 
 function getLicensesComputer($vendor, $software, $version) {
-    #warning only for glpi module [no implement in inventory yet ]
-    $module = (in_array('inventory', $_SESSION['modulesList'])) ? 'inventory' : 'glpi';
-    return XmlCall($module . ".getLicensesComputer", array($vendor, $software, $version));
+    return XmlCall("glpi.getLicensesComputer", array($vendor, $software, $version));
 }
 
 function updateAppstreamPackages(){
@@ -207,8 +204,8 @@ function xmlrpc_delete_from_pending($pid = "", $jidrelay = []){
     return xmlCall("pkgs.delete_from_pending", array($pid, $jidrelay));
 }
 
-function xmlrpc_get_all_packages($login, $sharing_activated = false, $start=-1, $end=-1, $filter=""){
-  return xmlCall("pkgs.get_all_packages", [$login, $sharing_activated, $start, $end, $filter]);
+function xmlrpc_get_all_packages($login, $sharing_activated = false, $start=-1, $end=-1, $filter="", $hide_updates = false){
+  return xmlCall("pkgs.get_all_packages", [$login, $sharing_activated, $start, $end, $filter, $hide_updates === true]);
 }
 
 function xmlrpc_update_package_size($uuid){

@@ -26,7 +26,7 @@
 require_once('modules/glpi/includes/xmlrpc.php');
 require_once('modules/glpi/includes/html.php');
 
-$params = array("from" => 'base%2computers%2Finvtabs');
+$params = array("from" => 'base%2computers%2Fglpitabs');
 
 /*
  * simpleTableParts are parts who are *not* displayed

@@ -30,10 +30,9 @@ function addQuery($Form, $p, $pack, $field = 'Installed+software', $limit = 3, $
     if (is_array($pack[$p[0]]))
         $pack[$p[0]] = $pack[$p[0]][0];
 
-    $module = (in_array('inventory', $_SESSION['modulesList'])) ? 'inventory' : 'glpi';
     $criterion = clean ( quickGet ( 'add_param' ) );
     $auto = new Autocomplete($p[0], 'main.php?module=pkgs&submod=pkgs&action=ajaxAutocompleteSearch',
-            $module, $field, $value = $pack[$p[0]]/*quickGet ( 'value' )*/, $limit, $extracriterion);
+            'glpi', $field, $value = $pack[$p[0]]/*quickGet ( 'value' )*/, $limit, $extracriterion);
     $tooltip = _T(
             'Please type 3 characters for suggestion.<br>
             Wildcard is \'%\', %text% matches any string containing \'text\'.<br>
@@ -49,13 +48,6 @@ function addQuery($Form, $p, $pack, $field = 'Installed+software', $limit = 3, $
  * Get correct dyngroup fields
  */
 function getQFields() {
-    if (in_array('inventory', $_SESSION['modulesList'])) {
-        return array(
-            'Qvendor' => 'Software/Company',
-            'Qsoftware' => 'Software/ProductName:ProductVersion',
-            'Qversion' => 'Software/ProductName:ProductVersion',
-        );
-    }
     return array(
         'Qvendor' => 'Vendors',
         'Qsoftware' => 'Installed+software',

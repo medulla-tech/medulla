@@ -294,10 +294,6 @@ if ($is_gp != 1) { // Simple group
 }
 
 if ($is_gp != 1) { // Simple group
-    if (in_array("inventory", $_SESSION["supportModList"] ?? [])) {
-        $n->addActionItem(new ActionItem(_T("Inventory on this group", "dyngroup"),
-            "groupinvtabs", "inventory", "inventory", "base", "computers"));
-    }
     $n->addActionItem(new ActionItem(_T("Edit this group", 'dyngroup'),
         "computersgroupedit", "edit", "id", "base", "computers"));
     $n->addActionItem(new ActionItem(_T("Share this group", 'dyngroup'),
@@ -328,10 +324,6 @@ if ($is_gp != 1) { // Simple group
     }
     $n->addActionItem($upgradeGroup);
 } else { // Imaging group
-    if (in_array("inventory", $_SESSION["supportModList"] ?? [])) {
-        $n->addActionItem(new ActionItem(_T("Inventory on this imaging group", "dyngroup"),
-            "groupinvtabs", "inventory", "inventory", "imaging", "manage"));
-    }
     $n->addActionItem(new ActionItem(_T("Edit this imaging group", 'dyngroup'),
         "computersgroupedit", "edit", "id", "imaging", "manage"));
     $n->addActionItem(new ActionItem(_T("Share this imaging group", 'dyngroup'),

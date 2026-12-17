@@ -23,13 +23,26 @@
 require_once("modules/xmppmaster/includes/html.inc.php");
 require_once("modules/msc/includes/utilities.php");
 
-$jid = (isset($_GET['jid'])) ? $_GET['jid'] : "";
-$start = (isset($_GET['start'])) ? $_GET['start'] : 0;
-$end = (isset($_GET['end'])) ? $_GET['end'] : "";
-$filter = (isset($_GET['filter'])) ? $_GET['filter'] : "";
-$maxperpage = (isset($_GET['maxperpage'])) ? $_GET['maxperpage'] : -1;
+global $conf;
 
-$list = xmlrpc_get_packages_list($jid, $_GET);
+$jid = (isset($_GET['jid'])) ? $_GET['jid'] : "";
+$filter = (isset($_GET['filter'])) ? $_GET['filter'] : "";
+// The pagination links send maxperpage=null when the page has no selector
+$start = filter_var($_GET['start'] ?? 0, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+$start = ($start === false) ? 0 : $start;
+$maxperpage = filter_var($_GET['maxperpage'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+$maxperpage = ($maxperpage === false) ? (int) $conf["global"]["maxperpage"] : $maxperpage;
+
+$list = xmlrpc_get_packages_list($jid, ['filter' => $filter, 'start' => $start, 'maxperpage' => $maxperpage]);
+
+if (empty($list['total'])) {
+    EmptyStateBox::show(
+        $filter != ''
+            ? _T("No package matches the search", "pkgs")
+            : _T("No package", "pkgs")
+    );
+    return;
+}
 
 $prettySize = [];
 $row = 0;
@@ -38,48 +51,27 @@ $packagesname = [];
 foreach($list['datas']['size'] as $size){
 
   $list['datas']['filesstr'] = [];
-  $list['datas']['size'][$row] = prettyOctetDisplay($size);
+  $list['datas']['size'][$row] = ByteSize::text($size);
 
   $filesstr = "";
   $countfiles = 0;
   foreach($list['datas']['files'][$row] as $file){
-    $filesstr .= "\t".$file[0]." : ".prettyOctetDisplay($file[1])."\n";
+    $filesstr .= "\t".$file[0]." : ".ByteSize::text($file[1])."\n";
     $countfiles++;
   }
 
-  switch($list['datas']['metagenerator'][$row]){
-    case "expert":
-        $packagesname[] = "<img style='position:relative; top : 5px;'
-                                    src='img/other/package.svg' width='25' height='25'/>" .
-                                    "<span title='Package Expert Mode\n".$countfiles ." files : \n". $filesstr."'>".
-                                        $list['datas']['name'][$row].
-                                    "</span>" ;
-    break;
-      case "standard":
-          $packagesname[] = "<img style='position:relative; top : 5px;
-                                      'src='img/other/package.svg' width='25' height='25'/>".
-                                      "<span title='Package Standart Mode\n".$countfiles ." files : \n". $filesstr."'>".
-                                          $list['datas']['name'][$row].
-                                      "</span>"  ;
-      break;
-      default: //"manual":
-          $packagesname[] = "<img style='position:relative; top : 5px;'
-                                      src='img/other/package_ro.svg' width='25' height='25'/>".
-                                      "<span title='Package manual Mode\n".$countfiles ." files : \n". $filesstr."'>".
-                                          $list['datas']['name'][$row].
-                                      "</span>" ;
-      break;
-  }
+  $packagesname[] = PackageName::renderWithFiles($list['datas']['name'][$row], $list['datas']['metagenerator'][$row], $countfiles, $filesstr);
 
   $row++;
 }
 
 $n = new OptimizedListInfos( $packagesname, _T("Package name", "pkgs"));
+$n->setResizable();
 $n->addExtraInfo( $list['datas']['description'], _T("Description", "pkgs"));
-$n->addExtraInfo( $list['datas']['version'], _T("Version", "pkgs"));
-$n->addExtraInfo( $list['datas']['licenses'], _T("Licenses", "pkgs"));
-$n->addExtraInfo( $list['datas']['os'], _T("Os", "pkgs"));
-$n->addExtraInfo( $list['datas']['size'], _T("Package size", "pkgs"));
+$n->addExtraInfoCentered( VersionPill::renderAll($list['datas']['version']), _T("Version", "pkgs"));
+$n->addExtraInfoCentered( $list['datas']['size'], _T("Size", "pkgs"));
+$n->addExtraInfoCentered( OsIcon::renderAll($list['datas']['os']), _T("Os", "pkgs"));
+$n->addExtraInfoCentered( $list['datas']['licenses'], _T("Licenses", "pkgs"));
 $n->setItemCount($list['total']);
 $n->setNavBar(new AjaxNavBar($list['total'], $filter));
 $n->start = 0;

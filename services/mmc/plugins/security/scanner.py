@@ -478,14 +478,21 @@ def run_cve_scan(scan_id: Optional[int] = None, entity_id: Optional[int] = None,
             for cve in cves:
                 store(cve)
 
-        result = client.scan(softwares=softwares, on_progress=on_progress, on_cves=on_cves, timeout=3600)
+        result = client.scan(softwares=softwares, on_progress=on_progress, on_cves=on_cves)
         if not result['success']:
             raise Exception(f"CVE Central scan failed: {result['error']}")
 
         stats['cves_received'] = len(cve_pks)
-        pruned = security_db.prune_stale_cves(scanned, confirmed)
+        pruned = security_db.prune_stale_cves(scanned, confirmed, full=not target)
         if pruned:
             logger.info(f"Pruned {pruned} stale CVE links after scan")
+        try:
+            installs, machines, softwares = security_db.prepare_views(config.filters())
+            logger.info(f"Prepared views: {installs} vulnerable software installs, "
+                        f"counters of {machines} machines and {softwares} softwares")
+        except Exception as e:
+            # The links are stored: the scan succeeded, the lists keep the state of the previous one
+            logger.error(f"Views not prepared: {e}")
 
         security_db.complete_scan(scan_id, stats['softwares_sent'], stats['cves_received'])
         duration = result.get('duration_display')

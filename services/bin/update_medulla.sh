@@ -212,6 +212,18 @@ update_medulla() {
     str="[v] Medulla packages updated successfully."
     echo "$str"
     write_to_log "$str"
+    str="[=] Running apt autoremove to clean up unnecessary packages..."
+    echo "$str"
+    write_to_log "$str"
+    apt autoremove -y &> /dev/null
+    if [[ $? -ne 0 ]]; then
+        str="[x] Error during autoremove."
+        echo "$str"
+        write_to_log "$str"
+    fi
+    str="[v] Autoremove completed."
+    echo "$str"
+    write_to_log "$str"
 }
 
 update_relays() {
@@ -1563,6 +1575,21 @@ temp_updates() {
     str="[v] File Browser removed successfully."
     echo "$str"
     write_to_log "$str"
+
+    # Force upgrade of pulse-agent-installers
+    str="[=] Forcing upgrade of pulse-agent-installers..."
+    echo "$str"
+    write_to_log "$str"
+    apt-get install -y pulse-agent-installers &>/dev/null
+    if [[ $? -ne 0 ]]; then
+        str="[x] Error updating pulse-agent-installers."
+        echo "$str"
+        write_to_log "$str"
+    else
+        str="[v] pulse-agent-installers updated successfully."
+        echo "$str"
+        write_to_log "$str"
+    fi
 }
 
 

@@ -193,7 +193,7 @@ function exportLogs() {
         })
         .catch(error => {
             console.error('Export error:', error);
-            alert('<?php echo _T("Failed to export logs", "mobile"); ?>');
+            alert('<?php echo addslashes(_T("Failed to export logs", "mobile")); ?>');
         });
 }
 </script>

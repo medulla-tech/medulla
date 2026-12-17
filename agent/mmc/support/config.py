@@ -122,10 +122,10 @@ class PluginConfig(MMCConfigParser):
             self.conffile = mmctools.getConfigFile(name) if not conffile else conffile
             self.setDefault()
             fid = open(self.conffile, "r")
-            self.readfp(fid, self.conffile)
+            self.read_file(fid, self.conffile)
             if isfile(f"{self.conffile}.local"):
                 fid = open(f"{self.conffile}.local", "r")
-                self.readfp(fid, self.conffile)
+                self.read_file(fid, self.conffile)
             logger.info(f"[PluginConfig] Backend ini file activé pour {name} ({self.conffile})")
         
         self.setDefault()

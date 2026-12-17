@@ -8,7 +8,7 @@ Mapping between SA and SQL ?
 
 from sqlalchemy import create_engine, Table, MetaData
 from sqlalchemy.orm import registry
-from mmc.database.sqlalchemy_session import bind_metadata, create_session
+from mmc.database.sqlalchemy_session import bind_metadata, create_shared_session
 
 mapper_registry = registry()
 
@@ -25,7 +25,7 @@ class SqlPlugin:
         bind_metadata(self.metadata, self.db)
         self.initMappers()
         self.metadata.create_all(self.db)
-        self.session = create_session()
+        self.session = create_shared_session()
 
     def makeConnectionPath(self):
         """

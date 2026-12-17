@@ -1389,10 +1389,10 @@ class MmcServer(XMLRPC, object):
             if isinstance(obj, PluginConfig):
                 try:
                     with open(obj.conffile, "r") as fid:
-                        obj.readfp(fid, obj.conffile)
+                        obj.read_file(fid, obj.conffile)
                     if os.path.isfile(obj.conffile + ".local"):
                         with open(obj.conffile + ".local", "r") as fid:
-                            obj.readfp(fid, obj.conffile + ".local")
+                            obj.read_file(fid, obj.conffile + ".local")
                     obj.readConf()
                 except Exception as e:
                     logger.error(f"Erreur lors du rechargement du fichier {obj.conffile}")
@@ -1753,6 +1753,7 @@ class MMCApp(object):
             self.daemonize()
 
         # Do all kind of initialization
+        ret = 1
         try:
             ret = self.initialize()
         finally:
@@ -1832,8 +1833,6 @@ class MMCApp(object):
                 logger.exception("Program exception: " + str(e))
                 logger.debug("The initialisation of the XMLRPC Server returned 1")
                 return 1
-
-            l.commit()
         except Exception:
             logger.error("%s" % (traceback.format_exc()))
         logger.debug("The initialisation of the XMLRPC Server returned 0")
@@ -2271,7 +2270,9 @@ class PluginManager(Singleton):
             # Set base plugin as the first plugin to load
             plugins.remove("base")
             plugins.insert(0, "base")
-            plugins.insert(1, "admin")
+            if "admin" in plugins:
+                plugins.remove("admin")
+                plugins.insert(1, "admin")
 
         # Put pulse2 plugins as the last to be imported, else we may get a mix
         # up with pulse2 module available in the main python path

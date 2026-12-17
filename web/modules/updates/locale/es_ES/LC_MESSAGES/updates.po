@@ -471,8 +471,8 @@ msgid "Upgrade tool missing"
 msgstr "Falta la herramienta de actualización de versión"
 
 #: modules/updates/includes/html.inc.php:1100
-msgid "Distribution not supported yet"
-msgstr "Distribución aún no compatible"
+msgid "Not supported"
+msgstr "No compatible"
 
 #: modules/updates/includes/html.inc.php:1118
 msgid "Other reason"

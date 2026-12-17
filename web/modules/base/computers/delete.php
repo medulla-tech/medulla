@@ -26,67 +26,74 @@
  */
 
 $page = (!empty($_GET['from']) && $_GET['from'] != "") ? htmlentities($_GET['from']) : "index";
-require_once("modules/base/includes/computers.inc.php");
-if (in_array("imaging", $_SESSION["modulesList"])) {
-    require_once('modules/imaging/includes/xmlrpc.inc.php');
+// Deletion goes through xmppmaster only: without the module, nothing is deleted.
+$hasXmppmaster = in_array("xmppmaster", $_SESSION["supportModList"]);
+if ($hasXmppmaster) {
+    require_once('modules/xmppmaster/includes/html.inc.php');
 }
-
-if (in_array("xmppmaster", $_SESSION["supportModList"])) {
-    require_once('modules/xmppmaster/includes/xmlrpc.php');
-}
-if (in_array("xmppmaster", $_SESSION["supportModList"])) {
-    require_once('modules/xmppmaster/includes/xmlrpc.php');
-}
+// The lists pass the name in the URL, some already through htmlentities.
+$cn = isset($_GET['cn']) ? trim(html_entity_decode((string) $_GET['cn'], ENT_QUOTES, 'UTF-8')) : '';
 
 if (isset($_POST["bconfirm"])) {
     verifyCSRFToken($_POST);
 
-    // if checkbox is not checked, don't delete computer
-    if (!isset($_POST["imageWarning"])) {
+    // Only the form of an uninventoried machine posts its xmppmaster id.
+    $xmppId = isset($_POST["xmppid"]) ? (string) $_POST["xmppid"] : null;
+
+    // An inventoried machine may have images: the box has to be checked.
+    if ($xmppId === null && !isset($_POST["imageWarning"])) {
         new NotifyWidgetFailure(_("You have to check the box <b>\"I am aware that all related images (non-master) will be deleted\"</b> if you want to remove this computer."));
         header("Location: " . urlStrRedirect("base/computers/".$page));
         exit;
     } else {
-        $uuid = $_POST["objectUUID"];
-        $backup = false;
-        if (in_array("imaging", $_SESSION["modulesList"])) {
-            //$dede = xmlrpc_imagingClearMenuFromUuid($uuid);
-            $dede = xmlrpc_imagingClearMenuFromUuidAllLocation($uuid);
-        }
-        if (in_array("xmppmaster", $_SESSION["supportModList"])) {
-            xmppmaster_delcomputer($uuid, $_GET['cn']);
+        $uuid = isset($_POST["objectUUID"]) ? (string) $_POST["objectUUID"] : '';
 
-            // send message agent machine pour quel se réinscrive.
-            if(xmlrpc_getPresenceuuid($uuid)) {
-                $jid = xmlrpc_callInventoryinterface($uuid);
-                xmlrpc_setfromxmppmasterlogxmpp(
-                    "QA : Master ask a inventory to ".$jid." after delete machine of glpi [".$_SESSION["login"] ."]",
-                    "infouser",
-                    '',
-                    0,
-                    $jid,
-                    'auto',
-                    '',
-                    '',
-                    '',
-                    "master",
-                    'QuickAction | Inventory | Inventory requested'
-                );
-            }
-        }
-        $Bollreadonly = getdbreadonly();
-
-        if ($Bollreadonly) {
-            new NotifyWidgetSuccess(_("GLPI base is readonly: The computer has been deleted in xmpp not in GLPI"));
-        } else {
-            if(empty($uuid)) {
-                new NotifyWidgetSuccess(_("The computer has been deleted."));
+        $selection = null;
+        $failure = null;
+        if (!$hasXmppmaster) {
+            $failure = _("The computer has not been deleted.");
+        } elseif ($xmppId !== null) {
+            if (!ctype_digit($xmppId)) {
+                $failure = _("The computer has not been deleted.");
+            } elseif (!hasCorrectAcl("base", "computers", MachinesBulkDeleteBar::ACTIONS['xmpp'])) {
+                $failure = htmlspecialchars(MachinesBulkDeleteBar::reportLine(
+                    array('hostname' => $cn, 'ref' => $xmppId, 'reason' => 'not_allowed')
+                ), ENT_QUOTES, 'UTF-8');
             } else {
-                delComputer($uuid, $backup);
-                if (!isXMLRPCError()) {
-                    new NotifyWidgetSuccess(_("The computer has been deleted."));
+                $selection = array('kind' => 'xmpp', 'ref' => $xmppId);
+            }
+        } elseif ($uuid === '') {
+            $failure = _T("This machine is not inventoried: it is deleted from the list of uninventoried machines.", "xmppmaster");
+        } elseif (preg_match('/^UUID[0-9]+$/D', $uuid) !== 1) {
+            $failure = _("The computer has not been deleted.");
+        } else {
+            $selection = array('kind' => 'glpi', 'ref' => $uuid);
+        }
+
+        if ($failure !== null) {
+            new NotifyWidgetFailure($failure);
+        } else {
+            // One machine: the server does the whole removal, imaging included
+            // for an inventoried one.
+            $answer = xmlrpc_xmppmaster_delete_machines(array($selection), $selection['kind'] === 'glpi');
+            $row = (is_array($answer) && isset($answer['results'][0]) && is_array($answer['results'][0]))
+                ? $answer['results'][0] : null;
+            $status = ($row !== null) ? (string) ($row['status'] ?? '') : '';
+            $reason = ($row !== null) ? (string) ($row['reason'] ?? '') : '';
+
+            if ($row === null) {
+                new NotifyWidgetFailure(_T("The deletion request returned no report.", "xmppmaster"));
+            } elseif ($status === 'deleted') {
+                new NotifyWidgetSuccess(_("The computer has been deleted."));
+            } elseif ($status === 'partial' && $reason === 'glpi_readonly') {
+                new NotifyWidgetSuccess(_("GLPI base is readonly: The computer has been deleted in xmpp not in GLPI"));
+            } else {
+                // Hostname and names come from the agent and the server.
+                $line = htmlspecialchars(MachinesBulkDeleteBar::reportLine($row), ENT_QUOTES, 'UTF-8');
+                if ($status === 'partial') {
+                    new NotifyWidgetWarning($line);
                 } else {
-                    new NotifyWidgetFailure(_("The computer has not been deleted."));
+                    new NotifyWidgetFailure($line);
                 }
             }
         }
@@ -94,19 +101,30 @@ if (isset($_POST["bconfirm"])) {
         exit;
     }
 } else {
-    $uuid = urldecode($_GET["objectUUID"]);
-    $f = new PopupForm(_("Delete this computer"));
+    $uuid = isset($_GET["objectUUID"]) ? urldecode($_GET["objectUUID"]) : '';
+    // The list of uninventoried machines names its rows by their xmppmaster id.
+    $xmppId = (!empty($_GET['uninventoried']) && isset($_GET['id']) && ctype_digit((string) $_GET['id']))
+        ? (string) $_GET['id'] : null;
+    $title = ($cn !== '')
+        ? sprintf(_T("Delete %s?", "xmppmaster"), htmlspecialchars($cn, ENT_QUOTES, 'UTF-8'))
+        : _("Delete this computer");
+    $f = new PopupForm($title);
     $f->setLevel('danger');
-    $f->push(new Table());
+    if ($xmppId !== null) {
+        // No inventory, hence no imaging: nothing to acknowledge.
+        $f->add(new HiddenTpl("xmppid"), array("value" => $xmppId, "hide" => true));
+    } else {
+        $f->push(new Table());
 
-    // this checkbox has to be checked to delete a computer
-    $tr = new TrFormElement(_("I am aware that <b>all related images (non-master)</b> will be <b>DELETED</b>.<br />Check this box if it is what you want."), new CheckBoxTpl("imageWarning"), array("value" => ''));
-    $tr->setFirstColWidth('100%');
-    $f->add($tr);
+        // this checkbox has to be checked to delete a computer
+        $tr = new TrFormElement(_("I am aware that <b>all related images (non-master)</b> will be <b>DELETED</b>.<br />Check this box if it is what you want."), new CheckBoxTpl("imageWarning"), array("value" => ''));
+        $tr->setFirstColWidth('100%');
+        $f->add($tr);
 
-    $hidden = new HiddenTpl("objectUUID");
-    $f->add($hidden, array("value" => $uuid, "hide" => true));
-    $f->pop();
+        $hidden = new HiddenTpl("objectUUID");
+        $f->add($hidden, array("value" => htmlspecialchars($uuid, ENT_QUOTES, 'UTF-8'), "hide" => true));
+        $f->pop();
+    }
     $f->addDangerButton("bconfirm");
     $f->addCancelButton("bback");
     $f->display();

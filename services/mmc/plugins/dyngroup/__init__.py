@@ -767,22 +767,13 @@ def forgeRequest(elt, values):
     crit = elt
     requests = []
     bools = []
-    optimization = True
     for val in values:
-        # If there is a wildcard in a value, we don't flag this request for
-        # possible optimization
-        if optimization:
-            optimization = not "*" in val
         requests.append("%i==%s::%s==%s" % (i, module, crit, val))
         bools.append(str(i))
         i += 1
     request = "||".join(requests)
     bools = "OR(" + ",".join(bools) + ")"
-    if optimization and ComputerManager().getManagerName() == "inventory":
-        optim = {"criterion": crit, "data": values}
-    else:
-        optim = {}
-    return (request, bools, optim)
+    return (request, bools, {})
 
 
 def getDefaultModule():

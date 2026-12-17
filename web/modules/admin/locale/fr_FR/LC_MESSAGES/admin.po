@@ -655,7 +655,7 @@ msgstr "Liste des clusters"
 
 #: modules/admin/admin/ajaxpackageslist.php:77
 msgid "Package name"
-msgstr "Nom du package"
+msgstr "Nom du paquet"
 
 #: modules/admin/admin/ajaxpackageslist.php:79
 msgid "Version"
@@ -671,7 +671,7 @@ msgstr "OS"
 
 #: modules/admin/admin/ajaxpackageslist.php:82
 msgid "Package size"
-msgstr "Taille du package"
+msgstr "Taille du paquet"
 
 #: modules/admin/admin/ajaxpackageslist.php:83
 msgid "Transfer Method"
@@ -856,7 +856,7 @@ msgstr "Prise en main à distance"
 
 #: modules/admin/infoPackage.inc.php:49 modules/admin/infoPackage.inc.php:53
 msgid "Packages List"
-msgstr "Liste de packages"
+msgstr "Liste de paquets"
 
 #: modules/admin/infoPackage.inc.php:113
 msgid "Relay Rules"

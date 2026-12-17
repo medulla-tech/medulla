@@ -397,14 +397,6 @@ class Imaging(Pulse2Api):
         )
         return d
 
-    def imagingClearMenu(self, macadress):
-        """
-        clear bootmenu from the imaging server
-        """
-        d = self.callRemote("imagingClearMenu", macadress)
-        d.addErrback(self.onErrorRaise, "Imaging:imagingClearMenu", macadress)
-        return d
-
     def imagingServermenuMulticast(self, objmenu):
         """
         create bootmenu multicast from the imaging server

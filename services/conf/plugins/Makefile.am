@@ -26,7 +26,7 @@ endif
 
 pluginsconfdir = $(sysconfdir)/mmc/plugins
 dist_pluginsconf_DATA = msc.ini glpi.ini pkgs.ini dyngroup.ini imaging.ini \
-	inventory.ini medulla_server.ini glpi_search_options.ini \
+	medulla_server.ini glpi_search_options.ini \
 	support.ini xmppmaster.ini guacamole.ini inventoryconf.ini \
 	kiosk.ini admin.ini updates.ini urbackup.ini mastering.ini mobile.ini \
 	security.ini store.ini reflex.ini

@@ -42,6 +42,7 @@ if (!$clientInfo) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_subscriptions'])) {
+    verifyCSRFToken($_POST);
     $selectedIds = isset($_POST['software_ids']) ? array_map('intval', $_POST['software_ids']) : array();
     $result = xmlrpc_save_subscriptions($selectedIds);
 
@@ -63,6 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_subscriptions'])
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['sync_packages'])) {
+    verifyCSRFToken($_POST);
     $result = xmlrpc_sync_packages_async();
     if ($result && $result['success']) {
         new NotifyWidgetSuccess(_T('Synchronization started in background', 'store') . '. ' . _T('Refresh in a moment to see the status', 'store') . '.');
@@ -140,12 +142,14 @@ $subscribedIds = is_array($subscriptions) ? array_map('intval', $subscriptions) 
 <div class="subscription-actions">
     <form action="main.php?module=store&submod=store&action=subscribe" method="post" id="subscriptionForm" style="display: inline-block;">
         <input type="hidden" name="save_subscriptions" value="1">
+        <input type="hidden" name="auth_token" value="<?php echo htmlspecialchars($_SESSION['auth_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
         <div id="selectedIdsContainer"></div>
         <button type="button" id="btnOpenDisclaimer" class="btn btn-primary"><?php echo _T('Save Subscriptions', 'store'); ?></button>
     </form>
 
     <form action="main.php?module=store&submod=store&action=subscribe" method="post" id="syncForm" style="display: inline-block; margin-left: 10px; vertical-align: top;">
         <input type="hidden" name="sync_packages" value="1">
+        <input type="hidden" name="auth_token" value="<?php echo htmlspecialchars($_SESSION['auth_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
         <button type="submit" class="btnSecondary"><?php echo _T('Sync Now', 'store'); ?></button>
     </form>
 </div>

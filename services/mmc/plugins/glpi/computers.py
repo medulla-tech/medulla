@@ -30,7 +30,7 @@ class GlpiComputers(ComputerI):
             if not isinstance(location, list) and location != None:
                 location = [location]
             filt["ctxlocation"] = location
-        except exceptions.AttributeError:
+        except exceptions.AttributeError:  # pylint: disable=undefined-variable
             pass
 
         try:
@@ -103,7 +103,7 @@ class GlpiComputers(ComputerI):
             if not isinstance(location, list) and location != None:
                 location = [location]
             filt["ctxlocation"] = location
-        except exceptions.AttributeError:
+        except exceptions.AttributeError:  # pylint: disable=undefined-variable
             pass
 
         return self.glpi.getComputersList(ctx, filt)
@@ -244,7 +244,7 @@ class GlpiComputers(ComputerI):
             if not filt[0]:
                 return 0
             filt = filt[1]
-        except exceptions.AttributeError:
+        except exceptions.AttributeError:  # pylint: disable=undefined-variable
             pass
         return self.glpi.getComputerCount(ctx, filt)
 
@@ -272,12 +272,6 @@ class GlpiComputers(ComputerI):
 
     def canDelComputer(self):
         return True
-
-    def delComputer(self, ctx, uuid, backup):
-        """
-        Remove a computer, given its uuid
-        """
-        return self.glpi.delMachine(uuid)
 
     def getComputerByMac(self, mac):
         ret = self.glpi.getMachineByMacAddress("imaging_module", mac)

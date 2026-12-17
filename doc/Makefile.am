@@ -27,7 +27,6 @@ docsrc = \
 	dev/imaging/en/client_content.xml \
 	dev/imaging/en/pmrpc.xml \
 	dev/imaging/en/image_content.xml \
-	dev/inventory/en/database_documentation.xml \
 	dev/msc/en/database_documentation.xml \
 	dev/dyngroup/en/database_documentation.xml \
 	user/msc/en/pulse2_client_check_explained.xml \
@@ -39,7 +38,6 @@ docsrc = \
 
 
 docpng = \
-	dev/inventory/en/database_schema.png \
 	dev/msc/en/database_schema.png \
 	dev/dyngroup/en/database_schema.png \
 	user/msc/en/Deploy_using_MSC-Push_Pull-EN.png \

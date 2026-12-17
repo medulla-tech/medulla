@@ -1140,7 +1140,6 @@ function updatesUpgradeReasonLabels()
         'disk_var'      => _T("Not enough free space on /var", "updates"),
         'distro_info'   => _T("List of system versions missing", "updates"),
         'release_upgrader' => _T("Upgrade tool missing", "updates"),
-        'distribution'  => _T("Distribution not supported yet", "updates"),
     );
 }
 
@@ -1230,6 +1229,10 @@ function updatesUpgradeStateCell($row)
         return updatesWinBadge($categories['in_progress']['label'], $categories['in_progress']['badge'])
             . ' ' . updatesWinBadge($categories['reboot_pending']['label'], $categories['reboot_pending']['badge'],
                                     '', updatesUpgradeRestartNote());
+    }
+    // A distribution Medulla cannot upgrade: said by the badge itself
+    if ($category === 'not_concerned' && trim((string) ($row['reason'] ?? '')) === 'distribution') {
+        return updatesWinBadge(_T("Not supported", "updates"), $categories[$category]['badge']);
     }
     $tooltip = '';
     if ($category === 'not_eligible' || $category === 'not_concerned') {
@@ -2503,6 +2506,8 @@ function updatesLinuxDistributionName($distribution)
         'almalinux' => 'AlmaLinux',
         'rocky' => 'Rocky Linux',
         'rockylinux' => 'Rocky Linux',
+        'zorin' => 'Zorin OS',
+        'linuxmint' => 'Linux Mint',
     );
     return $names[strtolower((string) $distribution)] ?? (string) $distribution;
 }

@@ -21,6 +21,7 @@
  */
 
 if(isset($_POST['jid'], $_POST['switch'])){
+  verifyCSRFToken($_POST);
   if (!isset($_POST["switchsecurity"])) {
       new NotifyWidgetFailure(_("You have to check the box <b>\"I am aware that this action is forcing a <em><b>reconfiguration of all the machines</b></em> managed by the relayserver."));
       header("Location: " . urlStrRedirect("admin/admin/relaysList"));
@@ -29,7 +30,9 @@ if(isset($_POST['jid'], $_POST['switch'])){
   else{
     $result = xmlrpc_change_relay_switch($_POST['jid'], $_POST['switch'], false);
 
-    new NotifyWidgetSuccess(_('The machines of the relay '.htmlentities($_POST['jid']).' will be reconfigured'));
+    if (!isXMLRPCError()) {
+      new NotifyWidgetSuccess(_('The machines of the relay '.htmlentities($_POST['jid']).' will be reconfigured'));
+    }
     header("Location: " . urlStrRedirect("admin/admin/relaysList"));
     exit;
   }

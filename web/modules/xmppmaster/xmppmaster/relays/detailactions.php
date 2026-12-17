@@ -36,19 +36,11 @@ if(isset($_GET['jid']))
   echo '<table>';
   echo '<tr>';
     echo '<th>Reboot</th>';
-    echo '<th>Process</th>';
-    echo '<th>Disk Usage</th>';
-    echo '<th>Agent Version</th>';
-    echo '<th>Netstat</th>';
     echo '<th>Console</th>';
   echo '</tr>';
 
   echo '<tr>';
   echo '<td id="reboot" align="center"><img src="img/actions/restart.svg" height="70" width="70"></td>';
-  echo '<td id="process" align="center"><a href="'.urlStrRedirect("xmppmaster/xmppmaster/xmppMonitoring", ['jid'=>$jid, 'agenttype'=>$agenttype,'information'=>'clone_ps_aux']).'"><img src="img/actions/process.svg" height="70" width="70"></a></td>';
-  echo '<td id="diskusage" align="center"><a href="'.urlStrRedirect("xmppmaster/xmppmaster/xmppMonitoring", ['jid'=>$jid, 'agenttype'=>$agenttype,'information'=>'disk_usage']).'"><img src="img/actions/disk.svg" height="70" width="70"></a></td>';
-  echo '<td id="agentversion" align="center"><a href="'.urlStrRedirect("xmppmaster/xmppmaster/xmppMonitoring", ['jid'=>$jid, 'agenttype'=>$agenttype,'information'=>'agentinfos']).'"><img src="img/actions/info.svg" height="70" width="70"></a></td>';
-  echo '<td id="netstat" align="center"><a href="'.urlStrRedirect("xmppmaster/xmppmaster/xmppMonitoring", ['jid'=>$jid, 'agenttype'=>$agenttype,'information'=>'netstat']).'"><img src="img/actions/network.svg" height="70" width="70"></a></td>';
   echo '<td id="console" align="center"><a href="'.urlStrRedirect("xmppmaster/xmppmaster/consolexmpp", ['jid'=>$jid, 'agenttype'=>$agenttype,'information'=>'agentinfos']).'"><img src="img/actions/console.svg" height="70" width="70"></a></td>';
   echo '</tr>';
   echo '</table>';
@@ -60,8 +52,8 @@ if(isset($_GET['jid']))
     echo '<option value="'.$qa['id'].'" >'.$qa['description'].'</option>';
   }
   echo '</select>';
-  echo '<input type="hidden" name="jid" value="'.$jid.'"/>';
-  echo '<input type="hidden" name="launch_relay_qa" value="'.$jid.'"/>';
+  echo '<input type="hidden" name="jid" value="'.htmlspecialchars($jid, ENT_QUOTES, 'UTF-8').'"/>';
+  echo '<input type="hidden" name="launch_relay_qa" value="'.htmlspecialchars($jid, ENT_QUOTES, 'UTF-8').'"/>';
   echo '<input id="buttoncmd" class="btn btn-primary" type="submit" value="Send custom command">';
   echo '</form>';
 }
@@ -69,7 +61,7 @@ if(isset($_GET['jid']))
 ?>
 
 <script>
-var datas = <? echo json_encode($_GET); ?>;
+var datas = <?php echo json_encode($_GET, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
 datas.auth_token = <? echo json_encode($_SESSION['auth_token'] ?? ''); ?>;
 jQuery('#reboot').on('click', function(){
 

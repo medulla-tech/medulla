@@ -39,10 +39,6 @@ if(isset($_GET['jid']))
   echo '<div class="actions-section">';
   echo '<div class="actions-grid">';
   echo '<div class="action-item" id="reboot"><img src="img/actions/restart.svg" width="50" height="50"><span>'._T("Reboot", "xmppmaster").'</span></div>';
-  echo '<a class="action-item" href="'.urlStrRedirect("xmppmaster/xmppmaster/xmppMonitoring", ['jid'=>$jid, 'agenttype'=>$agenttype,'information'=>'clone_ps_aux']).'"><img src="img/actions/process.svg" width="50" height="50"><span>'._T("Process", "xmppmaster").'</span></a>';
-  echo '<a class="action-item" href="'.urlStrRedirect("xmppmaster/xmppmaster/xmppMonitoring", ['jid'=>$jid, 'agenttype'=>$agenttype,'information'=>'disk_usage']).'"><img src="img/actions/disk.svg" width="50" height="50"><span>'._T("Disk usage", "xmppmaster").'</span></a>';
-  echo '<a class="action-item" href="'.urlStrRedirect("xmppmaster/xmppmaster/xmppMonitoring", ['jid'=>$jid, 'agenttype'=>$agenttype,'information'=>'agentinfos']).'"><img src="img/actions/info.svg" width="50" height="50"><span>'._T("Agent details", "xmppmaster").'</span></a>';
-  echo '<a class="action-item" href="'.urlStrRedirect("xmppmaster/xmppmaster/xmppMonitoring", ['jid'=>$jid, 'agenttype'=>$agenttype,'information'=>'netstat']).'"><img src="img/actions/network.svg" width="50" height="50"><span>'._T("Netstat", "xmppmaster").'</span></a>';
   echo '<a class="action-item" href="'.urlStrRedirect("xmppmaster/xmppmaster/consolexmpp", ['jid'=>$jid, 'agenttype'=>$agenttype,'information'=>'agentinfos']).'"><img src="img/actions/console.svg" width="50" height="50"><span>'._T("Console", "xmppmaster").'</span></a>';
   echo '</div>';
   echo '</div>';
@@ -60,6 +56,7 @@ if(isset($_GET['jid']))
   echo '</select>';
   echo '<input type="hidden" name="jid" value="'.htmlspecialchars($jid).'"/>';
   echo '<input type="hidden" name="launch_relay_qa" value="'.htmlspecialchars($jid).'"/>';
+  echo '<input type="hidden" name="auth_token" value="'.htmlspecialchars($_SESSION['auth_token'] ?? '', ENT_QUOTES, 'UTF-8').'"/>';
   echo '<input class="btnPrimary" type="submit" value="'._T("Send custom command", "xmppmaster").'">';
   echo '</div>';
   echo '</form>';
@@ -71,7 +68,7 @@ if(isset($_GET['jid']))
 ?>
 
 <script>
-var datas = <? echo json_encode($_GET); ?>;
+var datas = <?php echo json_encode($_GET, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
 datas.auth_token = <? echo json_encode($_SESSION['auth_token'] ?? ''); ?>;
 jQuery('#reboot').on('click', function(){
 

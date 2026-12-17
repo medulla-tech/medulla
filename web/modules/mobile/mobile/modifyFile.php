@@ -88,6 +88,6 @@ jQuery(function() {
     jQuery('input[name="variable_content"]').prop('checked', <?php echo $variableContent ? 'true' : 'false'; ?>);
     
     //cancel button
-    jQuery('input[name="bconfirm"]').after('<input type="button" class="btnSecondary" style="margin-left:8px;" value="<?php echo _T("Cancel", "mobile"); ?>" onclick="location.href=\'main.php?module=mobile&submod=mobile&action=files\';" />');
+    jQuery('input[name="bconfirm"]').after('<input type="button" class="btnSecondary" style="margin-left:8px;" value="<?php echo htmlspecialchars(_T("Cancel", "mobile"), ENT_QUOTES); ?>" onclick="location.href=\'main.php?module=mobile&submod=mobile&action=files\';" />');
 });
 </script>

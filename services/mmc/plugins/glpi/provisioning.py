@@ -123,12 +123,21 @@ class GlpiProvisioner(ProvisionerI):
         except Exception as e:
             self.logger.error("Could not get profiles from DB: %s" % e)
             profiles_order = []
+        # GLPI profile names are matched ignoring case, spaces, '-' and '_'
+        # ('super-admin' or 'Super Admin' in GLPI -> 'Super-Admin' in Medulla),
+        # as everywhere else in mmc.plugins.admin.
+        from mmc.plugins.admin import normalize_profile_name
+
+        user_profiles = {normalize_profile_name(p) for p in (profiles or [])}
         for profile in profiles_order:
-            if profile in profiles:
+            if normalize_profile_name(profile) in user_profiles:
                 selected = profile
                 break
         if not selected:
-            self.logger.info("User GLPI's profile can't be applied")
+            self.logger.info(
+                "User '%s' GLPI profiles %s match no Medulla ACL profile %s: profile can't be applied"
+                % (authtoken.getLogin(), profiles, profiles_order)
+            )
         else:
             self.logger.debug("Selected GLPI profile is %s" % selected)
             acls = None

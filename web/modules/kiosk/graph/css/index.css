@@ -120,13 +120,16 @@
     background: rgba(37, 96, 125, 0.1);
 }
 
-.kiosk-package-os {
+.os-icon.kiosk-package-os {
     flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 0;
     opacity: 0.7;
     pointer-events: none;
 }
 
-.kiosk-package-os:first-of-type {
+.os-icon.kiosk-package-os:first-of-type {
     margin-left: auto;
 }
 

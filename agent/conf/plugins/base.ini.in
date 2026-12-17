@@ -76,7 +76,6 @@ passwordscheme = passmod
 # Computer inventory plugin to use (Pulse 2 related option)
 # [computers]
 # method = glpi
-# method = inventory
 
 # User authentication configuration
 #[authentication]

@@ -485,7 +485,7 @@ msgstr "Prise en main à distance"
 #: modules/xmppmaster/infoPackage.inc.php:405
 #: modules/xmppmaster/infoPackage.inc.php:410
 msgid "Packages List"
-msgstr "Liste de packages"
+msgstr "Liste de paquets"
 
 #: modules/xmppmaster/xmppmaster/relays/ajaxXmppRelaysList.php:124
 msgid "Relays Xmpp"
@@ -555,7 +555,7 @@ msgstr ""
 
 #: modules/xmppmaster/xmppmaster/relays/ajaxpackageslist.php:78
 msgid "Package name"
-msgstr "Nom du package"
+msgstr "Nom du paquet"
 
 #: modules/xmppmaster/xmppmaster/relays/ajaxpackageslist.php:80
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:551
@@ -575,7 +575,7 @@ msgstr "OS"
 
 #: modules/xmppmaster/xmppmaster/relays/ajaxpackageslist.php:83
 msgid "Package size"
-msgstr "Taille du package"
+msgstr "Taille du paquet"
 
 #: modules/xmppmaster/xmppmaster/relays/ajaxpackageslist.php:84
 msgid "Transfer Method"
@@ -786,23 +786,6 @@ msgstr "Console"
 #: modules/xmppmaster/xmppmaster/deployxmpp.php:88
 msgid "Select a machine"
 msgstr "Sélectionnez une machine"
-
-#: modules/xmppmaster/xmppmaster/consolexmpp.php:107
-msgid "Shell command"
-msgstr "Commande Shell"
-
-#: modules/xmppmaster/xmppmaster/consolexmpp.php:111
-#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php:131
-msgid "Press return key to start your command"
-msgstr "Appuyez sur Entrée pour lancer votre commande"
-
-#: modules/xmppmaster/xmppmaster/consolexmpp.php:125
-msgid "Command result : "
-msgstr "Résultat de la commande : "
-
-#: modules/xmppmaster/xmppmaster/consolexmpp.php:129
-msgid "Error Code :"
-msgstr "Code d'erreur : "
 
 #: modules/xmppmaster/xmppmaster/auditdeploy.php:33
 #: modules/xmppmaster/xmppmaster/localSidebarxmpp.php:28
@@ -1025,7 +1008,7 @@ msgstr "Adresse MAC"
 
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:342
 msgid "Package Details"
-msgstr "les détails du package"
+msgstr "les détails du paquet"
 
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:348
 #: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:286
@@ -1052,7 +1035,7 @@ msgstr "le plan de déploiement"
 
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:402
 msgid "Package Name"
-msgstr "Nom du package"
+msgstr "Nom du paquet"
 
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:405
 #: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:281
@@ -1100,7 +1083,7 @@ msgstr "IP master"
 
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:539
 msgid "Package and Dependency"
-msgstr "le package et ses dépendances"
+msgstr "le paquet et ses dépendances"
 
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:548
 msgid "Software"
@@ -1179,7 +1162,7 @@ msgstr "Code retour"
 
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:765
 msgid "Alternate Package"
-msgstr "Package alternatif"
+msgstr "Paquet alternatif"
 
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:770
 msgid "Set Environ Variable"
@@ -1225,7 +1208,7 @@ msgstr "Inventaire"
 
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:818
 msgid "Clear package after install"
-msgstr "Supprimer le package après installation"
+msgstr "Supprimer le paquet après installation"
 
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:827
 #: modules/xmppmaster/xmppmaster/logs/viewmachinelogs.php:831
@@ -1484,7 +1467,7 @@ msgstr "Détails du paquet"
 #: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:606
 #: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:607
 msgid "Package deleted"
-msgstr "Package supprimé"
+msgstr "Paquet supprimé"
 
 #: modules/xmppmaster/xmppmaster/logs/ajaxviewgrpdeploy.php:650
 msgid "Associated Inventory"
@@ -1574,11 +1557,11 @@ msgstr "Nom du propriétaire"
 
 #: modules/xmppmaster/xmppmaster/logs/viewgroupschedulerlogs.php:248
 msgid "Packages Info"
-msgstr "Infos des packages"
+msgstr "Infos des paquets"
 
 #: modules/xmppmaster/xmppmaster/logs/viewgroupschedulerlogs.php:254
 msgid "pkg Name"
-msgstr "Nom du package"
+msgstr "Nom du paquet"
 
 #: modules/xmppmaster/xmppmaster/logs/viewgroupschedulerlogs.php:257
 msgid "description"
@@ -1635,7 +1618,7 @@ msgstr "Aucun problème détecté dans le format des descripteurs de déploiemen
 
 #: modules/xmppmaster/xmppmaster/logs/viewgroupschedulerlogs.php:411
 msgid "package location detail"
-msgstr "détail de la localisation du package"
+msgstr "détail de la localisation du paquet"
 
 #: modules/xmppmaster/xmppmaster/logs/viewgroupschedulerlogs.php:450
 msgid "detail descripteur file xmppdeploy"
@@ -1757,7 +1740,7 @@ msgstr "Réveil réseau"
 
 #: modules/xmppmaster/xmppmaster/localSidebar.php:34
 msgid "List of Uninventoried Machines"
-msgstr "Liste des machines non-inventoriées"
+msgstr "Tous les ordinateurs non inventoriés"
 
 #: modules/xmppmaster/xmppmaster/localSidebar.php:42
 #: modules/xmppmaster/infoPackage.inc.php:415
@@ -1802,7 +1785,7 @@ msgstr ""
 
 #: modules/xmppmaster/xmppmaster/deployxmpp.php:96
 msgid "Select a package"
-msgstr "Sélectionnez un package"
+msgstr "Sélectionnez un paquet"
 
 #: modules/xmppmaster/includes/html.inc.php:87
 msgid "Change refresh"
@@ -2030,11 +2013,11 @@ msgstr "Rechargement du déploiement"
 
 #: modules/xmppmaster/xmppmaster/ajaxXmppMachinesList.php
 msgid "No uninventoried machines"
-msgstr "Aucune machine non inventoriée"
+msgstr "Aucun ordinateur non inventorié"
 
 #: modules/xmppmaster/xmppmaster/ajaxXmppMachinesList.php
 msgid "All connected machines have been inventoried."
-msgstr "Toutes les machines connectées ont été inventoriées."
+msgstr "Tous les ordinateurs connectés ont été inventoriés."
 
 #: modules/xmppmaster/xmppmaster/ajaxFiltercustom.php
 msgid "No quick actions"
@@ -2487,3 +2470,160 @@ msgstr "Demande d'inventaire <strong>envoyée</strong> pour le groupe [%s] (%d m
 
 msgid "Choose a command"
 msgstr "Choisir une commande"
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "Timeout (seconds)"
+msgstr "Délai d'attente (secondes)"
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "Time limit"
+msgstr "Délai"
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "Run"
+msgstr "Exécuter"
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "Command running..."
+msgstr "Commande en cours…"
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+#, php-format
+msgid "Return code: %s"
+msgstr "Code de retour : %s"
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "No output"
+msgstr "Aucune sortie"
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "No response from the machine."
+msgstr "Aucune réponse du poste."
+
+#: modules/glpi/infoPackage.inc.php
+msgid "Delete selected machines"
+msgstr "Supprimer les machines sélectionnées"
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Delete selection"
+msgstr "Supprimer la sélection"
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Cancel"
+msgstr "Annuler"
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Selection mode"
+msgstr "Mode sélection"
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Delete this machine?"
+msgstr "Supprimer cette machine ?"
+
+#: modules/xmppmaster/includes/html.inc.php
+#, php-format
+msgid "Delete %d machines?"
+msgstr "Supprimer %d machines ?"
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Delete"
+msgstr "Supprimer"
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Deletion report:"
+msgstr "Bilan de la suppression :"
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "An error occurred while deleting the machines."
+msgstr "Une erreur est survenue pendant la suppression des machines."
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Close"
+msgstr "Fermer"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "invalid reference"
+msgstr "référence invalide"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "not found"
+msgstr "introuvable"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "outside your entities"
+msgstr "hors de vos entités"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "relay server, not deleted"
+msgstr "serveur relais, non supprimé"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "inventoried in the meantime, not deleted"
+msgstr "inventoriée entre-temps, non supprimée"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "deletion refused by GLPI, nothing was deleted"
+msgstr "suppression refusée par GLPI, rien n'a été supprimé"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "deleted from Medulla, still present in GLPI"
+msgstr "supprimée de Medulla, toujours présente dans GLPI"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "deleted, cleanup incomplete"
+msgstr "supprimée, nettoyage incomplet"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+#, php-format
+msgid "deleted, cleanup incomplete (%s)"
+msgstr "supprimée, nettoyage incomplet (%s)"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "deletion not confirmed"
+msgstr "suppression non confirmée"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "No machine was selected."
+msgstr "Aucune machine sélectionnée."
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "The deletion request returned no report."
+msgstr "La demande de suppression n'a renvoyé aucun bilan."
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+#, php-format
+msgid "%s: %s"
+msgstr "%s : %s"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+#, php-format
+msgid "%d machine(s) deleted"
+msgstr "%d machine(s) supprimée(s)"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+#, php-format
+msgid "%d machine(s) fully deleted out of %d."
+msgstr "%d machine(s) entièrement supprimée(s) sur %d."
+
+#: modules/glpi/infoPackage.inc.php
+msgid "Delete selected uninventoried machines"
+msgstr "Supprimer les machines non inventoriées sélectionnées"
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "not allowed"
+msgstr "non autorisé"
+
+#: modules/xmppmaster/includes/html.inc.php
+#, php-format
+msgid "Deleting: %d of %d"
+msgstr "Suppression en cours : %d sur %d"
+
+#: modules/base/computers/delete.php
+msgid "This machine is not inventoried: it is deleted from the list of uninventoried machines."
+msgstr "Cette machine n'est pas inventoriée : elle se supprime depuis la liste des machines non inventoriées."
+
+#: modules/base/computers/delete.php
+#, php-format
+msgid "Delete %s?"
+msgstr "Supprimer %s ?"
+

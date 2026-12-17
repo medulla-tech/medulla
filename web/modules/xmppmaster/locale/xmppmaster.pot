@@ -765,23 +765,6 @@ msgstr ""
 msgid "Select a machine"
 msgstr ""
 
-#: modules/xmppmaster/xmppmaster/consolexmpp.php:107
-msgid "Shell command"
-msgstr ""
-
-#: modules/xmppmaster/xmppmaster/consolexmpp.php:111
-#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php:131
-msgid "Press return key to start your command"
-msgstr ""
-
-#: modules/xmppmaster/xmppmaster/consolexmpp.php:125
-msgid "Command result : "
-msgstr ""
-
-#: modules/xmppmaster/xmppmaster/consolexmpp.php:129
-msgid "Error Code :"
-msgstr ""
-
 #: modules/xmppmaster/xmppmaster/auditdeploy.php:33
 #: modules/xmppmaster/xmppmaster/localSidebarxmpp.php:28
 msgid "All users tasks"
@@ -1994,3 +1977,164 @@ msgstr ""
 #: modules/xmppmaster/infoPackage.inc.php:433
 msgid "Reload Deploy"
 msgstr ""
+
+#: modules/xmppmaster/xmppmaster/ajaxXmppMachinesList.php
+msgid "Platform"
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "Time limit"
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "Timeout (seconds)"
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "Run"
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "Command running..."
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+#, php-format
+msgid "Return code: %s"
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "No output"
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/consolecomputerxmpp.php
+msgid "No response from the machine."
+msgstr ""
+
+#: modules/glpi/infoPackage.inc.php
+msgid "Delete selected machines"
+msgstr ""
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Delete selection"
+msgstr ""
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Cancel"
+msgstr ""
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Selection mode"
+msgstr ""
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Delete this machine?"
+msgstr ""
+
+#: modules/xmppmaster/includes/html.inc.php
+#, php-format
+msgid "Delete %d machines?"
+msgstr ""
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Delete"
+msgstr ""
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Deletion report:"
+msgstr ""
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "An error occurred while deleting the machines."
+msgstr ""
+
+#: modules/xmppmaster/includes/html.inc.php
+msgid "Close"
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "invalid reference"
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "not found"
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "outside your entities"
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "relay server, not deleted"
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "inventoried in the meantime, not deleted"
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "deletion refused by GLPI, nothing was deleted"
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "deleted from Medulla, still present in GLPI"
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "deleted, cleanup incomplete"
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+#, php-format
+msgid "deleted, cleanup incomplete (%s)"
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "deletion not confirmed"
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "No machine was selected."
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "The deletion request returned no report."
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+#, php-format
+msgid "%s: %s"
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+#, php-format
+msgid "%d machine(s) deleted"
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+#, php-format
+msgid "%d machine(s) fully deleted out of %d."
+msgstr ""
+
+#: modules/glpi/infoPackage.inc.php
+msgid "Delete selected uninventoried machines"
+msgstr ""
+
+#: modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php
+msgid "not allowed"
+msgstr ""
+
+#: modules/xmppmaster/includes/html.inc.php
+#, php-format
+msgid "Deleting: %d of %d"
+msgstr ""
+
+#: modules/base/computers/delete.php
+msgid "This machine is not inventoried: it is deleted from the list of uninventoried machines."
+msgstr ""
+
+#: modules/base/computers/delete.php
+#, php-format
+msgid "Delete %s?"
+msgstr ""
+

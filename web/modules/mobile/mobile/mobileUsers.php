@@ -399,7 +399,7 @@ function submitConfigureUser() {
             }
         },
         error: function() {
-            jQuery('#configureMdmUserError').text('<?php echo _T("An error occurred. Please try again.", "mobile"); ?>').show();
+            jQuery('#configureMdmUserError').text('<?php echo addslashes(_T("An error occurred. Please try again.", "mobile")); ?>').show();
         },
         complete: function() {
             jQuery('#cfg_submit_btn').prop('disabled', false);

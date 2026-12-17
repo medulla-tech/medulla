@@ -81,12 +81,11 @@ try {
 }
 
 function deployOsLabel($os) {
-    switch (strtolower($os)) {
-        case 'win': return 'Windows';
-        case 'linux': return 'Linux';
-        case 'mac': return 'macOS';
-        default: return $os ? ucfirst($os) : '';
+    $label = OsIcon::text($os);
+    if ($label !== '') {
+        return $label;
     }
+    return $os ? ucfirst($os) : '';
 }
 
 // Page title
@@ -131,6 +130,9 @@ $deployOs = !empty($_GET['os']) ? $_GET['os'] : $packageOs;
 $tabParams = array('packageUuid' => $packageUuid, 'pid' => $pid, 'packageName' => $packageName, 'packageVersion' => $packageVersion, 'os' => $deployOs);
 $p->addTab("tabmachines", _T("Machines", "store"), "", "modules/store/store/tabMachinesDeploy.php", $tabParams);
 $p->addTab("tabgroups", _T("Groups", "store"), "", "modules/store/store/tabGroupsDeploy.php", $tabParams);
+
+// The default tab is shown without its link parameters
+$_GET = array_merge($_GET, $tabParams);
 
 $p->display();
 ?>

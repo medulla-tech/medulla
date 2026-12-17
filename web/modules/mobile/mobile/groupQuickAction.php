@@ -249,7 +249,7 @@ if (!empty($deviceKeys)) {
                 if (messageType === 'custom') {
                     var customType = jQuery('#custom-type').val().trim();
                     if (customType === '') {
-                        alert('<?php echo _T("Please enter a custom message type.", "mobile"); ?>');
+                        alert('<?php echo addslashes(_T("Please enter a custom message type.", "mobile")); ?>');
                         return;
                     }
                     messageType = customType;

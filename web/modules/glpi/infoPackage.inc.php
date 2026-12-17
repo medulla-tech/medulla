@@ -97,6 +97,17 @@ $page->setFile("modules/xmppmaster/xmppmaster/ajaxXmppMachinesList.php");
 $page->setOptions(array("visible"=>False, "noHeader"=>True));
 $submod->addPage($page);
 
+$page = new Page("ajaxDeleteMachinesBulk", _T("Delete selected machines", "xmppmaster"));
+$page->setFile("modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php");
+$page->setOptions(array("visible"=>False, "noHeader"=>True));
+$submod->addPage($page);
+
+// Same file under its own ACL: uninventoried machines are a separate right.
+$page = new Page("ajaxDeleteUninventoriedBulk", _T("Delete selected uninventoried machines", "xmppmaster"));
+$page->setFile("modules/xmppmaster/xmppmaster/ajaxDeleteMachinesBulk.php");
+$page->setOptions(array("visible"=>False, "noHeader"=>True));
+$submod->addPage($page);
+
 $page = new Page("createStaticGroup", _T("Create static group from dashboard widgets (GLPI)", "glpi"));
 $page->setFile("modules/glpi/glpi/createStaticGroup.php");
 $page->setOptions(array("visible"=>False, "noHeader"=>True));

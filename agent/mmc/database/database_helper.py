@@ -13,12 +13,6 @@ import logging
 
 from mmc.support.mmctools import Singleton
 from mmc.database.ddl import DDLContentManager, DBControl
-from mmc.database.sqlalchemy_tests import (
-    checkSqlalchemy,
-    MIN_VERSION,
-    MAX_VERSION,
-    CUR_VERSION,
-)
 from sqlalchemy import func, text
 from sqlalchemy.orm import sessionmaker, Query
 from sqlalchemy.exc import NoSuchTableError
@@ -46,12 +40,6 @@ class DatabaseHelper(Singleton):
 
     def db_check(self):
         required_version = DDLContentManager().get_version(self.my_name)
-        if not checkSqlalchemy():
-            logger.error(
-                f"Sqlalchemy: current version is {CUR_VERSION}. Must be between {MIN_VERSION} and {MAX_VERSION}"
-            )
-            return False
-
         if conn := self.connected():
             # Glpi is an external DB, its version is not managed by Pulse
 
@@ -198,7 +186,12 @@ class DatabaseHelper(Singleton):
             if not self.session:
                 self.session = Session(bind=self.db)
                 created = True
-            result = func(self, self.session, *args, **kw)
+            try:
+                result = func(self, self.session, *args, **kw)
+            finally:
+                if not created and hasattr(self.session, "release"):
+                    # Permanent session: keep no transaction open between two calls
+                    self.session.release()
             if created:
                 self.session.close()
                 self.session = None

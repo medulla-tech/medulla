@@ -24,11 +24,11 @@ mmcdatadir = $(datadir)/mmc
 SUBDIRS = confs
 
 datapaths = graph img includes jsframework logout imaging modules/admin modules/base  modules/dashboard \
-	modules/dyngroup modules/msc modules/inventory modules/glpi modules/pkgs modules/urbackup \
+	modules/dyngroup modules/msc modules/glpi modules/pkgs modules/urbackup \
 	modules/medulla_server modules/imaging modules/support \
 	modules/kiosk conf/apache modules/update \
 	modules/xmppmaster modules/updates modules/mastering modules/mobile modules/security modules/store modules/reflex \
-	index.php main.php version.php license.php forgotpassword.php token.php providers.php demobanner.php
+	index.php main.php version.php license.php token.php providers.php demobanner.php
 
 datafiles = $(shell find $(patsubst %,$(srcdir)/%,$(datapaths)) \
 		-type f \

@@ -24,9 +24,7 @@
 
 pythonmodules = plugins plugins.dyngroup plugins.dyngroup.querymanager \
 	plugins.glpi plugins.glpi.querymanager plugins.guacamole plugins.imaging \
-	plugins.inventory plugins.inventory.provisioning_plugins \
-	plugins.inventory.provisioning_plugins.network_to_entity \
-	plugins.inventory.querymanager plugins.msc plugins.msc.client \
+	plugins.msc plugins.msc.client \
 	plugins.pkgs plugins.medulla_server \
 	plugins.medulla_server.medulla-update-manager \
 	plugins.support plugins.kiosk plugins.admin plugins.updates plugins.urbackup\

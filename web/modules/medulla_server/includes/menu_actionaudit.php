@@ -69,7 +69,7 @@ $paramArray = array(
     "hostname" => !empty($_GET['hostname']) ? htmlentities($_GET['hostname']) : "",
 );
 
-$inventAction = new ActionItem(_T("Inventory", "pulse2"), "invtabs", "inventory", "inventory", "base", "computers");
+$inventAction = new ActionItem(_T("Inventory", "pulse2"), "glpitabs", "inventory", "inventory", "base", "computers");
 //$extticketAction = new ActionItem(_("extTicket issue"), "extticketcreate", "extticket", "computer", "base", "computers");
 $urbackupAction = new ActionItem(_("Urbackup"), "checkMachine", "urbackup", "urbackup", "urbackup", "urbackup");
 $imgAction = new ActionItem(_T("Imaging management", "pulse2"), "imgtabs", "imaging", "computer", "base", "computers");
@@ -105,7 +105,7 @@ function modIsActive($action)
 {
     $modActionAssoc = array(
         "img" => "imaging",
-        "inv" => "inventory",
+        "glpi" => "glpi",
         "vnc" => "msc",
         "msc" => "msc",
         "cre" => "extticket",
@@ -115,9 +115,6 @@ function modIsActive($action)
         "quick" => "xmppmaster"
     );
     $modList = $_SESSION['supportModList'];
-    if (in_array('glpi', $modList)) {
-        $modList[] = 'inventory';
-    }
     $action = strtolower($action);
     foreach ($modActionAssoc as $key => $value) {
         $mod = '';
@@ -179,7 +176,7 @@ foreach ($actions as $actionmodule) {
                 }
                 break;
             default:
-                $url = (in_array('glpi', $_SESSION['supportModList']) && $actionmodule->path == 'base/computers/invtabs') ? 'base/computers/glpitabs' : $actionmodule->path;
+                $url = $actionmodule->path;
                 echo "<a title=\"".$actionmodule->desc."\" href=\"" . urlStr($url) . $urlChunk . "\">&nbsp;</a>";
                 break;
         }

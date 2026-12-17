@@ -207,9 +207,11 @@ fi
 
 if [[ "$IMPORT_ALL" == "true" ]]; then
     import_w1125h2profrx64
+    import_w1126h2profrx64
     import_ubu2404biosamd64
     import_ubu2604biosamd64
     import_min223biosamd64
+    import_zorin181corebiosamd64
     exit 0
 fi
 

@@ -69,12 +69,6 @@ class ComputerI(metaclass=SingletonN):
         """
         pass
 
-    def delComputer(self, ctx, uuid, backup):
-        """
-        Del a computer
-        """
-        pass
-
     def editComputerName(self, ctx, uuid, name):
         """
         Edit the computer name
@@ -261,25 +255,6 @@ class ComputerManager(Singleton):
                 ret = False
                 break
         return ret
-
-    def delComputer(self, ctx, uuid, backup):
-        failed = []
-        for plugin in self.components:
-            klass = self.components[plugin]
-            instance = klass()
-            if klass().canDelComputer():
-                try:
-                    instance.delComputer(ctx, uuid, backup)
-                except Exception as e:
-                    failed.append(plugin)
-                    self.logger.error(
-                        "delComputer %s failed on backend %s: %s"
-                        % (uuid, plugin, str(e))
-                    )
-        if failed:
-            raise Exception(
-                "delComputer %s failed on backends: %s" % (uuid, ", ".join(failed))
-            )
 
     def editComputerName(self, ctx, uuid, name):
         """

@@ -15,6 +15,7 @@ if ($WEBROOT === false) {
 }
 require_once($WEBROOT . '/includes/session.inc.php');
 require_once($WEBROOT . '/includes/xmlrpc.inc.php');
+require_once($WEBROOT . '/includes/utils.inc.php');
 require_once(__DIR__ . '/../includes/xmlrpc.php');
 
 if (!function_exists('xmlCall')) {
@@ -37,6 +38,8 @@ try {
         echo json_encode(['status' => 'error', 'error' => 'Invalid action']);
         exit;
     }
+
+    verifyCSRFToken($_POST);
 
     if (!isset($_FILES['apk_file']) || $_FILES['apk_file']['error'] !== UPLOAD_ERR_OK) {
         $error_code = isset($_FILES['apk_file']) ? $_FILES['apk_file']['error'] : 'No file';

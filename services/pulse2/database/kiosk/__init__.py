@@ -274,6 +274,24 @@ class KioskDatabase(DatabaseHelper):
         names = {row.adname for row in session.execute(sql, {"machine_ids": machine_ids})}
         return sorted(names)
 
+    @DatabaseHelper._sessionm
+    def delete_machines_adgroups(self, session, machine_ids):
+        """Forget the Active Directory groups of the machines
+        (xmppmaster.machines.id). Returns the number of rows deleted."""
+        machine_ids = [int(machine_id) for machine_id in machine_ids or []]
+        if not machine_ids:
+            return 0
+        sql = text(
+            "DELETE FROM machine_adgroups WHERE machine_id IN :machine_ids"
+        ).bindparams(bindparam("machine_ids", expanding=True))
+        try:
+            result = session.execute(sql, {"machine_ids": machine_ids})
+            session.commit()
+            return int(result.rowcount or 0)
+        except Exception:
+            session.rollback()
+            raise
+
     @staticmethod
     def _legacy_entity_ids(profile, ous, names):
         """GLPI ids of the entities named by the OUs of a profile of source

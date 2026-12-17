@@ -37,16 +37,6 @@ $cn = htmlspecialchars($_GET['cn'] ?? '', ENT_QUOTES, 'UTF-8', false);
 $os = htmlspecialchars($_GET['os'] ?? '', ENT_QUOTES, 'UTF-8', false);
 $entity = htmlspecialchars($_GET['entity'] ?? '', ENT_QUOTES, 'UTF-8', false);
 $presencemachinexmpp = $_GET['presencemachinexmpp'] ?? false;
-
-$objectUUID = $_GET['objectUUID'] ?? '';
-$type = $_GET['type'] ?? '';
-$owner_realname = $_GET['owner_realname'] ?? '';
-$owner = $_GET['owner'] ?? '';
-$owner_firstname = $_GET['owner_firstname'] ?? '';
-$vnctype = $_GET['vnctype'] ?? '';
-$mod = $_GET['mod'] ?? '';
-$user = $_GET['user'] ?? '';
-$jid = $_GET['jid'] ?? '';
 ?>
 
 <div class="quick-actions-popup">
@@ -146,25 +136,6 @@ $jid = $_GET['jid'] ?? '';
             <button id="buttoncmd" class="btn btn-primary" disabled><?php echo _T("Send custom command", "xmppmaster"); ?></button>
         </div>
     </div>
-
-    <!-- Monitoring Section -->
-    <div class="monitoring-section">
-        <h3><?php echo _T("Monitoring", "xmppmaster"); ?></h3>
-        <div class="monitoring-grid">
-            <div class="monitoring-item" id="clone_ps_aux">
-                <img src="img/actions/process.svg" alt="<?php echo _T("Process list", "xmppmaster"); ?>">
-                <span id="clone_ps_aux0"><?php echo _T("Process list", "xmppmaster"); ?></span>
-            </div>
-            <div class="monitoring-item" id="disk_usage">
-                <img src="img/actions/disk.svg" alt="<?php echo _T("Disk usage", "xmppmaster"); ?>">
-                <span id="disk_usage0"><?php echo _T("Disk usage", "xmppmaster"); ?></span>
-            </div>
-            <div class="monitoring-item" id="agentinfo">
-                <img src="img/actions/info.svg" alt="<?php echo _T("Agent details", "xmppmaster"); ?>">
-                <span id="agentinfo0"><?php echo _T("Agent details", "xmppmaster"); ?></span>
-            </div>
-        </div>
-    </div>
     <?php endif; ?>
 </div>
 
@@ -181,28 +152,6 @@ $jid = $_GET['jid'] ?? '';
     <input id="description" type="hidden" name="description" value="">
     <input id="os" type="hidden" name="os" value="">
     <input id="user" type="hidden" name="user" value="">
-</form>
-
-<form name="formmonitoring" id="formmonitoring" action="main.php" method="GET" style="display:none;">
-    <input type="hidden" name="module" value="xmppmaster">
-    <input type="hidden" name="submod" value="xmppmaster">
-    <input type="hidden" name="action" value="xmppMonitoring">
-    <input type="hidden" name="UUID" value="<?php echo htmlspecialchars($objectUUID); ?>">
-    <input type="hidden" name="cn" value="<?php echo htmlspecialchars($cn); ?>">
-    <input type="hidden" name="type" value="<?php echo htmlspecialchars($type); ?>">
-    <input type="hidden" name="owner_realname" value="<?php echo htmlspecialchars($owner_realname); ?>">
-    <input type="hidden" name="entity" value="<?php echo htmlspecialchars($entity); ?>">
-    <input type="hidden" name="owner" value="<?php echo htmlspecialchars($owner); ?>">
-    <input type="hidden" name="user" value="<?php echo htmlspecialchars($user); ?>">
-    <input type="hidden" name="owner_firstname" value="<?php echo htmlspecialchars($owner_firstname); ?>">
-    <input type="hidden" name="os" value="<?php echo htmlspecialchars($os); ?>">
-    <input type="hidden" name="presencemachinexmpp" value="<?php echo htmlspecialchars($presencemachinexmpp); ?>">
-    <input type="hidden" name="vnctype" value="<?php echo htmlspecialchars($vnctype); ?>">
-    <input type="hidden" name="mod" value="<?php echo htmlspecialchars($mod); ?>">
-    <input type="hidden" name="jid" value="<?php echo htmlspecialchars($jid); ?>">
-    <input id="informationmonitor" type="hidden" name="information" value="">
-    <input id="args" type="hidden" name="args" value="">
-    <input id="kwargs" type="hidden" name="kwargs" value="">
 </form>
 
 <script type="text/javascript">
@@ -248,25 +197,8 @@ jQuery('#buttoncmd').click(function() {
 });
 <?php endif; ?>
 
-var uuid = <?php echo json_encode($_GET); ?>;
+var uuid = <?php echo json_encode($_GET, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
 uuid.auth_token = <?php echo json_encode($_SESSION['auth_token'] ?? ''); ?>;
-
-<?php if ($presencemachinexmpp): ?>
-jQuery('#clone_ps_aux, #clone_ps_aux0').click(function() {
-    jQuery('#informationmonitor').val('clone_ps_aux');
-    jQuery('#formmonitoring').submit();
-});
-
-jQuery('#disk_usage, #disk_usage0').click(function() {
-    jQuery('#informationmonitor').val('disk_usage');
-    jQuery('#formmonitoring').submit();
-});
-
-jQuery('#agentinfo, #agentinfo0').click(function() {
-    jQuery('#informationmonitor').val('agentinfos');
-    jQuery('#formmonitoring').submit();
-});
-<?php endif; ?>
 
 jQuery('#checkboxshutdown').click(function() {
     jQuery('#shutdowninfo').toggle();

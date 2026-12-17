@@ -121,7 +121,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['establishprox
     <!-- Stylesheets -->
     <link rel="stylesheet" href="modules/msc/noVNC/include/base.css" title="plain">
 
-    <script src="jsframework/lib/jquery-1.10.2.min.js" type="text/javascript"></script>
+    <script src="jsframework/lib/jquery-3.7.1.min.js" type="text/javascript"></script>
     <script type="text/javascript">INCLUDE_URI = "modules/msc/noVNC/include/"</script>
     <script src="modules/msc/noVNC/include/util.js"></script>
 </head>

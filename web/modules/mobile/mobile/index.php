@@ -234,11 +234,11 @@ function submitAddDevice() {
     jQuery('#addDeviceError').hide().text('');
 
     if (!name) {
-        jQuery('#addDeviceError').text('<?php echo _T("The device name is required", "mobile"); ?>').show();
+        jQuery('#addDeviceError').text('<?php echo addslashes(_T("The device name is required", "mobile")); ?>').show();
         return;
     }
     if (config === '') {
-        jQuery('#addDeviceError').text('<?php echo _T("Configuration is required", "mobile"); ?>').show();
+        jQuery('#addDeviceError').text('<?php echo addslashes(_T("Configuration is required", "mobile")); ?>').show();
         return;
     }
 
@@ -273,7 +273,7 @@ function submitAddDevice() {
             }
         },
         error: function() {
-            jQuery('#addDeviceError').text('<?php echo _T("An error occurred. Please try again.", "mobile"); ?>').show();
+            jQuery('#addDeviceError').text('<?php echo addslashes(_T("An error occurred. Please try again.", "mobile")); ?>').show();
         }
     });
 }

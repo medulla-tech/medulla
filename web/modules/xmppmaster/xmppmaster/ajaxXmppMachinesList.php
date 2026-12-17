@@ -59,7 +59,10 @@ $consoleActions = [];
 $vncActions = [];
 $quickActions = [];
 
+$bulkBar = new MachinesBulkDeleteBar('xmpp');
+
 foreach($machines['datas']['hostname'] as $key=>$array){
+  $bulkBar->add($machines['datas']['id'][$raw], $machines['datas']['hostname'][$raw]);
   $params[] = [
     'id' => $machines['datas']['id'][$raw],
     'hostname' => $machines['datas']['hostname'][$raw],
@@ -149,11 +152,15 @@ $n->addActionItemArray($vncActions);
 $n->addActionItemArray($consoleActions);
 $n->addActionItemArray($configActions);
 $n->addActionItemArray($quickActions);
+if (hasCorrectAcl("base", "computers", MachinesBulkDeleteBar::ACTIONS['xmpp']) && hasCorrectAcl("base", "computers", "delete")) {
+    $n->addActionItem(new ActionPopupItem(_("Delete computer"), "delete", "delete", "computer", "base", "computers", null, 400));
+}
 $n->setParamInfo($params);
 $n->start = 0;
 $n->end = $machines['total'];
 
 $n->display();
+$bulkBar->display();
 ?>
 
 <style>

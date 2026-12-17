@@ -237,8 +237,8 @@ if (isset($_GET["update"])) {
     <link href="graph/css/login.css" rel="stylesheet" media="screen" type="text/css" />
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <link rel="icon" href="img/common/favicon.ico" />
-    <script src="jsframework/lib/jquery-3.2.1.min.js" type="text/javascript"></script>
-    <script src="jsframework/lib/jquery-ui-1.12.1/jquery-ui.min.js" type="text/javascript"></script>
+    <script src="jsframework/lib/jquery-3.7.1.min.js" type="text/javascript"></script>
+    <script src="jsframework/lib/jquery-ui-1.13.3/jquery-ui.min.js" type="text/javascript"></script>
 </head>
 
 <body onload="jQuery('#username').focus()">
@@ -337,12 +337,6 @@ if (isset($_GET["update"])) {
                             $langList->setSelected($_SESSION['lang']);
                         } else {
                             $langList->setSelected($langDescList[0]);
-                        }
-
-                        if ($conf[$servList->selected]['forgotPassword']) {
-                        ?>
-                            <p><a href="forgotpassword.php?server=<?= $servList->selected ?>&lang=<?= $langList->selected ?>"><?= _("Forgot password ?") ?></a></p>
-                        <?php
                         }
 
                         if (safeCount($servDescList) == 1) {

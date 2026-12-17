@@ -81,7 +81,6 @@ if (!empty($filter) && isset($datas['name'])) {
 
 // Actions: GLPI inventory tab within the mobile module (no VNC, imaging, deployment, console)
 $glpiAction   = new ActionItem(_T("GLPI Inventory", "mobile"), "glpiPhoneTabs", "inventory", "inventory", "mobile", "mobile");
-$inventAction = new ActionItem(_T("Inventory",      "mobile"), "glpiPhoneTabs", "inventory", "inventory", "mobile", "mobile");
 
 $actionInventory = [];
 $params          = [];
@@ -134,11 +133,7 @@ foreach ($datas['uuid'] as $uuid) {
     ];
 
     // Inventory action
-    if (in_array("inventory", $_SESSION["supportModList"])) {
-        $actionInventory[] = $inventAction;
-    } else {
-        $actionInventory[] = $glpiAction;
-    }
+    $actionInventory[] = $glpiAction;
 
     // Wrap values for click-to-search
     foreach ($datas as $fld => $table) {
@@ -189,6 +184,7 @@ if (array_key_exists("location", $datas)) {
 }
 
 $n->addActionItemArray($actionInventory);
+$n->addActionItem(new ActionPopupItem(_T("Delete inventory", "mobile"), "deleteGlpiPhone", "delete", "objectUUID", "mobile", "mobile", null, 500));
 
 $n->setItemCount($count);
 $n->setNavBar(new AjaxNavBar($count, $location));

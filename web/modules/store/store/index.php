@@ -38,6 +38,7 @@ if (!$hasContract) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_software'])) {
+    verifyCSRFToken($_POST);
     $software_name = trim($_POST['software_name'] ?? '');
     $os = trim($_POST['os'] ?? '');
     $requester_name = trim($_POST['requester_name'] ?? '');
@@ -120,6 +121,7 @@ $maxperpage = isset($conf["global"]["maxperpage"]) ? $conf["global"]["maxperpage
         </div>
         <form method="post" action="main.php?module=store&submod=store&action=index">
             <input type="hidden" name="request_software" value="1">
+            <input type="hidden" name="auth_token" value="<?php echo htmlspecialchars($_SESSION['auth_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
             <div class="modal-body">
                 <div class="form-group">
                     <label for="software_name"><?php echo _T('Software Name', 'store'); ?> *</label>

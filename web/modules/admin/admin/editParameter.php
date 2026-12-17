@@ -35,25 +35,23 @@ if (!$current_row) {
 
 // Traiter la soumission
 if ($_POST && isset($_POST['update_param'])) {
-    if (!isset($_POST['auth_token']) || $_POST['auth_token'] !== $_SESSION['auth_token']) {
-        new NotifyWidgetFailure(_T("Security token validation failed", "admin"));
+    verifyCSRFToken($_POST);
+
+    $update_data = [
+        'section' => $section,
+        'nom' => $nom,
+        'valeur' => $_POST['valeur'] ?? '',
+        'valeur_defaut' => $_POST['valeur_defaut'] ?? '',
+        'description' => $_POST['description'] ?? '',
+        'activer' => isset($_POST['activer']) ? 1 : 0,
+    ];
+    $result = xmlrpc_update_config_data($table, $update_data);
+    if ($result) {
+        new NotifyWidgetSuccess(_T("Parameter updated successfully", "admin"));
+        header("Location: " . urlStrRedirect("admin/admin/parameterList", array('table' => $table)));
+        exit;
     } else {
-        $update_data = [
-            'section' => $section,
-            'nom' => $nom,
-            'valeur' => $_POST['valeur'] ?? '',
-            'valeur_defaut' => $_POST['valeur_defaut'] ?? '',
-            'description' => $_POST['description'] ?? '',
-            'activer' => isset($_POST['activer']) ? 1 : 0,
-        ];
-        $result = xmlrpc_update_config_data($table, $update_data);
-        if ($result) {
-            new NotifyWidgetSuccess(_T("Parameter updated successfully", "admin"));
-            header("Location: " . urlStrRedirect("admin/admin/parameterList", array('table' => $table)));
-            exit;
-        } else {
-            new NotifyWidgetFailure(_T("Failed to update parameter", "admin"));
-        }
+        new NotifyWidgetFailure(_T("Failed to update parameter", "admin"));
     }
 }
 

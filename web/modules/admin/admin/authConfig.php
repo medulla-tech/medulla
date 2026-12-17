@@ -51,9 +51,9 @@ if ($hasMmcConfTable) {
 }
 
 if ($_POST && isset($_POST['save_magic_link'])) {
-    if (!isset($_POST['auth_token']) || $_POST['auth_token'] !== ($_SESSION['auth_token'] ?? '')) {
-        $saveError = _T("Security token validation failed", "admin");
-    } elseif (!$hasMmcConfTable) {
+    verifyCSRFToken($_POST);
+
+    if (!$hasMmcConfTable) {
         $saveError = _T("Unable to detect MMC configuration table", "admin");
     } else {
         $ttl = (int)($_POST['magic_link_ttl_minutes'] ?? 5);

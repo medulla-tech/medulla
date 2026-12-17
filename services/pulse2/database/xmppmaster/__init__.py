@@ -650,9 +650,9 @@ class XmppMasterDatabase(DatabaseHelper):
         listarsjid = [x for x in listarsjid if x]
         if not listarsjid:
             return {}
-        listin = ",".join(["'%s'" % x for x in listarsjid])
-        sql = self._relay_machine_stats_sql("AND groupdeploy IN (%s)" % listin)
-        result = session.execute(sql)
+        sql = self._relay_machine_stats_sql("AND groupdeploy IN :relay_jids")
+        statement = text(sql).bindparams(bindparam("relay_jids", expanding=True))
+        result = session.execute(statement, {"relay_jids": listarsjid})
         session.commit()
         session.flush()
         resultatout = {}
@@ -698,43 +698,29 @@ class XmppMasterDatabase(DatabaseHelper):
         }
 
         count = 0
+        params = {}
         # filter activate
         filterars = ""
         if filter != "":
-            filterars = """ AND (relayserver.subnet LIKE '%%%s%%' OR
-                relayserver.nameserver LIKE '%%%s%%' OR
-                relayserver.ipserver LIKE '%%%s%%' OR
-                relayserver.ipconnection LIKE '%%%s%%' OR
-                relayserver.port LIKE '%%%s%%' OR
-                relayserver.portconnection LIKE '%%%s%%' OR
-                relayserver.mask LIKE '%%%s%%' OR
-                relayserver.jid LIKE '%%%s%%' OR
-                relayserver.longitude LIKE '%%%s%%' OR
-                relayserver.latitude LIKE '%%%s%%' OR
-                relayserver.classutil LIKE '%%%s%%' OR
-                relayserver.groupdeploy LIKE '%%%s%%' OR
-                relayserver.package_server_ip LIKE '%%%s%%' OR
-                relayserver.package_server_port LIKE '%%%s%%' OR
-                relayserver.syncthing_port LIKE '%%%s%%') """ % (
-                filter,
-                filter,
-                filter,
-                filter,
-                filter,
-                filter,
-                filter,
-                filter,
-                filter,
-                filter,
-                filter,
-                filter,
-                filter,
-                filter,
-                filter,
-            )
+            filterars = """ AND (relayserver.subnet LIKE :filter OR
+                relayserver.nameserver LIKE :filter OR
+                relayserver.ipserver LIKE :filter OR
+                relayserver.ipconnection LIKE :filter OR
+                relayserver.port LIKE :filter OR
+                relayserver.portconnection LIKE :filter OR
+                relayserver.mask LIKE :filter OR
+                relayserver.jid LIKE :filter OR
+                relayserver.longitude LIKE :filter OR
+                relayserver.latitude LIKE :filter OR
+                relayserver.classutil LIKE :filter OR
+                relayserver.groupdeploy LIKE :filter OR
+                relayserver.package_server_ip LIKE :filter OR
+                relayserver.package_server_port LIKE :filter OR
+                relayserver.syncthing_port LIKE :filter) """
+            params["filter"] = "%%%s%%" % filter
 
         if listidars:
-            listin = "%s" % ",".join([str(x) for x in listidars if x != ""])
+            params["relay_ids"] = [x for x in listidars if x != ""]
             sql = """
                 SELECT SQL_CALC_FOUND_ROWS
                     relayserver.id AS relayserver_id,
@@ -772,16 +758,14 @@ class XmppMasterDatabase(DatabaseHelper):
                                                                                     FROM
                                                                                         xmppmaster.has_cluster_ars
                                                                                     WHERE
-                                                                                        id_ars in  (%s))
+                                                                                        id_ars in :relay_ids)
 
-                    )""" % (
-                filterars,
-                listin,
-            )
+                    )""" % filterars
             if start != -1 and limit != -1:
                 sql = sql + "LIMIT %s OFFSET %s" % (limit, start)
             sql = sql + ";"
-            result = session.execute(sql)
+            statement = text(sql).bindparams(bindparam("relay_ids", expanding=True))
+            result = session.execute(statement, params)
 
             #  Count the ARS
             sql_count = "SELECT FOUND_ROWS();"
@@ -7798,148 +7782,107 @@ class XmppMasterDatabase(DatabaseHelper):
                 "xmpp signal changement status on machine no exist %s" % jid)
 
     @DatabaseHelper._sessionm
-    def delMachineXmppPresence(self, session, uuidinventory):
-        """
-        del machine of table machine
-        """
-        result = ["-1"]
-        typemachine = "machine"
-        try:
-            sql = (
-                """SELECT
-                        id, hostname, agenttype
-                    FROM
-                        xmppmaster.machines
-                    WHERE
-                        xmppmaster.machines.uuid_inventorymachine = '%s';"""
-                % uuidinventory
-            )
-            id = session.execute(text(sql))
-            session.commit()
-            session.flush()
-            result = [x for x in id][0]
-            sql = (
-                """DELETE FROM `xmppmaster`.`machines`
-                    WHERE
-                        `xmppmaster`.`machines`.`id` = '%s';"""
-                % result[0]
-            )
-            if result[2] == "relayserver":
-                typemachine = "relayserver"
-                sql2 = (
-                    """UPDATE `xmppmaster`.`relayserver`
-                            SET
-                                `enabled` = '0'
-                            WHERE
-                                `xmppmaster`.`relayserver`.`nameserver` = '%s';"""
-                    % result[1]
-                )
-                session.execute(text(sql2))
-            session.execute(text(sql))
-            session.commit()
-            session.flush()
-        except IndexError:
-            logger.warning(
-                "Configuration agent machine uuidglpi [%s]. no uuid in base for configuration"
-                % uuidinventory
-            )
-            return {}
-        except Exception as e:
-            logger.error(str(e))
-            return {}
-        resulttypemachine = {"type": typemachine}
-        return resulttypemachine
+    def get_machines_for_removal(self, session, uuids, ids):
+        """Rows of machines named by their GLPI uuid ("UUID<n>") or by their id,
+        duplicates included: id, jid, hostname, agenttype, uuid_inventorymachine,
+        enabled (online), entity_id (GLPI id, None when unknown)."""
+        uuids = [str(uuid) for uuid in uuids or [] if uuid]
+        ids = [int(machine_id) for machine_id in ids or []]
+        clauses = []
+        params = {}
+        binds = []
+        if uuids:
+            clauses.append("m.uuid_inventorymachine IN :uuids")
+            params["uuids"] = uuids
+            binds.append(bindparam("uuids", expanding=True))
+        if ids:
+            clauses.append("m.id IN :ids")
+            params["ids"] = ids
+            binds.append(bindparam("ids", expanding=True))
+        if not clauses:
+            return []
+        sql = text(
+            "SELECT m.id, m.jid, m.hostname, m.agenttype, m.uuid_inventorymachine,"
+            " m.enabled, ge.glpi_id AS entity_id"
+            " FROM machines m"
+            " LEFT JOIN glpi_entity ge ON ge.id = m.glpi_entity_id"
+            " WHERE " + " OR ".join(clauses) +
+            " ORDER BY m.id"
+        ).bindparams(*binds)
+        return [
+            {
+                "id": int(row.id),
+                "jid": row.jid or "",
+                "hostname": row.hostname or "",
+                "agenttype": row.agenttype or "",
+                "uuid_inventorymachine": row.uuid_inventorymachine or "",
+                "enabled": bool(row.enabled),
+                "entity_id": None if row.entity_id is None else int(row.entity_id),
+            }
+            for row in session.execute(sql, params)
+        ]
 
     @DatabaseHelper._sessionm
-    def delMachineXmppPresenceHostname(self, session, hostname):
-        """
-        Remove the `hostname` machine from the xmppmaster database.
-
-        Args:
-            session: The SQL Alchemy session.
-            hostname: The hostname of the machine we want to remove.
-        """
-        result = ["-1"]
-        typemachine = "machine"
-
+    def delete_machines_rows(self, session, machine_ids):
+        """Delete machines by id with their current state (reset queue, cluster
+        slots, AD organization); relays are never deleted. History is kept.
+        Returns the number of machines deleted."""
+        machine_ids = [int(machine_id) for machine_id in machine_ids or []]
+        if not machine_ids:
+            return 0
         try:
-            list_hostname = (
-                """SELECT
-                        id, hostname, agenttype
-                    FROM
-                        xmppmaster.machines
-                    WHERE
-                        xmppmaster.machines.hostname  like '%s';"""
-                % hostname
+            rows = session.execute(
+                text(
+                    "SELECT id, jid, uuid_inventorymachine FROM machines"
+                    " WHERE id IN :machine_ids"
+                    " AND COALESCE(agenttype, '') <> 'relayserver'"
+                ).bindparams(bindparam("machine_ids", expanding=True)),
+                {"machine_ids": machine_ids},
+            ).fetchall()
+            ids = [int(row.id) for row in rows]
+            if not ids:
+                session.commit()
+                return 0
+            jids = sorted({row.jid for row in rows if row.jid})
+            inventory_ids = sorted(
+                {
+                    int(self.uuidtoid(row.uuid_inventorymachine))
+                    for row in rows
+                    if re.fullmatch(r"UUID[0-9]+", row.uuid_inventorymachine or "")
+                }
             )
-
-            machines_id = session.execute(text(list_hostname))
-
-            session.commit()
-            session.flush()
-
-            result = [x for x in machines_id][0]
-
-            delete_machine = (
-                """DELETE FROM `xmppmaster`.`machines`
-                                WHERE
-                                    `xmppmaster`.`machines`.`id` = '%s';"""
-                % result[0]
-            )
-
-            if result[2] == "relayserver":
-                typemachine = "relayserver"
-                update_status = (
-                    """UPDATE `xmppmaster`.`relayserver`
-                            SET
-                                `enabled` = '0'
-                            WHERE
-                                `xmppmaster`.`relayserver`.`nameserver` = '%s';"""
-                    % result[1]
+            if jids:
+                session.execute(
+                    text("DELETE FROM reset_machine WHERE jid IN :jids").bindparams(
+                        bindparam("jids", expanding=True)
+                    ),
+                    {"jids": jids},
                 )
-                session.execute(text(update_status))
-
-            session.execute(text(delete_machine))
-            session.commit()
-            session.flush()
-        except IndexError as index_error:
-            logger.warning(
-                "The machine %s has not been found in the database. We cannot delete it."
-                % hostname
+                session.execute(
+                    text(
+                        "DELETE FROM cluster_resources WHERE jidmachine IN :jids"
+                    ).bindparams(bindparam("jids", expanding=True)),
+                    {"jids": jids},
+                )
+            if inventory_ids:
+                session.execute(
+                    text(
+                        "DELETE FROM organization_ad"
+                        " WHERE id_inventory IN :inventory_ids"
+                    ).bindparams(bindparam("inventory_ids", expanding=True)),
+                    {"inventory_ids": inventory_ids},
+                )
+            result = session.execute(
+                text("DELETE FROM machines WHERE id IN :ids").bindparams(
+                    bindparam("ids", expanding=True)
+                ),
+                {"ids": ids},
             )
-            logger.warning("We obtained the error: %s" % index_error)
-            return {}
-        except Exception as e:
-            logger.error(str(e))
-            return {}
-
-        resulttypemachine = {"type": typemachine}
-        return resulttypemachine
-
-    @DatabaseHelper._sessionm
-    def get_machine_from_hostname(self, session, hostname):
-        """
-        Retrieve the machine based on `hostname`
-        Args:
-            session: The SQL Alchemy session
-            hostname: The hostname of the machines we are searching
-        Returns:
-            List of dict. The dict contains all the machines found.
-        """
-        sql = (
-            """
-                    SELECT
-                        *
-                    FROM
-                        machines
-                    WHERE
-                        hostname like "%s%%";"""
-            % hostname
-        )
-        result = session.execute(text(sql))
-        session.commit()
-        session.flush()
-        return [rowproxy._asdict() for rowproxy in result]
+            session.commit()
+            return int(result.rowcount or 0)
+        except Exception:
+            session.rollback()
+            raise
 
     def jid_to_hostname(self, jid):
         try:
@@ -9940,7 +9883,10 @@ class XmppMasterDatabase(DatabaseHelper):
                         RelayServer.jid, "/", 1) == jid.split("/")[0],
                     RelayServer.mandatory == 0,
                 )
-            ).update({RelayServer.switchonoff: switch})
+            ).update(
+                {RelayServer.switchonoff: int(switch)},
+                synchronize_session=False,
+            )
             try:
                 cluster = (
                     session.query(Has_cluster_ars.id_cluster)

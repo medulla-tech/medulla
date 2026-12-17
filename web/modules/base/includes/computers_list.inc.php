@@ -104,7 +104,6 @@ function list_computers(
 
     $emptyAction = new EmptyActionItem();
 
-    $inventAction = new ActionItem(_("Inventory"), "invtabs", "inventory", "inventory", "base", "computers");
     $glpiAction = new ActionItem(_("GLPI Inventory"), "glpitabs", "inventory", "inventory", "base", "computers");
     $logAction = new ActionItem(_("View deployment details"), "viewlogs", "logfile", "computer", "xmppmaster", "xmppmaster");
     $mscAction = new ActionItem(_("Software deployment"), "msctabs", "install", "computer", "base", "computers");
@@ -205,11 +204,7 @@ function list_computers(
             $value['gid'] = $filter['gid'];
         }
 
-        if (in_array("inventory", $_SESSION["supportModList"])) {
-            $actionInventory[] = $inventAction;
-        } else {
-            $actionInventory[] = $glpiAction;
-        }
+        $actionInventory[] = $glpiAction;
 
         if (in_array("xmppmaster", $_SESSION["supportModList"])) {
             $action_deploy_msc[] = $mscAction;

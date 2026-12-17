@@ -469,7 +469,7 @@ msgid "Upgrade tool missing"
 msgstr ""
 
 #: modules/updates/includes/html.inc.php:1100
-msgid "Distribution not supported yet"
+msgid "Not supported"
 msgstr ""
 
 #: modules/updates/includes/html.inc.php:1118
