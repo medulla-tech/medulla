@@ -96,10 +96,6 @@ msgstr "La actualización se ha realizado correctamente. Por favor, vuelva a con
 msgid "Error updating. You have been disconnected for security reasons."
 msgstr "Error de actualización. Ha sido desconectado por razones de seguridad."
 
-#: index.php:307
-msgid "Forgot password ?"
-msgstr "¿Ha olvidado su contraseña?"
-
 #: index.php:316
 msgid "Server"
 msgstr "Servidor"
@@ -2246,26 +2242,6 @@ msgstr "Directorio de inicio del usuario"
 #: modules/base/views/index.tpl.php:94
 msgid "Backup"
 msgstr "Copia de seguridad"
-
-#: forgotpassword.php:24
-msgid "A password reset link has been sent."
-msgstr "Se ha enviado un enlace para restablecer la contraseña."
-
-#: forgotpassword.php:26
-msgid "Can't reset your password. Please contact your administrator."
-msgstr "No se puede restablecer la contraseña. Póngase en contacto con su administrador."
-
-#: forgotpassword.php:74 forgotpassword.php:80
-msgid "Password reset"
-msgstr "Restablecer contraseña"
-
-#: forgotpassword.php:76
-msgid "Login or mail"
-msgstr "Inicio de sesión o correo"
-
-#: forgotpassword.php:81
-msgid "Back"
-msgstr "Volver"
 
 #: logview/*.php
 msgid "Criteria"
