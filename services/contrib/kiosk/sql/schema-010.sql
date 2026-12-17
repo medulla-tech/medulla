@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS `machine_adgroups` (
     `machine_id` INT NOT NULL COMMENT 'xmppmaster.machines.id',
     `adname` VARCHAR(255) NOT NULL,
     PRIMARY KEY (`machine_id`, `adname`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB;
 
 UPDATE version SET Number = 10;
 

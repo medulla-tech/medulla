@@ -22,7 +22,6 @@
 
 
 use imaging;
-SET SESSION character_set_server=UTF8;
 SET NAMES 'utf8';
 
 

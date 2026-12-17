@@ -34,14 +34,14 @@ CREATE TABLE IF NOT EXISTS acl_feature_definitions (
     acl_entry VARCHAR(200) NOT NULL COMMENT 'Single ACL entry (module#submod#action)',
     access_type ENUM('ro', 'rw') NOT NULL COMMENT 'Whether this entry is for read or write access',
     KEY idx_feature_key (feature_key)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB;
 
 -- Available profiles
 CREATE TABLE IF NOT EXISTS acl_profiles (
     id INT AUTO_INCREMENT PRIMARY KEY,
     profile_name VARCHAR(64) NOT NULL UNIQUE COMMENT 'Profile name (must match GLPI profile)',
     display_order INT NOT NULL DEFAULT 0 COMMENT 'Display order in UI'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB;
 
 INSERT INTO acl_profiles (profile_name, display_order) VALUES
 ('Super-Admin', 1),
@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS acl_categories (
     category_key VARCHAR(50) NOT NULL UNIQUE COMMENT 'Category identifier used in acl_feature_definitions',
     label VARCHAR(100) NOT NULL COMMENT 'Display label',
     display_order INT NOT NULL DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB;
 
 INSERT INTO acl_categories (category_key, label, display_order) VALUES
 ('dashboard', 'Dashboard', 1),
@@ -73,7 +73,7 @@ CREATE TABLE IF NOT EXISTS acl_profile_features (
     feature_key VARCHAR(100) NOT NULL COMMENT 'Feature identifier',
     access_level ENUM('ro', 'rw') NOT NULL DEFAULT 'ro',
     UNIQUE KEY uk_profile_feature (profile_name, feature_key)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB;
 
 -- =============================================
 -- Feature definitions data (from Excel)

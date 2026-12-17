@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS `xmppmaster`.`historylogs` (
   `why` varchar(255),
   `priority` int(11),
   `who` varchar(45)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 -- ici quand on supprime un enregistrement dans la table logs. celui ci est ajoute par trigger dans la base history.
 

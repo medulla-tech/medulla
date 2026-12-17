@@ -34,8 +34,7 @@ CREATE TABLE IF NOT EXISTS  `uptime_machine` (
   PRIMARY KEY (`id`),
   KEY `ind_jiddata` (`jid`(12) DESC)
 ) 
-ENGINE=InnoDB 
-DEFAULT CHARSET=utf8
+ENGINE=InnoDB
 COMMENT 'this table count uptime xmppagent ON OFF';
 
 UPDATE version SET Number = 47;

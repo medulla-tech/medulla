@@ -32,7 +32,7 @@
 DROP TABLE IF EXISTS `version`;
 CREATE TABLE `version` (
   `Number` tinyint(4) unsigned NOT NULL DEFAULT '0'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 --
 -- Table structure for profils
@@ -43,6 +43,6 @@ CREATE TABLE IF NOT EXISTS `profiles` (
 	`name` varchar(50) NOT NULL,
 	`active` boolean,
 	`creation_date` datetime
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 INSERT INTO `version` VALUES (1);

@@ -59,7 +59,7 @@ CREATE temporary TABLE IF NOT EXISTS tmp_kb_updateid (
   `c1` varchar(64) NOT NULL,
   PRIMARY KEY (`c1`),
   UNIQUE KEY `c1_UNIQUE` (`c1`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 ;
+) ENGINE=InnoDB ;
 truncate tmp_kb_updateid;
 -- -----------------------------------------------------------------------
 -- Boucle pour remplir la table tmp_kb_updateid avec les KB de KB_LIST
@@ -131,7 +131,7 @@ CREATE temporary TABLE IF NOT EXISTS tmp_t1 (
     `c1` VARCHAR(64) NOT NULL,
     PRIMARY KEY (`c1`),
     UNIQUE KEY `c1_UNIQUE` (`c1`)
-)  ENGINE=INNODB DEFAULT CHARSET=UTF8;
+)  ENGINE=INNODB;
 truncate tmp_t1;
 --  on split , dans tmp_t1
 iterator:

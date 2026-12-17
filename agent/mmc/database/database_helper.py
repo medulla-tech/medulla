@@ -111,9 +111,9 @@ class DatabaseHelper(Singleton):
         url = f"{self.config.dbdriver}://{self.config.dbuser}:{self.config.dbpasswd}@{self.config.dbhost}{port}/{self.config.dbname}"
         if "mysql" in self.config.dbdriver:
             # See http://www.sqlalchemy.org/docs/05/reference/dialects/mysql.html#character-sets
-            # charset=utf8 will convert all data to UTF-8, even if tables are
-            # stored in Latin-1
-            url += "?charset=utf8"
+            # charset=utf8mb4 will convert all data to UTF-8 (4-byte characters
+            # included), even if tables are stored in Latin-1
+            url += "?charset=utf8mb4"
             if "mysqldb" not in self.config.dbdriver:
                 url += "&use_unicode=0"
             else:

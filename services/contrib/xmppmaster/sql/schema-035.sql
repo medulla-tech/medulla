@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS `xmppmaster`.`def_remote_deploy_status` (
   `label` varchar(255) NOT NULL,
   `type` varchar(255),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8
+) ENGINE=InnoDB
 COMMENT = 'this table allows you to define the regexp to apply 1 status according to 1 log of type deploy';
 
 -- ----------------------------------------------------------------------

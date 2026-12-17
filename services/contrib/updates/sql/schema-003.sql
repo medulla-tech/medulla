@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS `office_channels` (
   `release_name` varchar(16) NULL COMMENT 'e.g. 2610',
   `available_at` datetime NULL,
   PRIMARY KEY (`channel_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 ALTER TABLE `replication`
   ADD COLUMN IF NOT EXISTS `office_channels_version` varchar(64) NULL COMMENT 'version of the Office channels list' AFTER `linux_releases_version`;

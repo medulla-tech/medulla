@@ -20,7 +20,6 @@
 -- Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 -- MA 02110-1301, USA.
 
-SET SESSION character_set_server=UTF8;
 SET NAMES 'utf8';
 
 -- Add new parameter ##PULSE2_DAVOS_OPTS## for boot services using davos

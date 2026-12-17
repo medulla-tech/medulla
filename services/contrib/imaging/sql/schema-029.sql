@@ -18,7 +18,6 @@
 -- along with MMC; If not, see <http://www.gnu.org/licenses/.>
 
 use imaging;
-SET SESSION character_set_server=UTF8;
 SET NAMES 'utf8';
 
 START TRANSACTION;

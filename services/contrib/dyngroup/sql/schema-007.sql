@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS `logs` (
   `module` varchar(255) DEFAULT '',
   `text` varchar(4096) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=MyISAM;
 
 --
 -- Table structure for table `Lang_code_windows`
@@ -47,7 +47,7 @@ CREATE TABLE `Lang_code_windows` (
   `country_name` varchar(45) NOT NULL,
   `enabled` tinyint(4) NOT NULL DEFAULT 0,
   PRIMARY KEY (`lang_codes`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB;
 --
 --  data for table `Lang_code_windows`
 --

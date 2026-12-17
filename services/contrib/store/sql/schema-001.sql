@@ -31,7 +31,7 @@ USE store;
 -- Table de versioning (requise par le module pour le check de version)
 CREATE TABLE IF NOT EXISTS version (
     Number TINYINT UNSIGNED NOT NULL DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 INSERT INTO version (Number)
 SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM version);

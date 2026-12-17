@@ -41,7 +41,7 @@ CREATE TABLE `upd_list` (
   PRIMARY KEY (`id`),
   KEY `id_unique` (`list_name`),
   KEY `idx_list_name` (`list_name`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=4;
 --
 -- Dumping data for table `upd_list`
 --
@@ -65,7 +65,7 @@ CREATE TABLE `upd_method` (
   `msg_method` text DEFAULT '{}',
   PRIMARY KEY (`id`),
   UNIQUE KEY `method_UNIQUE` (`method`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=5;
 --
 -- Dumping data for table `upd_method`
 --
@@ -93,7 +93,7 @@ CREATE TABLE `upd_package` (
   `creation_date` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
   KEY `idx_name_package` (`package`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 --
 -- Dumping data for table `upd_package`
@@ -114,7 +114,7 @@ CREATE TABLE `upd_package_unknown` (
   `platform` varchar(45) DEFAULT NULL,
   `reception_date` timestamp NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 --
 -- Dumping data for table `upd_package_unknown`
 --
@@ -137,7 +137,7 @@ CREATE TABLE `upd_list_package` (
   KEY `fk_pack` (`package_id`),
   KEY `fk_list` (`list_id`),
   KEY `fk_methode` (`method_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 --
 -- Dumping data for table `upd_list_package`
 --
@@ -160,7 +160,7 @@ CREATE TABLE `upd_msg_send` (
   `ars` varchar(255) DEFAULT NULL COMMENT 'ars\n',
   `session_id` varchar(25) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 --
 -- Dumping data for table `upd_msg_send`
@@ -187,7 +187,7 @@ CREATE TABLE `upd_rules` (
   PRIMARY KEY (`id`),
   KEY `pack_id` (`package_id`),
   KEY `method_id` (`method_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 --
 -- Dumping data for table `upd_rules`

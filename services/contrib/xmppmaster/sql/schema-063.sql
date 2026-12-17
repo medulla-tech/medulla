@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS `pulse_users` (
   `comment` varchar(512) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `login_UNIQUE` (`login`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 -- ----------------------------------------------------------------------
 -- Creation table pulse_teams
 -- This table is used to define the teams
@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS `pulse_teams` (
   `name` varchar(120) NOT NULL,
   `comment` varchar(1024) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 -- ----------------------------------------------------------------------
 -- Creation table pulse_preferences
@@ -66,7 +66,7 @@ CREATE TABLE IF NOT EXISTS `pulse_preferences` (
   CONSTRAINT `fk_pulse_preferences_1` FOREIGN KEY (`id_user`) REFERENCES `pulse_users` (`id`)
   ON DELETE NO ACTION
   ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 -- ----------------------------------------------------------------------
 -- Creation table pulse_team_user
@@ -88,7 +88,7 @@ CREATE TABLE IF NOT EXISTS `pulse_preferences` (
   CONSTRAINT `fk_pulse_team_user_2` FOREIGN KEY (`id_team`) REFERENCES `pulse_teams` (`id`)
   ON DELETE CASCADE
   ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 
 -- ----------------------------------------------------------------------

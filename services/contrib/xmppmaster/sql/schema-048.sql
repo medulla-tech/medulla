@@ -38,7 +38,7 @@ CREATE TABLE `mon_machine` (
   PRIMARY KEY (`id`),
   KEY `fk_Monitoring_machine_machines_idx` (`machines_id`),
   CONSTRAINT `fk_Monitoring_machine_machines` FOREIGN KEY (`machines_id`) REFERENCES `machines` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='"system" : {\n            "cpu"       : "18%",\n            "memory"    : "45%",\n            "storage1"  : "65%",  \n            "storage2"  : "43%",\n            "cpuTemp"   : "40",\n            "mbTemp"    : "35",\n            "cpuFan"    : "1250",\n            "status" : "warning"     \n            "alarms"   : "ALARM_INTRUSION",\n            "counters"  : {\n                "intrusions"    : "nnn"\n            },\n            "average"  : {\n                "cpuTemp"    : "nnn",\n                "mbTemp"     : "nnn",   \n                "cpuFan"     : "nnn",\n                "memory"     : "nnn"\n            },\n            "maximum"  : {\n                "cpuTemp"    : "nnn",\n                "mbTemp"     : "nnn",   \n                "cpuFan"     : "nnn",\n                "memory"     : "nnn",\n            }\n\n        }, ' ;
+) ENGINE=InnoDB COMMENT='"system" : {\n            "cpu"       : "18%",\n            "memory"    : "45%",\n            "storage1"  : "65%",  \n            "storage2"  : "43%",\n            "cpuTemp"   : "40",\n            "mbTemp"    : "35",\n            "cpuFan"    : "1250",\n            "status" : "warning"     \n            "alarms"   : "ALARM_INTRUSION",\n            "counters"  : {\n                "intrusions"    : "nnn"\n            },\n            "average"  : {\n                "cpuTemp"    : "nnn",\n                "mbTemp"     : "nnn",   \n                "cpuFan"     : "nnn",\n                "memory"     : "nnn"\n            },\n            "maximum"  : {\n                "cpuTemp"    : "nnn",\n                "mbTemp"     : "nnn",   \n                "cpuFan"     : "nnn",\n                "memory"     : "nnn",\n            }\n\n        }, ' ;
 
 --
 -- Table structure for table `mon_devices`
@@ -58,7 +58,7 @@ CREATE TABLE `mon_devices` (
   PRIMARY KEY (`id`),
   KEY `fk_mon_reader_mon_machine1_idx` (`mon_machine_id`),
   CONSTRAINT `fk_mon_reader_mon_machine1` FOREIGN KEY (`mon_machine_id`) REFERENCES `mon_machine` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='this table defines the parameters for a device. eg.\n\n "serial" : "IMA3C08298",\n            "firmware"  : "2.45",\n            "status" : "error"      \n            "message"   : "HOOD_OPEN",\n            "counters"  : {\n                "receipts"      : "nnn",\n                "noPaper"       : "nnn",\n                "hoodOpen"      : "nnn",\n                "initErrors"    : "nnn",\n                "printErrors"   : "nnn",\n                "cutErrors"     : "nnn",\n                "loadingFaults" : "nnn",\n                "comErrors"     : "nnn"\n\n';
+) ENGINE=InnoDB COMMENT='this table defines the parameters for a device. eg.\n\n "serial" : "IMA3C08298",\n            "firmware"  : "2.45",\n            "status" : "error"      \n            "message"   : "HOOD_OPEN",\n            "counters"  : {\n                "receipts"      : "nnn",\n                "noPaper"       : "nnn",\n                "hoodOpen"      : "nnn",\n                "initErrors"    : "nnn",\n                "printErrors"   : "nnn",\n                "cutErrors"     : "nnn",\n                "loadingFaults" : "nnn",\n                "comErrors"     : "nnn"\n\n';
 
 --
 -- Table structure for table `mon_event`
@@ -76,7 +76,7 @@ DROP TABLE IF EXISTS `mon_event`;
   PRIMARY KEY (`id`),
   KEY `fk_mon_event_1_idx` (`machines_id`),
   CONSTRAINT `fk_mon_event_1` FOREIGN KEY (`machines_id`) REFERENCES `mon_machine` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 --
 -- Table structure for table `mon_device_service`
@@ -90,7 +90,7 @@ CREATE TABLE `mon_device_service` (
   `structure_json_controle` text NOT NULL COMMENT 'json structure defining the object and bindings',
   `html_form` text,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 --
 -- Table structure for table `mon_rules`
@@ -110,7 +110,7 @@ CREATE TABLE `mon_rules` (
   `user` varchar(255) DEFAULT NULL COMMENT 'the user who defined this rule',
   `comment` varchar(1024) DEFAULT NULL COMMENT 'explains the contents of this rule',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 --
 -- Table structure for table `mon_panels_template`
@@ -127,7 +127,7 @@ CREATE TABLE `mon_panels_template` (
   `status` int(11) NOT NULL DEFAULT '1',
   `comment` varchar(1024) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 DROP procedure IF EXISTS `mon-onlineoffline`;
 DELIMITER $$

@@ -36,7 +36,6 @@ CREATE TABLE IF NOT EXISTS `organization` (
   `name` VARCHAR(45) NOT NULL,
   PRIMARY KEY (`id`))
 ENGINE = InnoDB
-DEFAULT CHARACTER SET = utf8
 COMMENT = 'organization table';
 
 -- -----------------------------------------------------
@@ -50,8 +49,7 @@ CREATE TABLE IF NOT EXISTS `packageslist` (
   `packageuuid` VARCHAR(45) NOT NULL,
   `organization_id` INT(11) NOT NULL,
   PRIMARY KEY (`id`))
-ENGINE = InnoDB
-DEFAULT CHARACTER SET = utf8;
+ENGINE = InnoDB;
 
 -- ----------------------------------------------------------------------
 -- Database version

@@ -60,7 +60,7 @@ USE `xmppmaster`;
   UNIQUE KEY `index_uniq_kb` (`id_machine`,`kb`),
   KEY `up_machine_windows_id_machine1_idx` (`id_machine`),
   CONSTRAINT `fk_up_machine_windows_2` FOREIGN KEY (`id_machine`) REFERENCES `machines` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+) ENGINE=InnoDB;
 
 
 -- if enabled change sur machine le mettre a jour dans up_machine_major_windows
@@ -93,7 +93,7 @@ CREATE TABLE `up_packages_major_Lang_code` (
   `iso_filename` varchar(250) NOT NULL,
   `package_uuid` varchar(64) NOT NULL,
   PRIMARY KEY (`lang_code`,`major`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB;
 --
 -- Dumping data for table `up_packages_major_Lang_code` for windows 11
 --

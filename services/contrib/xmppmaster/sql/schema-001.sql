@@ -26,7 +26,7 @@
 
 
 
-CREATE DATABASE  IF NOT EXISTS `xmppmaster` /*!40100 DEFAULT CHARACTER SET utf8 */;
+CREATE DATABASE  IF NOT EXISTS `xmppmaster`;
 USE `xmppmaster`;
 
 --
@@ -51,7 +51,7 @@ CREATE TABLE `deploy` (
   `login` varchar(45) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `sessionid_UNIQUE` (`sessionid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 
 --
@@ -65,7 +65,7 @@ CREATE TABLE `has_guacamole` (
   `idinventory` int(11) NOT NULL,
   `protocol` varchar(10) NOT NULL,
   PRIMARY KEY (`id`,`idguacamole`,`idinventory`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 --
 -- Table structure for table `has_login_command`
@@ -77,7 +77,7 @@ CREATE TABLE `has_login_command` (
   `login` varchar(45) NOT NULL,
   `command` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 --
 -- Table structure for table `has_machinesusers`
@@ -88,7 +88,7 @@ CREATE TABLE `has_machinesusers` (
   `users_id` int(11) NOT NULL,
   `machines_id` int(11) NOT NULL,
   PRIMARY KEY (`users_id`,`machines_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 --
 -- Table structure for table `has_relayserverrules`
@@ -102,7 +102,7 @@ CREATE TABLE `has_relayserverrules` (
   `relayserver_id` int(11) NOT NULL,
   `id` int(11) NOT NULL AUTO_INCREMENT,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 --
 -- Table structure for table `logs`
@@ -118,7 +118,7 @@ CREATE TABLE `logs` (
   `priority` int(11) DEFAULT '0',
   `who` varchar(45) DEFAULT '""',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 --
 -- Table structure for table `machines`
@@ -137,7 +137,7 @@ CREATE TABLE `machines` (
   `ip_xmpp` varchar(45) NOT NULL,
   `macaddress` varchar(45) DEFAULT NULL,
   `subnetxmpp` varchar(45) DEFAULT NULL,
-  `agenttype` varchar(20) CHARACTER SET big5 DEFAULT NULL,
+  `agenttype` varchar(20) DEFAULT NULL,
   `classutil` varchar(10) NOT NULL DEFAULT 'private',
   `groupdeploy` varchar(80) DEFAULT NULL,
   `urlguacamole` varchar(255) DEFAULT NULL,
@@ -145,7 +145,7 @@ CREATE TABLE `machines` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `id_UNIQUE` (`id`),
   UNIQUE KEY `jid_UNIQUE` (`jid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 --
 -- Table structure for table `network`
@@ -163,7 +163,7 @@ CREATE TABLE `network` (
   `machines_id` int(11) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `id_UNIQUE` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 --
 -- Table structure for table `relayserver`
@@ -188,7 +188,7 @@ CREATE TABLE `relayserver` (
   `groupdeploy` varchar(80) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `id_UNIQUE` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 --
 -- Table structure for table `rules`
@@ -201,7 +201,7 @@ CREATE TABLE `rules` (
   `description` varchar(45) DEFAULT NULL,
   `level` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 --
 -- Table structure for table `userlog`
@@ -214,7 +214,7 @@ CREATE TABLE `userlog` (
   `type` varchar(45) NOT NULL DEFAULT 'info',
   `datelog` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 --
 -- Table structure for table `users`
@@ -234,7 +234,7 @@ CREATE TABLE `users` (
   `country_code` varchar(45) DEFAULT '',
   `country_name` varchar(45) DEFAULT '',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 --
 -- Table structure for table `version`
@@ -243,7 +243,7 @@ CREATE TABLE `users` (
 DROP TABLE IF EXISTS `version`;
 CREATE TABLE `version` (
   `Number` tinyint(4) unsigned NOT NULL DEFAULT '0'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 LOCK TABLES `rules` WRITE;
 INSERT INTO `rules` VALUES (1,'user','Associate relay server based on user',1),

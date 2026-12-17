@@ -146,7 +146,7 @@ CREATE TABLE IF NOT EXISTS `historydeploy` (
   `syncthing` int(11) DEFAULT 0,
   `result` mediumtext DEFAULT NULL,
   `subdep` varchar(45) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 -- add index deploy table on status
 ALTER TABLE `xmppmaster`.`deploy`

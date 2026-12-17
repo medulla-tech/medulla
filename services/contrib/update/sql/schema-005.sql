@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS `groups` (
   `gid` int(11) NOT NULL,
   `status` int(11) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB  DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB;
 
 UPDATE  `version` SET  `Number` =  '5';
 

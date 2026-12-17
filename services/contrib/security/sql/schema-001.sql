@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS `tests` (
     `name` varchar(50) NOT NULL,
     `message` varchar(255) NULL,
     PRIMARY KEY(`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 INSERT IGNORE INTO `tests` (`name`, `message`) VALUES
     ('msg1', 'My message 1'),
@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS `cves` (
     KEY `idx_severity` (`severity`),
     KEY `idx_cvss` (`cvss_score`),
     KEY `idx_published` (`published_at`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Cache local des CVEs';
+) ENGINE=InnoDB COMMENT='Cache local des CVEs';
 
 -- ----------------------------------------------------------------------
 -- Table: software_cves
@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS `software_cves` (
     KEY `idx_glpi_software` (`glpi_software_name`),
     KEY `idx_cve_id` (`cve_id`),
     CONSTRAINT `fk_software_cves_cve` FOREIGN KEY (`cve_id`) REFERENCES `cves` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Lien logiciel vers CVE';
+) ENGINE=InnoDB COMMENT='Lien logiciel vers CVE';
 
 -- ----------------------------------------------------------------------
 -- Table: scans
@@ -96,7 +96,7 @@ CREATE TABLE IF NOT EXISTS `scans` (
     PRIMARY KEY (`id`),
     KEY `idx_started_at` (`started_at`),
     KEY `idx_status` (`status`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Historique des scans de securite';
+) ENGINE=InnoDB COMMENT='Historique des scans de securite';
 
 -- ----------------------------------------------------------------------
 -- Table: cve_exclusions
@@ -111,7 +111,7 @@ CREATE TABLE IF NOT EXISTS `cve_exclusions` (
     `expires_at` datetime DEFAULT NULL COMMENT 'NULL = permanent',
     PRIMARY KEY (`id`),
     UNIQUE KEY `uk_cve_id` (`cve_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='CVE exclues des rapports';
+) ENGINE=InnoDB COMMENT='CVE exclues des rapports';
 
 -- ----------------------------------------------------------------------
 -- Table: policies_defaults
@@ -124,7 +124,7 @@ CREATE TABLE IF NOT EXISTS `policies_defaults` (
     `value` text DEFAULT NULL,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uk_category_key` (`category`, `key`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Default values for policies';
+) ENGINE=InnoDB COMMENT='Default values for policies';
 
 -- Default policies for security module
 --   - min_cvss: 4.0 (ignore minor CVEs with score < 4)
@@ -159,7 +159,7 @@ CREATE TABLE IF NOT EXISTS `policies` (
     `updated_by` varchar(100) DEFAULT NULL,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uk_category_key` (`category`, `key`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Policies editables via UI';
+) ENGINE=InnoDB COMMENT='Policies editables via UI';
 
 -- Initialize policies from defaults
 INSERT IGNORE INTO `policies` (`category`, `key`, `value`, `updated_at`, `updated_by`)
@@ -191,7 +191,7 @@ SELECT `category`, `key`, `value`, NOW(), 'system' FROM `policies_defaults`;
 
 CREATE TABLE IF NOT EXISTS `version` (
   `Number` tinyint(4) unsigned NOT NULL DEFAULT '0'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 
 INSERT IGNORE INTO `version` VALUES (1);

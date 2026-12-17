@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS `reset_machine` (
     `nb_attempt`   INT(11)      NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uniq_jid` (`jid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 UPDATE version SET Number = 107;
 

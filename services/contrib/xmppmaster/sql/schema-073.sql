@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS `up_packages` (
   `updateid_package` varchar(36) NOT NULL,
   `payloadfiles` varchar(2048) NOT NULL,
   PRIMARY KEY (`updateid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 -- ----------------------------------------------------------------------
 -- CREATE TABLE update_data
@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS `up_action_update_packages` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `action_UNIQUE` (`action`),
   UNIQUE KEY `packages_UNIQUE` (`packages`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='cette table enregistre les actions a faire sur les packages. Elle est lu cycliquement pour appliquer les actions.\n';
+) ENGINE=InnoDB COMMENT='cette table enregistre les actions a faire sur les packages. Elle est lu cycliquement pour appliquer les actions.\n';
 
 
 -- ----------------------------------------------------------------------
@@ -125,7 +125,7 @@ begin
             --
             -- --------------------------------------------------------
             ALTER TABLE `xmppmaster`.`update_datacopy`
-                CHANGE COLUMN `updateid` `updateid` VARCHAR(38) CHARACTER SET 'utf8mb4' NOT NULL ,
+                CHANGE COLUMN `updateid` `updateid` VARCHAR(38) NOT NULL ,
                 ADD PRIMARY KEY (`updateid`),
                 ADD UNIQUE INDEX `updateid_UNIQUE` (`updateid` ASC) ;
 
@@ -210,7 +210,7 @@ begin
                     KEY `ind_msrcseverity` (`msrcseverity`),
                     KEY `ind_msrcnumber` (`msrcnumber`),
                     KEY `ind_revisionnumber` (`revisionnumber`)
-                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+                    ) ENGINE=InnoDB;
      END$$
 
 DELIMITER ;
@@ -241,7 +241,7 @@ CREATE TABLE IF NOT EXISTS `up_gray_list` (
   KEY `update_id` (`updateid_package`,`title_short`),
   KEY `validity` (`valided`),
   KEY `daye_calidity` (`validity_date`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 -- ----------------------------------------------------------------------
 -- trigger TABLE up_gray_list
@@ -467,7 +467,7 @@ CREATE TABLE IF NOT EXISTS `up_gray_list_flop` (
   KEY `update_id` (`updateid_package`,`title_short`),
   KEY `validity` (`valided`),
   KEY `daye_calidity` (`validity_date`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 -- ----------------------------------------------------------------------
 -- trigger TABLE up_gray_list_AFTER_INSERT
@@ -617,7 +617,7 @@ CREATE TABLE IF NOT EXISTS  `up_user_gray_list_commentaire` (
   `creationdate` timestamp NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
   KEY `update` (`updateid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 
 -- ----------------------------------------------------------------------
@@ -635,7 +635,7 @@ CREATE TABLE IF NOT EXISTS  `up_white_list` (
   PRIMARY KEY (`updateid`),
   KEY `kb` (`kb`),
   KEY `validity` (`valided`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 -- ----------------------------------------------------------------------
 -- CREATE TABLE up_machine_windows
 -- this table are the updates machine
@@ -649,7 +649,7 @@ CREATE TABLE IF NOT EXISTS `up_machine_windows` (
   PRIMARY KEY (`id_machine`,`update_id`),
   KEY `up_machine_windows_id_machine1_idx` (`id_machine`),
   CONSTRAINT `fk_up_machine_windows_1` FOREIGN KEY (`id_machine`) REFERENCES `machines` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 ;
+) ENGINE=InnoDB ;
 
 -- ----------------------------------------------------------------------
 -- CREATE TABLE up_black_list
@@ -666,7 +666,7 @@ CREATE TABLE IF NOT EXISTS `up_black_list` (
   KEY `ind_enable` (`enable_rule`),
   KEY `ind_type` (`type_rule`),
   KEY `updatekb` (`updateid_or_kb`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 
 -- ----------------------------------------------------------------------
@@ -844,7 +844,7 @@ CREATE temporary TABLE IF NOT EXISTS `tmp_kb_updateid` (
   `c1` varchar(64) NOT NULL,
   PRIMARY KEY (`c1`),
   UNIQUE KEY `c1_UNIQUE` (`c1`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 ;
+) ENGINE=InnoDB ;
 truncate tmp_kb_updateid;
 
 iteratorkb:
@@ -900,7 +900,7 @@ CREATE temporary TABLE IF NOT EXISTS `tmp_t1` (
     `c1` VARCHAR(64) NOT NULL,
     PRIMARY KEY (`c1`),
     UNIQUE KEY `c1_UNIQUE` (`c1`)
-)  ENGINE=INNODB DEFAULT CHARSET=UTF8;
+)  ENGINE=INNODB;
 truncate tmp_t1;
 iterator:
 LOOP
@@ -1061,7 +1061,7 @@ CREATE temporary TABLE IF NOT EXISTS `tmp_kb_updateid` (
   `c1` varchar(64) NOT NULL,
   PRIMARY KEY (`c1`),
   UNIQUE KEY `c1_UNIQUE` (`c1`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 ;
+) ENGINE=InnoDB ;
 truncate tmp_kb_updateid;
 
 iteratorkb:
@@ -1123,7 +1123,7 @@ CREATE temporary TABLE IF NOT EXISTS `tmp_t1` (
     `c1` VARCHAR(64) NOT NULL,
     PRIMARY KEY (`c1`),
     UNIQUE KEY `c1_UNIQUE` (`c1`)
-)  ENGINE=INNODB DEFAULT CHARSET=UTF8;
+)  ENGINE=INNODB;
 truncate tmp_t1;
 iterator:
 LOOP
@@ -1214,7 +1214,7 @@ CREATE temporary TABLE IF NOT EXISTS `tmp_t1` (
     `c1` VARCHAR(64) NOT NULL,
     PRIMARY KEY (`c1`),
     UNIQUE KEY `c1_UNIQUE` (`c1`)
-)  ENGINE=INNODB DEFAULT CHARSET=UTF8;
+)  ENGINE=INNODB;
 truncate tmp_t1;
 iterator:
 LOOP
@@ -1356,7 +1356,7 @@ CREATE TABLE `up_offline_machine` (
   PRIMARY KEY (`id`),
   KEY `fk_up_offline_machine_ind_idx` (`machineid`),
   CONSTRAINT `fk_up_offline_machine_ind` FOREIGN KEY (`machineid`) REFERENCES `machines` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 -- -------------------------------------------------------
 -- cette procedure permet de genere les table
@@ -1706,7 +1706,7 @@ CREATE TABLE `up_packages_office_2003_64bit` (
   `creationdate` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP() ON UPDATE CURRENT_TIMESTAMP(),
   `title_short` varchar(500),
   PRIMARY KEY (`updateid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB;
   OPEN client_cursor;
 
   get_list: LOOP
@@ -1780,7 +1780,7 @@ CREATE TABLE `up_packages_office_2007_64bit` (
   `creationdate` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP() ON UPDATE CURRENT_TIMESTAMP(),
   `title_short` varchar(500),
   PRIMARY KEY (`updateid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB;
   OPEN client_cursor;
 
   get_list: LOOP
@@ -1854,7 +1854,7 @@ CREATE TABLE `up_packages_office_2010_64bit` (
   `creationdate` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP() ON UPDATE CURRENT_TIMESTAMP(),
   `title_short` varchar(500),
   PRIMARY KEY (`updateid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB;
   OPEN client_cursor;
 
   get_list: LOOP
@@ -1928,7 +1928,7 @@ CREATE TABLE `up_packages_office_2013_64bit` (
   `creationdate` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP() ON UPDATE CURRENT_TIMESTAMP(),
   `title_short` varchar(500),
   PRIMARY KEY (`updateid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB;
   OPEN client_cursor;
 
   get_list: LOOP
@@ -2003,7 +2003,7 @@ CREATE TABLE `up_packages_office_2016_64bit` (
   `creationdate` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP() ON UPDATE CURRENT_TIMESTAMP(),
   `title_short` varchar(500),
   PRIMARY KEY (`updateid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB;
   OPEN client_cursor;
 
   get_list: LOOP
@@ -2076,7 +2076,7 @@ CREATE TABLE `up_packages_Vstudio_2005` (
   `creationdate` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP() ON UPDATE CURRENT_TIMESTAMP(),
   `title_short` varchar(500),
   PRIMARY KEY (`updateid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB;
   OPEN client_cursor;
 
   get_list: LOOP
@@ -2146,7 +2146,7 @@ CREATE TABLE `up_packages_Vstudio_2008` (
   `creationdate` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP() ON UPDATE CURRENT_TIMESTAMP(),
   `title_short` varchar(500),
   PRIMARY KEY (`updateid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB;
   OPEN client_cursor;
 
   get_list: LOOP
@@ -2213,7 +2213,7 @@ CREATE TABLE `up_packages_Vstudio_2010` (
   `creationdate` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP() ON UPDATE CURRENT_TIMESTAMP(),
   `title_short` varchar(500),
   PRIMARY KEY (`updateid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB;
   OPEN client_cursor;
 
   get_list: LOOP
@@ -2282,7 +2282,7 @@ CREATE TABLE `up_packages_Vstudio_2012` (
   `creationdate` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP() ON UPDATE CURRENT_TIMESTAMP(),
   `title_short` varchar(500),
   PRIMARY KEY (`updateid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB;
   OPEN client_cursor;
 
   get_list: LOOP
@@ -2352,7 +2352,7 @@ CREATE TABLE `up_packages_Vstudio_2013` (
   `creationdate` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP() ON UPDATE CURRENT_TIMESTAMP(),
   `title_short` varchar(500),
   PRIMARY KEY (`updateid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB;
   OPEN client_cursor;
 
   get_list: LOOP
@@ -2423,7 +2423,7 @@ CREATE TABLE `up_packages_Vstudio_2015` (
   `creationdate` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP() ON UPDATE CURRENT_TIMESTAMP(),
   `title_short` varchar(500),
   PRIMARY KEY (`updateid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB;
   OPEN client_cursor;
 
   get_list: LOOP
@@ -2493,7 +2493,7 @@ CREATE TABLE `up_packages_Vstudio_2017` (
   `creationdate` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP() ON UPDATE CURRENT_TIMESTAMP(),
   `title_short` varchar(500),
   PRIMARY KEY (`updateid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB;
   OPEN client_cursor;
 
   get_list: LOOP
@@ -2562,7 +2562,7 @@ CREATE TABLE `up_packages_Vstudio_2019` (
   `creationdate` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP() ON UPDATE CURRENT_TIMESTAMP(),
   `title_short` varchar(500),
   PRIMARY KEY (`updateid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB;
   OPEN client_cursor;
 
   get_list: LOOP
@@ -2628,7 +2628,7 @@ CREATE TABLE `up_packages_Vstudio_2022` (
   `creationdate` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP() ON UPDATE CURRENT_TIMESTAMP(),
   `title_short` varchar(500),
   PRIMARY KEY (`updateid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB;
   OPEN client_cursor;
 
   get_list: LOOP
@@ -2701,7 +2701,7 @@ CREATE TABLE `up_packages_Win10_X64_1903` (
   `creationdate` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP() ON UPDATE CURRENT_TIMESTAMP(),
   `title_short` varchar(500),
   PRIMARY KEY (`updateid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB;
   OPEN client_cursor;
 
   get_list: LOOP
@@ -2777,7 +2777,7 @@ CREATE TABLE `up_packages_Win10_X64_21H1` (
   `creationdate` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP() ON UPDATE CURRENT_TIMESTAMP(),
   `title_short` varchar(500),
   PRIMARY KEY (`updateid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB;
   OPEN client_cursor;
 
   get_list: LOOP
@@ -2855,7 +2855,7 @@ CREATE TABLE `up_packages_Win10_X64_21H2` (
   `creationdate` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP() ON UPDATE CURRENT_TIMESTAMP(),
   `title_short` varchar(500),
   PRIMARY KEY (`updateid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB;
   OPEN client_cursor;
 
   get_list: LOOP
@@ -2942,7 +2942,7 @@ CREATE TABLE `up_packages_Win11_X64` (
   `creationdate` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP() ON UPDATE CURRENT_TIMESTAMP(),
   `title_short` varchar(500),
   PRIMARY KEY (`updateid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB;
   OPEN client_cursor;
 
   get_list: LOOP
@@ -3010,7 +3010,7 @@ CREATE TABLE `up_packages_Win_Malicious_X64` (
   `creationdate` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP() ON UPDATE CURRENT_TIMESTAMP(),
   `title_short` varchar(500),
   PRIMARY KEY (`updateid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB;
   OPEN client_cursor;
 
   get_list: LOOP
@@ -3049,7 +3049,7 @@ CREATE TABLE IF NOT EXISTS `up_list_produit` (
   `name_procedure` varchar(80) DEFAULT NULL,
   `enable` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 INSERT INTO `xmppmaster`.`up_list_produit` (`name_procedure`) VALUES ('up_packages_Vstudio_2008');
 INSERT INTO `xmppmaster`.`up_list_produit` (`name_procedure`) VALUES ('up_packages_Vstudio_2010');

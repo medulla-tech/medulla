@@ -61,7 +61,7 @@ CREATE TABLE IF NOT EXISTS acl_install_types (
     install_type VARCHAR(32) NOT NULL PRIMARY KEY,
     label VARCHAR(100) NOT NULL,
     display_order INT NOT NULL DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB;
 
 INSERT INTO acl_install_types (install_type, label, display_order) VALUES
     ('onpremise', 'On-premise', 1),
