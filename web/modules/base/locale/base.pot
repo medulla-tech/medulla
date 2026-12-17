@@ -99,10 +99,6 @@ msgstr ""
 msgid "Error updating. You have been disconnected for security reasons."
 msgstr ""
 
-#: index.php:307
-msgid "Forgot password ?"
-msgstr ""
-
 #: index.php:316
 msgid "Server"
 msgstr ""
@@ -2368,26 +2364,6 @@ msgstr ""
 
 #: modules/base/views/index.tpl.php:94
 msgid "Backup"
-msgstr ""
-
-#: forgotpassword.php:24
-msgid "A password reset link has been sent."
-msgstr ""
-
-#: forgotpassword.php:26
-msgid "Can't reset your password. Please contact your administrator."
-msgstr ""
-
-#: forgotpassword.php:74 forgotpassword.php:80
-msgid "Password reset"
-msgstr ""
-
-#: forgotpassword.php:76
-msgid "Login or mail"
-msgstr ""
-
-#: forgotpassword.php:81
-msgid "Back"
 msgstr ""
 
 #: index.php:198

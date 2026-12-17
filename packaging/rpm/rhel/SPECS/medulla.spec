@@ -1072,7 +1072,6 @@ fi
 %attr(0640,root,root) %config(noreplace) %_webappconfdir/mmc.conf
 %attr(0640,root,apache) %config(noreplace) %{_sysconfdir}/mmc/mmc.ini
 %dir %{_datadir}/mmc
-%{_datadir}/mmc/forgotpassword.php
 %{_datadir}/mmc/license.php
 %{_datadir}/mmc/logout/index.php
 %{_datadir}/mmc/main.php

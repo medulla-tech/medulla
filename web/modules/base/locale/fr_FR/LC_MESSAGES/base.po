@@ -91,10 +91,6 @@ msgstr "La mise à jour a été effectuée avec succès. Veuillez vous re-connec
 msgid "Error updating. You have been disconnected for security reasons."
 msgstr "La mise à jour a échoué. Vous avez été déconnecté pour des raisons de sécurité."
 
-#: index.php:307
-msgid "Forgot password ?"
-msgstr "Mot de passe oublié ?"
-
 #: index.php:316
 msgid "Server"
 msgstr "Serveur"
@@ -2004,26 +2000,6 @@ msgstr "Répertoire de l'utilisateur"
 #: modules/base/views/index.tpl.php:94
 msgid "Backup"
 msgstr "Sauvegarde"
-
-#: forgotpassword.php:24
-msgid "A password reset link has been sent."
-msgstr "Un lien vous a été envoyé pour remettre à zéro votre mot de passe."
-
-#: forgotpassword.php:26
-msgid "Can't reset your password. Please contact your administrator."
-msgstr "Impossible de remettre à zéro votre mot de passe. Veuillez contacter votre administrateur."
-
-#: forgotpassword.php:74 forgotpassword.php:80
-msgid "Password reset"
-msgstr "Mise à zéro du mot de passe"
-
-#: forgotpassword.php:76
-msgid "Login or mail"
-msgstr "Identifiant ou email"
-
-#: forgotpassword.php:81
-msgid "Back"
-msgstr "Retour"
 
 #: index.php:198
 msgid "Your session has expired due to inactivity. Please log in again."
