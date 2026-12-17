@@ -471,8 +471,8 @@ msgid "Upgrade tool missing"
 msgstr "Outil de mise à niveau absent"
 
 #: modules/updates/includes/html.inc.php:1100
-msgid "Distribution not supported yet"
-msgstr "Distribution pas encore prise en charge"
+msgid "Not supported"
+msgstr "Non prise en charge"
 
 #: modules/updates/includes/html.inc.php:1118
 msgid "Other reason"
