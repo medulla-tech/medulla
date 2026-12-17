@@ -20,6 +20,7 @@ $ajax->display();
 ?>
 
 <form id="deploy-form-groups" method="POST" action="main.php?module=store&submod=store&action=startDeploy">
+    <input type="hidden" name="auth_token" value="<?php echo htmlspecialchars($_SESSION['auth_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
     <input type="hidden" name="packageUuid" value="<?php echo htmlspecialchars($packageUuid); ?>">
     <input type="hidden" name="pid" value="<?php echo htmlspecialchars($pid); ?>">
     <input type="hidden" name="packageName" value="<?php echo htmlspecialchars($packageName); ?>">

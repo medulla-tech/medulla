@@ -109,108 +109,102 @@ echo '</div>';
 
 // Traiter l'ajout d'un nouveau paramètre
 if ($_POST && isset($_POST['add_param'])) {
-    if (!isset($_POST['auth_token']) || $_POST['auth_token'] !== $_SESSION['auth_token']) {
-        new NotifyWidgetFailure(_T("Security token validation failed", "admin"));
-    } else {
-        $new_data = [
-            'section' => $_POST['new_section'] ?? '',
-            'nom' => $_POST['new_nom'] ?? '',
-            'valeur' => $_POST['new_valeur'] ?? '',
-            'valeur_defaut' => $_POST['new_valeur_defaut'] ?? '',
-            'description' => $_POST['new_description'] ?? '',
-            'activer' => isset($_POST['new_activer']) ? 1 : 0,
-        ];
-        if (!empty($new_data['section']) && !empty($new_data['nom'])) {
-            $result = xmlrpc_add_config_data($table, $new_data);
-            if ($result) {
-                new NotifyWidgetSuccess(_T("Parameter added successfully", "admin"));
-                // Refresh the page to update the list
-                header("Location: " . $_SERVER['REQUEST_URI']);
-                exit;
-            } else {
-                new NotifyWidgetFailure(_T("Failed to add parameter", "admin"));
-            }
+    verifyCSRFToken($_POST);
+
+    $new_data = [
+        'section' => $_POST['new_section'] ?? '',
+        'nom' => $_POST['new_nom'] ?? '',
+        'valeur' => $_POST['new_valeur'] ?? '',
+        'valeur_defaut' => $_POST['new_valeur_defaut'] ?? '',
+        'description' => $_POST['new_description'] ?? '',
+        'activer' => isset($_POST['new_activer']) ? 1 : 0,
+    ];
+    if (!empty($new_data['section']) && !empty($new_data['nom'])) {
+        $result = xmlrpc_add_config_data($table, $new_data);
+        if ($result) {
+            new NotifyWidgetSuccess(_T("Parameter added successfully", "admin"));
+            // Refresh the page to update the list
+            header("Location: " . $_SERVER['REQUEST_URI']);
+            exit;
         } else {
-            new NotifyWidgetFailure(_T("Section and name are required", "admin"));
+            new NotifyWidgetFailure(_T("Failed to add parameter", "admin"));
         }
+    } else {
+        new NotifyWidgetFailure(_T("Section and name are required", "admin"));
     }
 }
 // Traiter la sauvegarde d'une version de configuration (copie -> <table>_version)
 if ($_POST && isset($_POST['save_version'])) {
-    if (!isset($_POST['auth_token']) || $_POST['auth_token'] !== $_SESSION['auth_token']) {
-        new NotifyWidgetFailure(_T("Security token validation failed", "admin"));
+    verifyCSRFToken($_POST);
+
+    $table_version = preg_replace('/[^a-zA-Z0-9_]/', '', $table . '_version');
+
+    $config_data = xmlrpc_get_config_data($table);
+    if (!$config_data || !is_array($config_data)) {
+        new NotifyWidgetFailure(_T("No configuration data to save", "admin"));
     } else {
-        $table_version = preg_replace('/[^a-zA-Z0-9_]/', '', $table . '_version');
-
-        $config_data = xmlrpc_get_config_data($table);
-        if (!$config_data || !is_array($config_data)) {
-            new NotifyWidgetFailure(_T("No configuration data to save", "admin"));
-        } else {
-            $errors = [];
-            foreach ($config_data as $row) {
-                $update_data = [
-                    'section' => $row['section'] ?? '',
-                    'nom' => $row['nom'] ?? '',
-                    'valeur' => $row['valeur'] ?? '',
-                    'valeur_defaut' => $row['valeur_defaut'] ?? '',
-                    'description' => $row['description'] ?? '',
-                    'activer' => isset($row['activer']) ? (int)$row['activer'] : 0,
-                    'type' => $row['type'] ?? 'string',
-                ];
-
-                // Try update first (per your request), fallback to add if the row doesn't exist
-                $ok = xmlrpc_update_config_data($table_version, $update_data);
-                if (!$ok) {
-                    $ok = xmlrpc_add_config_data($table_version, $update_data);
-                }
-                if (!$ok) {
-                    $errors[] = ($update_data['section'] ?? '') . '/' . ($update_data['nom'] ?? '');
-                }
-            }
-
-            // store last_modified in a special meta row
-            $now = gmdate('Y-m-d H:i:s');
-            $meta = [
-                'section' => '_meta',
-                'nom' => 'last_modified',
-                'valeur' => $now,
-                'valeur_defaut' => '',
-                'type' => 'string',
-                'description' => 'Date de la dernière sauvegarde de version',
-                'activer' => 1,
+        $errors = [];
+        foreach ($config_data as $row) {
+            $update_data = [
+                'section' => $row['section'] ?? '',
+                'nom' => $row['nom'] ?? '',
+                'valeur' => $row['valeur'] ?? '',
+                'valeur_defaut' => $row['valeur_defaut'] ?? '',
+                'description' => $row['description'] ?? '',
+                'activer' => isset($row['activer']) ? (int)$row['activer'] : 0,
+                'type' => $row['type'] ?? 'string',
             ];
-            $meta_ok = xmlrpc_update_config_data($table_version, $meta);
-            if (!$meta_ok) {
-                $meta_ok = xmlrpc_add_config_data($table_version, $meta);
-            }
 
-            if ($meta_ok && empty($errors)) {
-                new NotifyWidgetSuccess(_T("Version saved", "admin") . ' ' . htmlspecialchars($now));
-                header("Location: " . $_SERVER['REQUEST_URI']);
-                exit;
-            } else {
-                new NotifyWidgetFailure(_T("Failed to save some entries to version", "admin") . (count($errors) ? ': ' . implode(', ', $errors) : ''));
+            // Try update first (per your request), fallback to add if the row doesn't exist
+            $ok = xmlrpc_update_config_data($table_version, $update_data);
+            if (!$ok) {
+                $ok = xmlrpc_add_config_data($table_version, $update_data);
             }
+            if (!$ok) {
+                $errors[] = ($update_data['section'] ?? '') . '/' . ($update_data['nom'] ?? '');
+            }
+        }
+
+        // store last_modified in a special meta row
+        $now = gmdate('Y-m-d H:i:s');
+        $meta = [
+            'section' => '_meta',
+            'nom' => 'last_modified',
+            'valeur' => $now,
+            'valeur_defaut' => '',
+            'type' => 'string',
+            'description' => 'Date de la dernière sauvegarde de version',
+            'activer' => 1,
+        ];
+        $meta_ok = xmlrpc_update_config_data($table_version, $meta);
+        if (!$meta_ok) {
+            $meta_ok = xmlrpc_add_config_data($table_version, $meta);
+        }
+
+        if ($meta_ok && empty($errors)) {
+            new NotifyWidgetSuccess(_T("Version saved", "admin") . ' ' . htmlspecialchars($now));
+            header("Location: " . $_SERVER['REQUEST_URI']);
+            exit;
+        } else {
+            new NotifyWidgetFailure(_T("Failed to save some entries to version", "admin") . (count($errors) ? ': ' . implode(', ', $errors) : ''));
         }
     }
 }
 // Traiter la restauration d'une version de configuration
 if ($_POST && isset($_POST['restore_version'])) {
-    if (!isset($_POST['auth_token']) || $_POST['auth_token'] !== $_SESSION['auth_token']) {
-        new NotifyWidgetFailure(_T("Security token validation failed", "admin"));
-    } else {
-        // Use the deterministic version table name: <table>_version (do not trust client input)
-        $table_version = preg_replace('/[^a-zA-Z0-9_]/', '', $table . '_version');
+    verifyCSRFToken($_POST);
 
-        $result = xmlrpc_restore_config_version($table, $table_version);
-        if ($result) {
-            new NotifyWidgetSuccess(_T("Configuration restored from version", "admin") . " " . htmlspecialchars($table_version));
-            // Refresh to show updated values
-            header("Location: " . $_SERVER['REQUEST_URI']);
-            exit;
-        } else {
-            new NotifyWidgetFailure(_T("Failed to restore configuration version", "admin"));
-        }
+    // Use the deterministic version table name: <table>_version (do not trust client input)
+    $table_version = preg_replace('/[^a-zA-Z0-9_]/', '', $table . '_version');
+
+    $result = xmlrpc_restore_config_version($table, $table_version);
+    if ($result) {
+        new NotifyWidgetSuccess(_T("Configuration restored from version", "admin") . " " . htmlspecialchars($table_version));
+        // Refresh to show updated values
+        header("Location: " . $_SERVER['REQUEST_URI']);
+        exit;
+    } else {
+        new NotifyWidgetFailure(_T("Failed to restore configuration version", "admin"));
     }
 }
 
