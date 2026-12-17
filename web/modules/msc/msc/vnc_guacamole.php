@@ -73,6 +73,11 @@ $isServer = ($dd['agenttype'] == "relayserver");
         <?php endforeach; ?>
     </div>
 
+    <div class="remote-pending" hidden>
+        <span class="spinner spinner-sm" aria-hidden="true"></span>
+        <span><?php echo _T("Opening the session…", "msc"); ?></span>
+    </div>
+
     <!-- Machine info -->
     <div class="remote-machine-info">
         <div class="info-header">
@@ -107,40 +112,39 @@ $isServer = ($dd['agenttype'] == "relayserver");
 var uuid = '<?php echo $_GET['objectUUID']; ?>';
 var cn = '<?php echo $_GET['cn']; ?>';
 var authToken = <?php echo json_encode($_SESSION['auth_token'] ?? ''); ?>;
+var remoteFailed = <?php echo json_encode(_T("Connection failed", "msc")); ?>;
 
-<?php if (isset($url['SSH'])): ?>
-jQuery('#ssh').on('click', function(){
-    var ssh_url = '<?php echo $url['SSH']; ?>';
-    var ssh_cux = '<?php echo $cux['SSH']; ?>';
-    jQuery.post("modules/xmppmaster/xmppmaster/actionreversesshguacamole.php", { uuid: uuid, cn: cn, cux_id: ssh_cux, cux_type: "SSH", auth_token: authToken })
-    .done(function(data) {
-        window.open(ssh_url);
-        alert("The SSH control session opens in a new window", "", "alert-info");
+// The wait is shown in the popup only (global: false keeps the page mask off),
+// so it looks the same from the computer list and from the inventory page
+function remoteOpen(type, url, cuxId) {
+    var popup = jQuery('.remote-popup');
+    if (popup.hasClass('is-pending')) {
+        return;
+    }
+    popup.addClass('is-pending');
+    jQuery('.remote-pending').prop('hidden', false);
+    jQuery.ajax({
+        type: "POST",
+        url: "modules/xmppmaster/xmppmaster/actionreversesshguacamole.php",
+        data: { uuid: uuid, cn: cn, cux_id: cuxId, cux_type: type, auth_token: authToken },
+        global: false
+    })
+    .done(function() {
+        window.open(url);
+        alert("The " + type + " control session opens in a new window", "", "alert-info");
+    })
+    .fail(function() { alert(remoteFailed); })
+    .always(function() {
+        popup.removeClass('is-pending');
+        jQuery('.remote-pending').prop('hidden', true);
     });
+}
+
+<?php foreach (array('SSH', 'RDP', 'VNC') as $type): ?>
+<?php if (isset($url[$type])): ?>
+jQuery('#<?php echo strtolower($type); ?>').on('click', function(){
+    remoteOpen("<?php echo $type; ?>", '<?php echo $url[$type]; ?>', '<?php echo $cux[$type]; ?>');
 });
 <?php endif; ?>
-
-<?php if (isset($url['RDP'])): ?>
-jQuery('#rdp').on('click', function(){
-    var rdp_url = '<?php echo $url['RDP']; ?>';
-    var rdp_cux = '<?php echo $cux['RDP']; ?>';
-    jQuery.post("modules/xmppmaster/xmppmaster/actionreversesshguacamole.php", { uuid: uuid, cn: cn, cux_id: rdp_cux, cux_type: "RDP", auth_token: authToken })
-    .done(function(data) {
-        window.open(rdp_url);
-        alert("The RDP control session opens in a new window", "", "alert-info");
-    });
-});
-<?php endif; ?>
-
-<?php if (isset($url['VNC'])): ?>
-jQuery('#vnc').on('click', function(){
-    var vnc_url = '<?php echo $url['VNC']; ?>';
-    var vnc_cux = '<?php echo $cux['VNC']; ?>';
-    jQuery.post("modules/xmppmaster/xmppmaster/actionreversesshguacamole.php", { uuid: uuid, cn: cn, cux_id: vnc_cux, cux_type: "VNC", auth_token: authToken })
-    .done(function(data) {
-        window.open(vnc_url);
-        alert("The VNC control session opens in a new window", "", "alert-info");
-    });
-});
-<?php endif; ?>
+<?php endforeach; ?>
 </script>

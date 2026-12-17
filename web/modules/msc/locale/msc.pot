@@ -2060,3 +2060,7 @@ msgstr ""
 #: modules/msc/msc/launch.php
 msgid "Hide update packages"
 msgstr ""
+
+#: modules/msc/msc/vnc_guacamole.php
+msgid "Opening the session…"
+msgstr ""

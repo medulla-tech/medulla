@@ -2082,3 +2082,7 @@ msgstr "Aucun paquet"
 #: modules/msc/msc/ajaxPackageFilter.php
 msgid "No package matches the search"
 msgstr "Aucun paquet ne correspond à la recherche"
+
+#: modules/msc/msc/vnc_guacamole.php
+msgid "Opening the session…"
+msgstr "Ouverture de la session…"
