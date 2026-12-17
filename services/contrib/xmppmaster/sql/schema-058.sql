@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS  `glpi_entity` (
     `name` varchar(45) NOT NULL,
     `glpi_id` int(11) NOT NULL,
     PRIMARY KEY (`id`))
-    ENGINE=InnoDB DEFAULT CHARSET=utf8;
+    ENGINE=InnoDB;
 
     -- optimise jointure machine
     ALTER TABLE `xmppmaster`.`glpi_entity`
@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS  `glpi_location` (
     `name` varchar(45) NOT NULL,
     `glpi_id` int(11) NOT NULL,
     PRIMARY KEY (`id`))
-     ENGINE=InnoDB DEFAULT CHARSET=utf8;
+     ENGINE=InnoDB;
   -- optimise jointure machine
 ALTER TABLE `xmppmaster`.`glpi_location`
 ADD INDEX IF NOT EXISTS `index2` (`glpi_id` ASC);
@@ -87,7 +87,7 @@ CREATE TABLE IF NOT EXISTS `glpi_register_keys` (
     REFERENCES `machines` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+    ) ENGINE=InnoDB;
 
 -- DELETE FROM `xmppmaster`.`machines` WHERE 1;
 -- ALTER TABLE `xmppmaster`.`machines`

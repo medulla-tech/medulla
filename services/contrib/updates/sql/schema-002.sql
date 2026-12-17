@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS `products` (
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_products_mirror_id` (`mirror_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS `entity_products` (
   `entity_id` int unsigned NOT NULL COMMENT 'GLPI entity',
@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS `entity_products` (
   PRIMARY KEY (`entity_id`, `product_id`),
   KEY `idx_entity_products_product_id` (`product_id`),
   CONSTRAINT `fk_entity_products_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS `releases` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS `releases` (
   UNIQUE KEY `uq_releases_os_build` (`os_product_name`, `build`),
   KEY `idx_releases_product_id` (`product_id`),
   CONSTRAINT `fk_releases_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 -- Versions tracked by an entity (releases.name); entity_products keeps the product
 CREATE TABLE IF NOT EXISTS `entity_releases` (
@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS `entity_releases` (
   PRIMARY KEY (`entity_id`, `product_id`, `release_name`),
   KEY `idx_entity_releases_product_id` (`product_id`),
   CONSTRAINT `fk_entity_releases_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 -- Linux versions an entity allows its machines to reach; none by default
 CREATE TABLE IF NOT EXISTS `entity_linux_releases` (
@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS `entity_linux_releases` (
   `distribution` varchar(32) NOT NULL COMMENT 'ID of os-release, e.g. debian',
   `release_name` varchar(20) NOT NULL COMMENT 'version reported by the machines, e.g. 14',
   PRIMARY KEY (`entity_id`, `distribution`, `release_name`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS `updates` (
   `id` int unsigned NOT NULL COMMENT 'mirror id',
@@ -80,7 +80,7 @@ CREATE TABLE IF NOT EXISTS `updates` (
   KEY `idx_updates_kb` (`kb`),
   KEY `idx_updates_release_superseded` (`release_id`, `superseded`),
   CONSTRAINT `fk_updates_release` FOREIGN KEY (`release_id`) REFERENCES `releases` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS `update_products` (
   `update_id` int unsigned NOT NULL,
@@ -89,7 +89,7 @@ CREATE TABLE IF NOT EXISTS `update_products` (
   KEY `idx_update_products_product_id` (`product_id`),
   CONSTRAINT `fk_update_products_update` FOREIGN KEY (`update_id`) REFERENCES `updates` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_update_products_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS `files` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
@@ -101,7 +101,7 @@ CREATE TABLE IF NOT EXISTS `files` (
   `kind` varchar(10) NULL COMMENT 'file extension',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_files_sha1` (`sha1`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS `update_files` (
   `update_id` int unsigned NOT NULL,
@@ -111,14 +111,14 @@ CREATE TABLE IF NOT EXISTS `update_files` (
   KEY `idx_update_files_file_id` (`file_id`),
   CONSTRAINT `fk_update_files_update` FOREIGN KEY (`update_id`) REFERENCES `updates` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_update_files_file` FOREIGN KEY (`file_id`) REFERENCES `files` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS `supersedences` (
   `update_id` int unsigned NOT NULL,
   `superseded_id` int unsigned NOT NULL,
   PRIMARY KEY (`update_id`, `superseded_id`),
   KEY `idx_supersedences_superseded_id` (`superseded_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS `cves` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
@@ -131,7 +131,7 @@ CREATE TABLE IF NOT EXISTS `cves` (
   `published_at` datetime NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_cves_cve` (`cve`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS `kb_cves` (
   `kb` int unsigned NOT NULL,
@@ -139,7 +139,7 @@ CREATE TABLE IF NOT EXISTS `kb_cves` (
   PRIMARY KEY (`kb`, `cve_id`),
   KEY `idx_kb_cves_cve_id` (`cve_id`),
   CONSTRAINT `fk_kb_cves_cve` FOREIGN KEY (`cve_id`) REFERENCES `cves` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS `replication` (
   `id` tinyint unsigned NOT NULL COMMENT 'single row, id = 1',
@@ -151,7 +151,7 @@ CREATE TABLE IF NOT EXISTS `replication` (
   `last_success_at` datetime NULL,
   `last_error` text NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 INSERT IGNORE INTO `replication` (`id`) VALUES (1);
 
@@ -168,7 +168,7 @@ CREATE TABLE IF NOT EXISTS `media_files` (
   `url` varchar(500) NOT NULL,
   PRIMARY KEY (`file_name`, `edition`),
   KEY `idx_media_files_base` (`base_build`, `architecture`, `language_code`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 -- Linux releases of each distribution, copied whole from the mirror.
 CREATE TABLE IF NOT EXISTS `linux_releases` (
@@ -177,7 +177,7 @@ CREATE TABLE IF NOT EXISTS `linux_releases` (
   `codename` varchar(32) NULL,
   `released` date NULL,
   PRIMARY KEY (`distribution`, `release_name`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS `machine_reports` (
   `jid` varchar(255) NOT NULL,
@@ -215,7 +215,7 @@ CREATE TABLE IF NOT EXISTS `machine_reports` (
   PRIMARY KEY (`jid`),
   KEY `idx_machine_reports_received_at` (`received_at`),
   KEY `idx_machine_reports_glpi_uuid` (`glpi_uuid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS `machine_installed_kbs` (
   `jid` varchar(255) NOT NULL,
@@ -224,7 +224,7 @@ CREATE TABLE IF NOT EXISTS `machine_installed_kbs` (
   PRIMARY KEY (`jid`, `kb`),
   KEY `idx_machine_installed_kbs_kb` (`kb`),
   CONSTRAINT `fk_machine_installed_kbs_report` FOREIGN KEY (`jid`) REFERENCES `machine_reports` (`jid`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS `machine_missing_updates` (
   `jid` varchar(255) NOT NULL,
@@ -234,7 +234,7 @@ CREATE TABLE IF NOT EXISTS `machine_missing_updates` (
   PRIMARY KEY (`jid`, `windows_update_id`),
   KEY `idx_machine_missing_updates_kb` (`kb`),
   CONSTRAINT `fk_machine_missing_updates_report` FOREIGN KEY (`jid`) REFERENCES `machine_reports` (`jid`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS `machine_updates` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
@@ -255,7 +255,7 @@ CREATE TABLE IF NOT EXISTS `machine_updates` (
   KEY `idx_machine_updates_update_id` (`update_id`),
   KEY `idx_machine_updates_kb` (`kb`),
   CONSTRAINT `fk_machine_updates_report` FOREIGN KEY (`jid`) REFERENCES `machine_reports` (`jid`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 -- Version upgrade of each machine, recomputed with its updates.
 -- state: up_to_date, ready, not_eligible, not_concerned, no_report (transient), undetermined (our defect)
@@ -276,7 +276,7 @@ CREATE TABLE IF NOT EXISTS `machine_upgrades` (
   PRIMARY KEY (`jid`),
   KEY `idx_machine_upgrades_state` (`state`),
   KEY `idx_machine_upgrades_launched` (`launched_at`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 -- Explicit decisions; no row = pending unless an approval rule matches
 CREATE TABLE IF NOT EXISTS `approvals` (
@@ -288,7 +288,7 @@ CREATE TABLE IF NOT EXISTS `approvals` (
   PRIMARY KEY (`entity_id`, `update_id`),
   KEY `idx_approvals_update_id` (`update_id`),
   CONSTRAINT `fk_approvals_update` FOREIGN KEY (`update_id`) REFERENCES `updates` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 -- Automatic approval cells, evaluated at read time
 CREATE TABLE IF NOT EXISTS `approval_rules` (
@@ -301,7 +301,7 @@ CREATE TABLE IF NOT EXISTS `approval_rules` (
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_approval_rules_cell` (`entity_id`, `os`, `classification`, `severity`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 -- No row = defaults (no automatic deployment, no window)
 CREATE TABLE IF NOT EXISTS `entity_settings` (
@@ -314,14 +314,14 @@ CREATE TABLE IF NOT EXISTS `entity_settings` (
   `updated_by` varchar(255) NULL,
   `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`entity_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 -- GLPI entity tree; signed parent: older GLPI versions store -1 for the root
 CREATE TABLE IF NOT EXISTS `glpi_entities` (
   `id` int unsigned NOT NULL,
   `entities_id` int NULL COMMENT 'parent, NULL for the root',
   PRIMARY KEY (`id`)
-) ENGINE=FEDERATED DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+) ENGINE=FEDERATED
   CONNECTION='itsm_federated/glpi_entities';
 
 -- The entity has its own setting, possibly empty; no row = inherited
@@ -329,7 +329,7 @@ CREATE TABLE IF NOT EXISTS `entity_overrides` (
   `entity_id` int unsigned NOT NULL COMMENT 'GLPI entity',
   `setting` enum('products','rules','linux_rules','linux_releases') NOT NULL COMMENT 'rules: Windows approval rules',
   PRIMARY KEY (`entity_id`, `setting`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 -- Every ancestor of each entity, the entity itself at depth 0.
 -- The GLPI table is read once (GROUP BY keeps it from being merged), self
@@ -448,7 +448,7 @@ CREATE TABLE IF NOT EXISTS `packages` (
   `ready_at` datetime NULL,
   PRIMARY KEY (`uuid`),
   UNIQUE KEY `uq_packages_files_hash` (`files_hash`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 -- Installation media package of an ESD, for one edition
 CREATE TABLE IF NOT EXISTS `media_packages` (
@@ -457,7 +457,7 @@ CREATE TABLE IF NOT EXISTS `media_packages` (
   `package_uuid` char(36) NOT NULL,
   PRIMARY KEY (`file_name`, `edition`),
   KEY `idx_media_packages_package` (`package_uuid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS `update_packages` (
   `update_id` int unsigned NOT NULL,
@@ -466,7 +466,7 @@ CREATE TABLE IF NOT EXISTS `update_packages` (
   KEY `idx_update_packages_package_uuid` (`package_uuid`),
   CONSTRAINT `fk_update_packages_update` FOREIGN KEY (`update_id`) REFERENCES `updates` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_update_packages_package` FOREIGN KEY (`package_uuid`) REFERENCES `packages` (`uuid`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 -- Template table of schema 001, never used
 DROP TABLE IF EXISTS `tests`;

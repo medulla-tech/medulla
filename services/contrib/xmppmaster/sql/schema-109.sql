@@ -111,7 +111,7 @@ CREATE TABLE IF NOT EXISTS `up_machine_linux` (
   KEY `idx_security_login` (`security_login`),
   KEY `idx_kernel_login` (`kernel_login`),
   KEY `idx_other_login` (`other_login`)
-) ENGINE=InnoDB AUTO_INCREMENT=40 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=40;
 
 
 -- 4.bis Table de politique d'auto-update Linux par entite/distribution/release
@@ -133,7 +133,7 @@ CREATE TABLE IF NOT EXISTS up_entity_linux_auto_update_policy (
     KEY idx_entity_id (entity_id),
     KEY idx_distributor_id (distributor_id),
     KEY idx_release_version (release_version)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
+) ENGINE=InnoDB
 COMMENT='Politique auto-update Linux par entite et distribution';
 
 ALTER TABLE up_entity_linux_auto_update_policy
@@ -170,7 +170,7 @@ CREATE TABLE up_linux_os_versions (
     KEY idx_distribution_recommended (distributor_id, is_recommended),
     KEY idx_vendor_support (end_vendor_support),
     KEY idx_extended_support (end_extended_support)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
+) ENGINE=InnoDB
 COMMENT='Versions des systemes d exploitation Linux';
 
 -- Normalisation de compatibilite: 1 seule ligne par entity+distribution+release_version
@@ -602,7 +602,7 @@ CREATE TABLE IF NOT EXISTS `up_entity_linux_approved_releases` (
     KEY `idx_entity_managed` (`entity_id`, `is_managed`),
     CONSTRAINT `fk_up_entity_linux_approved_release` FOREIGN KEY (`release_id`)
         REFERENCES `up_linux_os_versions` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
+) ENGINE=InnoDB
   COMMENT='Gestion des releases Linux approuvees par entite';
 
 -- ----------------------------------------------------------------------

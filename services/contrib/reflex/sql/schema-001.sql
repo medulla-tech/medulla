@@ -79,7 +79,7 @@ CREATE TABLE IF NOT EXISTS `probes` (
     KEY `idx_visibility_entity` (`visibility`, `entity_id`) COMMENT 'Sondes visibles par une entite. Index separe et non colonne ajoutee au precedent : dans (visibility, owner_login, entity_id), owner_login s intercale et coupe l acces a entity_id pour une recherche qui ne porte pas sur le proprietaire',
     KEY `idx_category` (`category`),
     KEY `idx_enabled` (`enabled`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB;
 
 
 -- ----------------------------------------------------------------------
@@ -106,7 +106,7 @@ CREATE TABLE IF NOT EXISTS `probe_shipped_labels` (
     `label` varchar(255) NOT NULL,
     PRIMARY KEY (`probe_key`, `language`),
     KEY `idx_label` (`label`) COMMENT 'Le controle d unicite part du nom saisi, jamais de la sonde'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB;
 
 
 -- ----------------------------------------------------------------------
@@ -166,7 +166,7 @@ CREATE TABLE IF NOT EXISTS `probe_conditions` (
     KEY `idx_probe` (`probe_id`) COMMENT 'Sans enabled : l activation effective est un COALESCE, un index ne peut pas la filtrer',
     CONSTRAINT `fk_condition_probe` FOREIGN KEY (`probe_id`)
         REFERENCES `probes` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB;
 
 
 -- ----------------------------------------------------------------------
@@ -208,7 +208,7 @@ CREATE TABLE IF NOT EXISTS `probe_condition_overrides` (
     UNIQUE KEY `uk_condition_entity` (`condition_id`, `entity_id`) COMMENT 'Un reglage au plus par condition et par entite. Sert aussi la lecture, qui porte toujours sur ce couple : un index supplementaire ferait doublon',
     CONSTRAINT `fk_override_condition` FOREIGN KEY (`condition_id`)
         REFERENCES `probe_conditions` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB;
 
 
 -- ----------------------------------------------------------------------
@@ -244,7 +244,7 @@ CREATE TABLE IF NOT EXISTS `probe_collectors` (
     KEY `idx_collector` (`collector`),
     CONSTRAINT `fk_collector_probe` FOREIGN KEY (`probe_id`)
         REFERENCES `probes` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB;
 
 
 -- ----------------------------------------------------------------------
@@ -280,7 +280,7 @@ CREATE TABLE IF NOT EXISTS `probe_assignments` (
     KEY `idx_target` (`target_type`, `target_id`),
     CONSTRAINT `fk_assignment_probe` FOREIGN KEY (`probe_id`)
         REFERENCES `probes` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB;
 
 
 -- ----------------------------------------------------------------------
@@ -308,7 +308,7 @@ CREATE TABLE IF NOT EXISTS `settings` (
     `updated_by` varchar(255) NULL DEFAULT NULL,
     `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`setting_key`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB;
 
 -- Valeurs livrees. ON DUPLICATE KEY UPDATE ne touche que default_value :
 -- un schema ulterieur peut donc corriger un defaut chez tous les clients,
@@ -365,7 +365,7 @@ CREATE TABLE IF NOT EXISTS `probe_exclusions` (
     KEY `idx_machine` (`machines_id`) COMMENT 'Exclusions d une machine, pour sa fiche',
     CONSTRAINT `fk_exclusion_probe` FOREIGN KEY (`probe_id`)
         REFERENCES `probes` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB;
 
 
 -- ----------------------------------------------------------------------
@@ -397,7 +397,7 @@ CREATE TABLE IF NOT EXISTS `probe_agent_config` (
     UNIQUE KEY `uk_machine` (`machines_id`),
     KEY `idx_hostname` (`hostname`),
     KEY `idx_drift` (`sent_version`, `acked_version`) COMMENT 'Reperage des agents en ecart de configuration'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB;
 
 
 -- ----------------------------------------------------------------------
@@ -412,7 +412,7 @@ CREATE TABLE IF NOT EXISTS `probe_config_changes` (
     `scope_id` int NULL DEFAULT NULL COMMENT 'xmppmaster.machines.id, id de groupe dyngroup, id d entite GLPI ou probes.id selon scope_type. NULL quand scope_type = all',
     `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB;
 
 
 -- ----------------------------------------------------------------------
@@ -449,7 +449,7 @@ CREATE TABLE IF NOT EXISTS `probe_measures` (
     KEY `idx_received` (`received_at`) COMMENT 'Purge par anciennete, sur l horloge du serveur',
     KEY `idx_recent_activity` (`received_at`, `machines_id`, `probe_id`) COMMENT 'Agregats bornes des pages Machines et tableau de bord : sans lui, connaitre l activite recente impose de parcourir tout l historique',
     KEY `idx_hostname` (`hostname`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB;
 
 
 -- ----------------------------------------------------------------------
@@ -540,7 +540,7 @@ CREATE TABLE IF NOT EXISTS `alerts` (
     KEY `idx_resolved` (`status`, `resolved_at`) COMMENT 'Purge par lots des alertes resolues : idx_status_severity filtre le statut mais laisse le tri par date en filesort',
     CONSTRAINT `fk_alert_probe` FOREIGN KEY (`probe_id`)
         REFERENCES `probes` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB;
 
 
 -- ----------------------------------------------------------------------
@@ -586,7 +586,7 @@ CREATE TABLE IF NOT EXISTS `notification_channels` (
     PRIMARY KEY (`id`),
     UNIQUE KEY `uk_entity_name` (`entity_id`, `name`) COMMENT 'Un nom de canal est unique DANS une entite, pas dans l instance. Deux clients peuvent nommer leur canal de la meme facon, c est l entite qui les distingue : en SaaS le cas normal est un relais d envoi unique et un destinataire par client, donc des canaux qui ne different que par l entite et l adresse, et l unicite globale obligeait a inventer des noms qui n ont de sens pour personne. entity_id en tete et non name : l entite est le seul critere de recherche, toute lecture part de c.entity_id IN (...) et trie ensuite par nom, que cet ordre de colonnes sert directement ; un index mene par name ne serait jamais attaque par sa tete. Il remplace aussi idx_entity_enabled (entity_id, enabled), qui repondait au meme filtre sans servir le tri : enabled se verifie sur la poignee de canaux d une entite',
     KEY `idx_type_enabled` (`channel_type`, `enabled`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB;
 
 
 -- ----------------------------------------------------------------------
@@ -612,7 +612,7 @@ CREATE TABLE IF NOT EXISTS `notification_rules` (
         REFERENCES `notification_channels` (`id`) ON DELETE CASCADE,
     CONSTRAINT `fk_rule_probe` FOREIGN KEY (`probe_id`)
         REFERENCES `probes` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB;
 
 
 -- ----------------------------------------------------------------------
@@ -650,7 +650,7 @@ CREATE TABLE IF NOT EXISTS `notification_history` (
     KEY `idx_cooldown` (`channel_id`, `status`, `created_at`) COMMENT 'Verification anti-repetition. Sur le canal et non sur l alerte : une alerte n est notifiee qu a son ouverture, donc chercher un envoi anterieur portant son identifiant ne trouvait jamais rien. La fenetre se lit sur le couple machine + sonde a travers des alertes successives, donc sur le canal puis par jointure vers alerts',
     CONSTRAINT `fk_notification_alert` FOREIGN KEY (`alert_id`)
         REFERENCES `alerts` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB;
 
 
 -- ----------------------------------------------------------------------
@@ -2035,7 +2035,7 @@ ON DUPLICATE KEY UPDATE `collector` = VALUES(`collector`), `params_json` = VALUE
 -- ----------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `version` (
   `Number` tinyint(4) unsigned NOT NULL DEFAULT '0'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 -- La table n'a pas de contrainte d'unicite : un INSERT IGNORE n'ignore donc
 -- rien et duplique la ligne a chaque rejeu du script. L'insertion n'a lieu

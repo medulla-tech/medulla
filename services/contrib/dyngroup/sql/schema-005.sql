@@ -22,7 +22,7 @@
 
 
 -- Alter Users table
-ALTER TABLE `Users` CHANGE  `login`  `login` VARCHAR( 255 ) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL;
+ALTER TABLE `Users` CHANGE  `login`  `login` VARCHAR( 255 ) NOT NULL;
 ALTER TABLE `Users` ADD UNIQUE (`login` ,`type`);
 -- Add root user if not exists
 INSERT IGNORE INTO Users (`login`, `type`) VALUES ('root', 0);

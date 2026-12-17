@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS `software_machines` (
     `platform` varchar(10) NOT NULL COMMENT 'Of the machine: windows, linux, macos, empty if unknown',
     `software_name` varchar(255) COLLATE utf8mb4_nopad_bin NOT NULL COMMENT 'Name shown in the lists: source package of a Linux binary, else the name given by CVE Central',
     PRIMARY KEY (`glpi_software_name`, `software_version`, `machine_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Which machine has which vulnerable software version, from the GLPI inventory';
+) ENGINE=InnoDB COMMENT='Which machine has which vulnerable software version, from the GLPI inventory';
 
 CREATE TABLE IF NOT EXISTS `software_stats` (
     `software_name` varchar(255) COLLATE utf8mb4_nopad_bin NOT NULL COMMENT 'software_machines.software_name',
@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS `software_stats` (
     `exploited_low` int(10) unsigned NOT NULL,
     `exploited_max_cvss` decimal(3,1) NOT NULL,
     PRIMARY KEY (`software_name`, `software_version`, `platform`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='CVE counters of each displayed software version';
+) ENGINE=InnoDB COMMENT='CVE counters of each displayed software version';
 
 CREATE TABLE IF NOT EXISTS `machine_stats` (
     `machine_id` int(10) unsigned NOT NULL COMMENT 'GLPI id of the computer',
@@ -59,7 +59,7 @@ CREATE TABLE IF NOT EXISTS `machine_stats` (
     `exploited_low` int(10) unsigned NOT NULL,
     `exploited_max_cvss` decimal(3,1) NOT NULL,
     PRIMARY KEY (`machine_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='CVE counters of each machine';
+) ENGINE=InnoDB COMMENT='CVE counters of each machine';
 
 CREATE TABLE IF NOT EXISTS `entity_cves` (
     `platform` varchar(10) NOT NULL COMMENT 'Machines counted: windows, linux, macos, empty for all',
@@ -67,7 +67,7 @@ CREATE TABLE IF NOT EXISTS `entity_cves` (
     `cve_id` int(11) NOT NULL COMMENT 'cves.id',
     `machines` int(10) unsigned NOT NULL COMMENT 'Machines of the entity having the CVE',
     PRIMARY KEY (`platform`, `entity_id`, `cve_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Which entity is touched by which CVE; a machine has one entity, so machines add up';
+) ENGINE=InnoDB COMMENT='Which entity is touched by which CVE; a machine has one entity, so machines add up';
 
 UPDATE `version` SET `Number` = 6;
 

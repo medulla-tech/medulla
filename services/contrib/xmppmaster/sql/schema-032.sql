@@ -39,8 +39,7 @@ CREATE TABLE IF NOT EXISTS `xmppmaster`.`substituteconf` (
     REFERENCES `xmppmaster`.`relayserver` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE)
-ENGINE = InnoDB
-DEFAULT CHARACTER SET = utf8;
+ENGINE = InnoDB;
 
 CREATE TABLE IF NOT EXISTS `xmppmaster`.`agent_subscription` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -48,7 +47,6 @@ CREATE TABLE IF NOT EXISTS `xmppmaster`.`agent_subscription` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `id_UNIQUE` (`id`))
 ENGINE=InnoDB
-DEFAULT CHARACTER SET = utf8
 COMMENT 'Lists subscription agents';
 
 CREATE TABLE IF NOT EXISTS `xmppmaster`.`subscription` (
@@ -65,7 +63,6 @@ CREATE TABLE IF NOT EXISTS `xmppmaster`.`subscription` (
     ON DELETE CASCADE
     ON UPDATE CASCADE)
 ENGINE=InnoDB
-DEFAULT CHARACTER SET = utf8
 COMMENT='This table defines which subscription agent is used';
 
 LOCK TABLES `agent_subscription` WRITE;

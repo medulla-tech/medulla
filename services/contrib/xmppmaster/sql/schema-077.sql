@@ -117,7 +117,7 @@ CREATE TABLE `up_packages_Win10_X64_22H2` (
   `creationdate` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP() ON UPDATE CURRENT_TIMESTAMP(),
   `title_short` varchar(500),
   PRIMARY KEY (`updateid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB;
   OPEN client_cursor;
 
   get_list: LOOP

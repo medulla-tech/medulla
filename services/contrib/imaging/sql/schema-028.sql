@@ -21,7 +21,6 @@
 -- MA 02110-1301, USA.
 
 use imaging;
-SET SESSION character_set_server=UTF8;
 SET NAMES 'utf8';
 
 START TRANSACTION;

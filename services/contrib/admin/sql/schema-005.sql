@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS magic_link (
   used_at     DATETIME      DEFAULT NULL,                           -- single-use (NULL = not used)
   PRIMARY KEY (token),
   KEY idx_expires (expires_at)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB;
 
 -- Automatic cleaning every 10 min
 -- Check SET GLOBAL event_scheduler=ON;

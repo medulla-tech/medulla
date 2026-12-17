@@ -31,7 +31,7 @@
 
 CREATE TABLE if not exists `version` (
   `Number` tinyint(4) unsigned NOT NULL DEFAULT '0'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 
 INSERT INTO `version` VALUES (1);

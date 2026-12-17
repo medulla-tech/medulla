@@ -36,7 +36,7 @@ CREATE TABLE `organization_ad` (
   `hostname` varchar(100) DEFAULT NULL,
   `username` varchar(60) DEFAULT NULL,
   PRIMARY KEY (`id_inventory`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 UPDATE version SET Number = 20;
 

@@ -25,8 +25,6 @@
 -- ----------------------------------------------------------------------
 
 SET storage_engine=INNODB;
-SET GLOBAL character_set_server=UTF8;
-SET SESSION character_set_server=UTF8;
 
 -- --------------------------------------------------------
 
@@ -38,7 +36,7 @@ CREATE TABLE IF NOT EXISTS `os_classes` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(255) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB  DEFAULT CHARSET=latin1 AUTO_INCREMENT=4 ;
+) ENGINE=InnoDB AUTO_INCREMENT=4 ;
 
 --
 -- Dumping data for table `os_classes`
@@ -62,7 +60,7 @@ CREATE TABLE IF NOT EXISTS `targets` (
   `status` int(11) NOT NULL DEFAULT '0',
   `is_installed` tinyint(4) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB  DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB;
 
 -- --------------------------------------------------------
 
@@ -82,7 +80,7 @@ CREATE TABLE IF NOT EXISTS `updates` (
   `request_user_input` int(11) NOT NULL,
   `info_url` varchar(255) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB  DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB;
 
 -- --------------------------------------------------------
 
@@ -95,7 +93,7 @@ CREATE TABLE IF NOT EXISTS `update_types` (
   `name` varchar(255) NOT NULL,
   `status` int(11) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB  DEFAULT CHARSET=latin1 AUTO_INCREMENT=3 ;
+) ENGINE=InnoDB AUTO_INCREMENT=3 ;
 
 --
 -- Dumping data for table `update_types`
@@ -109,7 +107,7 @@ INSERT INTO `update_types` (`id`, `name`, `status`) VALUES
 
 CREATE TABLE IF NOT EXISTS `version` (
   `Number` tinyint(4) unsigned NOT NULL DEFAULT '0'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 INSERT INTO `version` (`Number`) VALUES(1);
 

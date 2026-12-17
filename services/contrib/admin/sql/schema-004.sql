@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS `admin`.`saas_organisations` (
   `setting_value` varchar(400) DEFAULT NULL,
   `setting_description` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`setting_name`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB;
 
 -- cette table doit obligatoirement avoir ces datas.
 -- +----------------------+------------------------------------------+------------------------+
@@ -80,7 +80,7 @@ CREATE TABLE IF NOT EXISTS `providers` (
   `profiles_order`   VARCHAR(400) NULL,
   `acls_json`        LONGTEXT     NULL,
   UNIQUE KEY `uk_client_provider` (`client_name`, `name`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB;
 
 --
 -- Dumping data for table `version`

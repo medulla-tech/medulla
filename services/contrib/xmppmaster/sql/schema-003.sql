@@ -38,7 +38,7 @@ CREATE TABLE `parameters_deploy` (
   `id_machine` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `command_UNIQUE` (`command`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB;
 
 TRUNCATE `xmppmaster`.`relayserver`;
 ALTER TABLE `xmppmaster`.`relayserver`

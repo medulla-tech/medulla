@@ -126,7 +126,7 @@ CREATE TABLE `xmppmaster`.`applicationconfig` (
   `enable` TINYINT(1) NULL DEFAULT 1 COMMENT 'Indique si la configuration est activee',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uniq_key_value` (`key`, `value`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Table de configuration applicative (parametres generaux et contextuels)';
+) ENGINE=InnoDB COMMENT='Table de configuration applicative (parametres generaux et contextuels)';
 
 -- Vidage de la table avant insertion
 TRUNCATE xmppmaster.applicationconfig;
@@ -220,7 +220,7 @@ CREATE TABLE xmppmaster.up_list_produit (
     enable TINYINT(1) DEFAULT 0 COMMENT 'Activation (0 = desactive par defaut)',
     comment VARCHAR(2048) NULL COMMENT 'Description ou notes explicatives',
     UNIQUE KEY uniq_entity_procedure (entity_id, name_procedure)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Liste des produits associes a une entite GLPI';
+) ENGINE=InnoDB COMMENT='Liste des produits associes a une entite GLPI';
 
 
 
@@ -4507,7 +4507,7 @@ CREATE TABLE `up_packages_major_Lang_code` (
   `iso_filename` varchar(250) NOT NULL,
   `package_uuid` varchar(64) NOT NULL,
   PRIMARY KEY (`lang_code`,`major`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB;
 
 --
 -- Dumping data for table `up_packages_major_Lang_code` for windows 10

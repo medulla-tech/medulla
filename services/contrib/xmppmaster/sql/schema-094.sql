@@ -305,7 +305,7 @@ CREATE TABLE `up_auto_approve_rules` (
   `active_rule` int(11) DEFAULT 0 COMMENT '0 = inactif, 1 = actif. Si actif, la regle est utilisee pour valider automatiquement une mise a jour.',
   PRIMARY KEY (`id`),
   UNIQUE KEY `rule_unique` (`msrcseverity`,`updateclassification`)
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Definit les regles d’auto-approbation des mises a jour en fonction de leur criticite et classification.';
+) ENGINE=InnoDB AUTO_INCREMENT=10 COMMENT='Definit les regles d’auto-approbation des mises a jour en fonction de leur criticite et classification.';
 
 --
 -- Dumping data for table `up_auto_approve_rules`

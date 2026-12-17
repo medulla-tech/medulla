@@ -49,7 +49,7 @@ CREATE  TABLE IF NOT EXISTS  `update_machine` (
   KEY `ind_hostname` (`hostname`),
   KEY `ind_date` (`date_creation`),
   KEY `ind_ars` (`ars`)
-) ENGINE=InnoDB AUTO_INCREMENT=93368 DEFAULT CHARSET=utf8 COMMENT='This table is used to define the update state of a machine.';
+) ENGINE=InnoDB AUTO_INCREMENT=93368 COMMENT='This table is used to define the update state of a machine.';
 
 -- ----------------------------------------------------------------------
 -- Creation table ban_machine
@@ -69,7 +69,7 @@ CREATE TABLE IF NOT EXISTS `ban_machines` (
   KEY `ind_end_date` (`end_date`),
   KEY `jid_machine` (`jid`),
   KEY `jud_ars` (`ars_server`)
-) ENGINE=InnoDB AUTO_INCREMENT=23 DEFAULT CHARSET=utf8 COMMENT='This table give the possibility to exclude machines from relay. To reallow banned machines on the relay we must delete its account on the xmpp server';
+) ENGINE=InnoDB AUTO_INCREMENT=23 COMMENT='This table give the possibility to exclude machines from relay. To reallow banned machines on the relay we must delete its account on the xmpp server';
 
 SET FOREIGN_KEY_CHECKS=1;
 -- ----------------------------------------------------------------------

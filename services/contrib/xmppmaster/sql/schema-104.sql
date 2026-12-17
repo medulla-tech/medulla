@@ -24,7 +24,7 @@ CREATE PROCEDURE `up_init_packages_Win10_X64_1903`()
 BEGIN
     DROP TABLE IF EXISTS up_packages_Win10_X64_1903;
 
-    CREATE TABLE up_packages_Win10_X64_1903 CHARSET utf8mb4 AS
+    CREATE TABLE up_packages_Win10_X64_1903 AS
         SELECT
             aa.updateid,
             bb.updateid AS updateid_package,
@@ -68,7 +68,7 @@ DROP PROCEDURE IF EXISTS `up_init_packages_Win10_X64_21H1`$$
 CREATE PROCEDURE `up_init_packages_Win10_X64_21H1`()
 BEGIN
     DROP TABLE IF EXISTS up_packages_Win10_X64_21H1;
-    CREATE TABLE up_packages_Win10_X64_21H1 CHARSET utf8mb4 AS
+    CREATE TABLE up_packages_Win10_X64_21H1 AS
         SELECT
             aa.updateid,
             bb.updateid AS updateid_package,
@@ -113,7 +113,7 @@ CREATE PROCEDURE `up_init_packages_Win10_X64_21H2`()
 BEGIN
     DROP TABLE IF EXISTS up_packages_Win10_X64_21H2;
 
-    CREATE TABLE up_packages_Win10_X64_21H2 CHARSET utf8mb4 AS
+    CREATE TABLE up_packages_Win10_X64_21H2 AS
         SELECT
             aa.updateid,
             bb.updateid AS updateid_package,
@@ -157,7 +157,7 @@ DROP PROCEDURE IF EXISTS `up_init_packages_Win10_X64_22H2`$$
 CREATE PROCEDURE `up_init_packages_Win10_X64_22H2`()
 BEGIN
     DROP TABLE IF EXISTS up_packages_Win10_X64_22H2;
-    CREATE TABLE up_packages_Win10_X64_22H2 CHARSET utf8mb4 AS
+    CREATE TABLE up_packages_Win10_X64_22H2 AS
         SELECT
             aa.updateid,
             bb.updateid AS updateid_package,
@@ -201,7 +201,7 @@ DROP PROCEDURE IF EXISTS `xmppmaster`.`up_init_packages_Win11_X64_25H2`$$
 CREATE PROCEDURE `up_init_packages_Win11_X64_25H2`()
 BEGIN
     DROP TABLE IF EXISTS up_packages_Win11_X64_25H2;
-    CREATE TABLE up_packages_Win11_X64_25H2 CHARSET utf8mb4 AS
+    CREATE TABLE up_packages_Win11_X64_25H2 AS
          SELECT
             aa.updateid,
             bb.updateid AS updateid_package,
@@ -243,7 +243,7 @@ DROP PROCEDURE IF EXISTS `up_init_packages_Win11_X64`$$
 CREATE PROCEDURE `up_init_packages_Win11_X64`()
 BEGIN
     DROP TABLE IF EXISTS up_packages_Win11_X64;
-    CREATE TABLE up_packages_Win11_X64 CHARSET utf8mb4 AS
+    CREATE TABLE up_packages_Win11_X64 AS
          SELECT
             aa.updateid,
             bb.updateid AS updateid_package,
@@ -290,7 +290,7 @@ DROP PROCEDURE IF EXISTS `up_init_packages_Win11_X64_21H2`$$
 CREATE PROCEDURE `up_init_packages_Win11_X64_21H2`()
 BEGIN
     DROP TABLE IF EXISTS up_packages_Win11_X64_21H2;
-    CREATE TABLE up_packages_Win11_X64_21H2 CHARSET utf8mb4 AS
+    CREATE TABLE up_packages_Win11_X64_21H2 AS
          SELECT
             aa.updateid,
             bb.updateid AS updateid_package,
@@ -332,7 +332,7 @@ DROP PROCEDURE IF EXISTS `up_init_packages_Win11_X64_22H2`$$
 CREATE PROCEDURE `up_init_packages_Win11_X64_22H2`()
 BEGIN
     DROP TABLE IF EXISTS up_packages_Win11_X64_22H2;
-    CREATE TABLE up_packages_Win11_X64_22H2 CHARSET utf8mb4 AS
+    CREATE TABLE up_packages_Win11_X64_22H2 AS
          SELECT
             aa.updateid,
             bb.updateid AS updateid_package,
@@ -374,7 +374,7 @@ DROP PROCEDURE IF EXISTS `xmppmaster`.`up_init_packages_Win11_X64_23H2`$$
 CREATE PROCEDURE `up_init_packages_Win11_X64_23H2`()
 BEGIN
     DROP TABLE IF EXISTS up_packages_Win11_X64_23H2;
-    CREATE TABLE up_packages_Win11_X64_23H2 CHARSET utf8mb4 AS
+    CREATE TABLE up_packages_Win11_X64_23H2 AS
         SELECT
             aa.updateid,
             bb.updateid AS updateid_package,
@@ -416,7 +416,7 @@ DROP PROCEDURE IF EXISTS `xmppmaster`.`up_init_packages_Win11_X64_26H2`$$
 CREATE PROCEDURE `up_init_packages_Win11_X64_26H2`()
 BEGIN
     DROP TABLE IF EXISTS up_packages_Win11_X64_26H2;
-    CREATE TABLE up_packages_Win11_X64_26H2 CHARSET utf8mb4 AS
+    CREATE TABLE up_packages_Win11_X64_26H2 AS
          SELECT
             aa.updateid,
             bb.updateid AS updateid_package,
@@ -458,7 +458,7 @@ DROP PROCEDURE IF EXISTS `xmppmaster`.`up_init_packages_Win11_X64_24H2`$$
 CREATE PROCEDURE `up_init_packages_Win11_X64_24H2`()
 BEGIN
     DROP TABLE IF EXISTS up_packages_Win11_X64_24H2;
-    CREATE TABLE up_packages_Win11_X64_24H2 CHARSET utf8mb4 AS
+    CREATE TABLE up_packages_Win11_X64_24H2 AS
          SELECT
             aa.updateid,
             bb.updateid AS updateid_package,
