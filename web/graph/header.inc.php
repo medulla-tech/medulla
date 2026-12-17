@@ -39,13 +39,13 @@ $root = $conf["global"]["root"];
         <meta name="Keywords" content="" />
         <link rel="icon" href="img/common/favicon.ico" />
 
-        <script src="jsframework/lib/jquery-3.2.1.min.js" type="text/javascript"></script>
+        <script src="jsframework/lib/jquery.min.js" type="text/javascript"></script>
         <script src="jsframework/lib/jquery.cookie.js" type="text/javascript"></script>
 
-        <script src="jsframework/lib/jquery-ui-1.12.1/jquery-ui.min.js"></script>
-        <link rel="stylesheet" href="jsframework/lib/jquery-ui-1.12.1/jquery-ui.min.css" />
-        <link rel="stylesheet" href="jsframework/lib/jquery-ui-1.12.1/jquery-ui.structure.min.css" />
-        <link rel="stylesheet" href="jsframework/lib/jquery-ui-1.12.1/jquery-ui.theme.min.css" />
+        <script src="jsframework/lib/jquery-ui/jquery-ui.min.js"></script>
+        <link rel="stylesheet" href="jsframework/lib/jquery-ui/jquery-ui.min.css" />
+        <link rel="stylesheet" href="jsframework/lib/jquery-ui/jquery-ui.structure.min.css" />
+        <link rel="stylesheet" href="jsframework/lib/jquery-ui/jquery-ui.theme.min.css" />
 
 
         <link rel="stylesheet" media="all" type="text/css" href="jsframework/lib/plugin.jquery-ui/jquery-ui-timepicker-addon.min.css" />

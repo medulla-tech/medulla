@@ -237,8 +237,8 @@ if (isset($_GET["update"])) {
     <link href="graph/css/login.css" rel="stylesheet" media="screen" type="text/css" />
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <link rel="icon" href="img/common/favicon.ico" />
-    <script src="jsframework/lib/jquery-3.2.1.min.js" type="text/javascript"></script>
-    <script src="jsframework/lib/jquery-ui-1.12.1/jquery-ui.min.js" type="text/javascript"></script>
+    <script src="jsframework/lib/jquery.min.js" type="text/javascript"></script>
+    <script src="jsframework/lib/jquery-ui/jquery-ui.min.js" type="text/javascript"></script>
 </head>
 
 <body onload="jQuery('#username').focus()">
