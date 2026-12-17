@@ -1882,7 +1882,7 @@ class Itsmng21(DyngroupDatabaseHelper):
         elif query[2] == "User location":
             return base + [self.user, self.locations]
         elif query[2] == "Register key" and self.regcontents is not None:
-            return base + [self.regcontents]  # self.collects, self.registries,
+            return base + [self.regcontents, self.registries]
         elif query[2] == "Register key value" and self.regcontents is not None:
             return base + [
                 self.regcontents,
@@ -2054,7 +2054,7 @@ class Itsmng21(DyngroupDatabaseHelper):
             ]
         elif query[2] == "Register key" and self.registries is not None:
             return [[self.registries.c.name, query[3]]]
-        elif query[2] == "Register key value" and self.registies is not None:
+        elif query[2] == "Register key value" and self.registries is not None:
             return [
                 [self.registries.c.name, query[3][0]],
                 [self.regcontents.c.value, query[3][1]],
@@ -5232,39 +5232,67 @@ class Itsmng21(DyngroupDatabaseHelper):
         session.close()
         return ret
 
+    def _registry_join(self):
+        """Jointure machines -> valeurs de registre -> définitions de collecte."""
+        fk = [
+            c
+            for c in self.regcontents.c
+            if c.name.endswith("_collects_registries_id")
+        ][0]
+        return self.machine.join(
+            self.regcontents, self.regcontents.c.computers_id == self.machine.c.id
+        ).join(self.registries, fk == self.registries.c.id)
+
     def getAllRegistryKey(self, ctx, filt=""):
         """
-        Returns the registry keys name.
+        Returns the registry keys name (labels of the collect definitions
+        having values on the machines of the user's entities).
         @return: list Register key name
         """
-        ret = None
+        if (
+            getattr(self, "registries", None) is None
+            or getattr(self, "regcontents", None) is None
+        ):
+            return []
         session = create_session()
-        query = session.query(Registries.name)
-        query = self.__filter_on_entity(query, ctx)
-        if filter != "":
-            query = query.filter(self.registries.c.name.like("%" + filt + "%"))
-        ret = query.all()
-        session.close()
-        return ret
+        try:
+            query = (
+                session.query(self.registries.c.name)
+                .select_from(self._registry_join())
+                .distinct()
+            )
+            query = self.__filter_on_entity(query, ctx)
+            if filt:
+                query = query.filter(self.registries.c.name.like("%" + filt + "%"))
+            return query.all()
+        finally:
+            session.close()
 
     @DatabaseHelper._sessionm
     def getAllRegistryKeyValue(self, session, ctx, keyregister, value):
         """
-        @return: all key value defined in the GLPI database
+        @return: all values of the registry key keyregister (label or value
+        name) on the machines of the user's entities
         """
-        ret = None
-        # if not hasattr(ctx, 'locationsid'):
-        # complete_ctx(ctx)
-        if self.regcontents is None:
+        if (
+            getattr(self, "registries", None) is None
+            or getattr(self, "regcontents", None) is None
+        ):
             return []
-
-        session = create_session()
-        query = session.query(distinct(RegContents.value))
+        query = (
+            session.query(distinct(self.regcontents.c.value))
+            .select_from(self._registry_join())
+        )
         query = self.__filter_on_entity(query, ctx)
-        query = query.filter(self.registries.c.key.like("%" + keyregister + "%"))
-        ret = query.all()
-        session.close()
-        return ret
+        query = query.filter(
+            or_(
+                self.registries.c.name == keyregister,
+                self.registries.c.key == keyregister,
+            )
+        )
+        if value:
+            query = query.filter(self.regcontents.c.value.like("%" + value + "%"))
+        return query.all()
 
     def getMachineByLocation(self, ctx, filt):
         """@return: all machines that have this contact number"""
