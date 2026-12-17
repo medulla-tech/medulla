@@ -1575,6 +1575,21 @@ temp_updates() {
     str="[v] File Browser removed successfully."
     echo "$str"
     write_to_log "$str"
+
+    # Force upgrade of pulse-agent-installers
+    str="[=] Forcing upgrade of pulse-agent-installers..."
+    echo "$str"
+    write_to_log "$str"
+    apt-get install -y pulse-agent-installers &>/dev/null
+    if [[ $? -ne 0 ]]; then
+        str="[x] Error updating pulse-agent-installers."
+        echo "$str"
+        write_to_log "$str"
+    else
+        str="[v] pulse-agent-installers updated successfully."
+        echo "$str"
+        write_to_log "$str"
+    fi
 }
 
 
