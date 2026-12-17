@@ -33,6 +33,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
 
 verifyCSRFToken($_POST);
 
+if (!isRootEntityUser()) {
+    http_response_code(403);
+    exit;
+}
+
 // AJAX mode: return JSON response
 if (isset($_POST['ajax']) && $_POST['ajax'] == '1') {
     header('Content-Type: application/json');

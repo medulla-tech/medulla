@@ -31,12 +31,15 @@ $options = array(
     "id"      => "update",
     "refresh" => 14400,
     "title"   => _("Medulla Updates"),
-    "enable"  => TRUE
+    "enable"  => isRootEntityUser()
 );
 
 class UpdatePanel extends Panel {
     function display_content() {
-        $labelUpdate        = _T("Update Medulla", 'dashboard');
+        if (!isRootEntityUser()) {
+            return;
+        }
+        $labelUpdate       = _T("Update Medulla", 'dashboard');
         $labelRestart       = _T("Restart Medulla Services");
         $msgRestart         = _T("Restarting in progress ... You will be redirected to the connection.");
         $msgIndex           = _T("The restart ends ... reconnect in a moment.");
