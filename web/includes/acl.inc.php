@@ -114,6 +114,12 @@ function hasCorrectDashboardAcl($module, $page) {
   return false;
 }
 
+// True for root or a user whose profile applies on the root entity
+function isRootEntityUser() {
+  if (($_SESSION["login"] ?? '') == "root") {return true;}
+  return ($_SESSION['glpi_user']['entities_id'] ?? null) === 0;
+}
+
 function getDefaultPage() {
     if ($_SESSION["login"] == "root") {
         $url = urlStrRedirect("base/main/default");
