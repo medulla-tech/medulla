@@ -78,7 +78,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
     def activate(self, config):
         self.logger = logging.getLogger()
         DyngroupDatabaseHelper.init(self)
-        if self.is_activated:
+        if self.is_activated:  # pylint: disable=access-member-before-definition
             self.logger.info("ImagingDatabase don't need activation")
             return None
         self.logger.info("ImagingDatabase is activating")
@@ -1816,7 +1816,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
 
     def __addService(self, session, bs_uuid, menu, params):
         if menu is None:
-            raise "%s:Please create menu before trying to put a bootservice" % (
+            raise "%s:Please create menu before trying to put a bootservice" % (  # pylint: disable=raising-bad-type
                 P2ERR.ERR_TARGET_HAS_NO_MENU
             )
 
@@ -1833,14 +1833,14 @@ class ImagingDatabase(DyngroupDatabaseHelper):
     def addServiceToTarget(self, bs_uuid, target_uuid, params):
         session = create_session()
         menu = self.getTargetsMenuTUUID(target_uuid, session)
-        ret = self.__addService(session, bs_uuid, menu, params)
+        ret = self.__addService(session, bs_uuid, menu, params)  # pylint: disable=assignment-from-none
         session.close()
         return ret
 
     def addServiceToEntity(self, bs_uuid, loc_id, params):
         session = create_session()
         menu = self.getEntityDefaultMenu(loc_id, session)
-        ret = self.__addService(session, bs_uuid, menu, params)
+        ret = self.__addService(session, bs_uuid, menu, params)  # pylint: disable=assignment-from-none
         session.close()
         return ret
 
@@ -1867,7 +1867,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
 
     def __editService(self, session, bs_uuid, menu, mi, params):
         if menu is None:
-            raise "%s:Please create menu before trying to put a bootservice" % (
+            raise "%s:Please create menu before trying to put a bootservice" % (  # pylint: disable=raising-bad-type
                 P2ERR.ERR_TARGET_HAS_NO_MENU
             )
 
@@ -1888,7 +1888,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
                 cmenu = self.getTargetsMenuTUUID(computer.uuid, session)
                 self.__editService(session, bs_uuid, cmenu, mi, params)
 
-        ret = self.__editService(session, bs_uuid, menu, mi, params)
+        ret = self.__editService(session, bs_uuid, menu, mi, params)  # pylint: disable=assignment-from-none
         session.close()
         return ret
 
@@ -1948,7 +1948,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
                 session.add(bs)
         mi = self.__getMenuItemByUUID(session, mi_uuid)
         if mi is None:
-            raise "%s:This MenuItem does not exists" % (P2ERR.ERR_UNEXISTING_MENUITEM)
+            raise "%s:This MenuItem does not exists" % (P2ERR.ERR_UNEXISTING_MENUITEM)  # pylint: disable=raising-bad-type
         self.__fillMenuItem(session, mi, mi.fk_menu, params)
         # TODO : what do we do with ret ?
         session.flush()
@@ -2540,7 +2540,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
         session = create_session()
         menu = self.getEntityDefaultMenu(loc_id)
         if menu is None:
-            raise "%s:Entity does not have a default menu" % (
+            raise "%s:Entity does not have a default menu" % (  # pylint: disable=raising-bad-type
                 P2ERR.ERR_ENTITY_HAS_NO_DEFAULT_MENU
             )
         q1 = self.__EntityImages(session, loc_id, filt)
@@ -2663,7 +2663,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
 
     def __addImage(self, session, item_uuid, menu, params):
         if menu is None:
-            raise "%s:Please create menu before trying to put an image" % (
+            raise "%s:Please create menu before trying to put an image" % (  # pylint: disable=raising-bad-type
                 P2ERR.ERR_TARGET_HAS_NO_MENU
             )
         # if 'name' in params and not 'default_name' in params:
@@ -2821,7 +2821,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
 
     def __editImage(self, session, item_uuid, menu, mi, params):
         if menu is None:
-            raise "%s:Please create menu before trying to put an image" % (
+            raise "%s:Please create menu before trying to put an image" % (  # pylint: disable=raising-bad-type
                 P2ERR.ERR_TARGET_HAS_NO_MENU
             )
 
@@ -2880,7 +2880,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
                 cmenu = self.getTargetsMenuTUUID(computer.uuid, session)
                 self.__editImage(session, item_uuid, cmenu, mi, params)
 
-        ret = self.__editImage(session, item_uuid, menu, mi, params)
+        ret = self.__editImage(session, item_uuid, menu, mi, params)  # pylint: disable=assignment-from-none
         session.close()
         return ret
 
@@ -2888,7 +2888,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
         session = create_session()
         menu = self.getEntityDefaultMenu(loc_id, session)
         mi = self.__getImageMenuItem4Entity(session, item_uuid, loc_id)
-        ret = self.__editImage(session, item_uuid, menu, mi, params)
+        ret = self.__editImage(session, item_uuid, menu, mi, params)  # pylint: disable=assignment-from-none
         session.close()
         return ret
 
@@ -3049,7 +3049,7 @@ class ImagingDatabase(DyngroupDatabaseHelper):
         session = create_session()
         im = session.query(Image).filter(self.image.c.id == uuid2id(item_uuid)).first()
         if im is None:
-            raise "%s:Cant find the image you are trying to edit." % (P2ERR.ERR_DEFAULT)
+            raise "%s:Cant find the image you are trying to edit." % (P2ERR.ERR_DEFAULT)  # pylint: disable=raising-bad-type
         need_to_be_save = False
         for p in ("name", "desc", "is_master", "size"):
             if p in params and params[p] != getattr(im, p):
@@ -3435,12 +3435,12 @@ class ImagingDatabase(DyngroupDatabaseHelper):
         return q
 
     def __ImagesInEntityNoMaster(self, session, target_uuid, _type, filter):
-        q = self.__ImagesInEntityQuery(session, target_uuid, _type, filter)
+        q = self.__ImagesInEntityQuery(session, target_uuid, _type, filter)  # pylint: disable=too-many-function-args
         q.filter(self.image.c.is_master == False)
         return q
 
     def __ImagesInEntityIsMaster(self, session, target_uuid, _type, filt):
-        q = self.__ImagesInEntityQuery(session, target_uuid, _type, filt)
+        q = self.__ImagesInEntityQuery(session, target_uuid, _type, filt)  # pylint: disable=too-many-function-args
         q.filter(self.image.c.is_master == False)
         return q
 
@@ -6678,7 +6678,7 @@ where pisip.fk_profile=%s""" % (
 
         query = (
             session.query(ProfileInMenu)
-            .options(load_only("fk_profile"))
+            .options(load_only(ProfileInMenu.fk_profile))
             .filter(ProfileInMenu.fk_menuitem == menuitem_id)
             .all()
         )

@@ -12253,7 +12253,7 @@ FROM uptime_machine_summary where entity_id in %s"""%entities
             # Optimiser la requête pour ne sélectionner que les colonnes nécessaires
             query = (
                 session.query(Machines)
-                .options(load_only(*include_keys))
+                .options(load_only(*[getattr(Machines, key) for key in include_keys]))
                 .filter(and_(*filters))
             )
 
@@ -12369,7 +12369,7 @@ FROM uptime_machine_summary where entity_id in %s"""%entities
             # Optimiser la requête pour ne sélectionner que les colonnes nécessaires
             query = (
                 session.query(Machines)
-                .options(load_only(*include_keys))
+                .options(load_only(*[getattr(Machines, key) for key in include_keys]))
                 .filter(and_(*filters))
             )
 
