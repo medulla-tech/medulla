@@ -454,6 +454,20 @@
   color: var(--color-text-dark);
 }
 
+.remote-popup.is-pending .remote-item {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.remote-popup .remote-pending:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  color: var(--color-text-dark);
+}
+
 /* Machine info section */
 .remote-popup .remote-machine-info {
   background: var(--gray-50);

@@ -2025,3 +2025,7 @@ msgstr "Ningún paquete coincide con la búsqueda"
 #: modules/msc/msc/launch.php
 msgid "Hide update packages"
 msgstr "Ocultar los paquetes de actualización"
+
+#: modules/msc/msc/vnc_guacamole.php
+msgid "Opening the session…"
+msgstr "Abriendo la sesión…"
