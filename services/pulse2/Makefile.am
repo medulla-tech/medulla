@@ -32,7 +32,7 @@ pythonmodules = apis apis.clients database database.admin database.dyngroup \
 	package_server.imaging.pxe \
 	package_server.imaging.common package_server.mirror \
 	package_server.mirror_api package_server.package_api_get \
-	package_server.package_api_put package_server.scheduler_api \
+	package_server.scheduler_api \
 	package_server.user_package_api \
 	scheduler.phases scheduler.proxy scheduler.cache \
 	scheduler.tracking scheduler.api scheduler.tests \
