@@ -7,8 +7,13 @@ $page = new PageGenerator(_T("Content for file ", "pkgs").'['.$_GET['name'].']')
 $page->display();
 
 
-$content = xmlrpc_get_files_infos($_GET['uuid'], $_GET['name']);
-$content = htmlspecialchars(base64_decode($content['content']));
+$infos = xmlrpc_get_files_infos($_GET['uuid'], $_GET['name']);
+$raw = (is_array($infos) && isset($infos['content'])) ? $infos['content'] : '';
+// Older servers send the content as an XML-RPC base64 value, decoded by PHP into an object.
+if (is_object($raw) && isset($raw->scalar)) {
+  $raw = $raw->scalar;
+}
+$content = htmlspecialchars(base64_decode(is_string($raw) ? $raw : ''));
 
 $match = preg_match_all("#\r?\n#", $content);
 echo 'new line : '.$match.'<br>';

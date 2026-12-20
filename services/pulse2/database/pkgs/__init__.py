@@ -2243,7 +2243,7 @@ class PkgsDatabase(DatabaseHelper):
                     }
                     if result["mime"][0].startswith("text"):
                         fp = open(os.path.join(pkg_path, filename), "rb")
-                        result["content"] = base64.b64encode(fp.read())
+                        result["content"] = base64.b64encode(fp.read()).decode("ascii")
                         fp.close()
                 else:
                     result = {"size": 0, "content": ""}

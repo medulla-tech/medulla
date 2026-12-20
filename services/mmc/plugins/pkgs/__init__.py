@@ -1249,7 +1249,9 @@ def getTemporaryFileSuggestedCommand1(tempdir, size_max=524288000):
                             logging.getLogger().debug(
                                 "command propose %s" % retelt["proposition"]
                             )
-                            suggestedCommand.append(retelt["proposition"])
+                            suggestedCommand.append(
+                                _fill_rule_proposition(retelt["proposition"], filename)
+                            )
                             break
     if suggestedCommand:
         retresult["commandcmd"] = "\n".join(suggestedCommand)
@@ -1305,6 +1307,21 @@ def removeFilesFromPackage(pid, files):
     ret.append(success)
     ret.append(error)
     return ret
+
+
+def _fill_rule_proposition(proposition, filename):
+    """Put the file name into an extension rule command when a placeholder is left.
+
+    The rule query only replaces the "%s" form. Rules stored with other quotes
+    (\\'%s\\', '%s' or a bare %s) kept their placeholder, giving commands such as '%s'.
+    A correctly filled command is returned unchanged.
+    """
+    if not isinstance(proposition, str) or "%s" not in proposition:
+        return proposition
+    quoted = '"%s"' % filename
+    for token in ("\\'%s\\'", "'%s'", '"%s"'):
+        proposition = proposition.replace(token, quoted)
+    return proposition.replace("%s", quoted)
 
 
 def activate():
@@ -2418,7 +2435,7 @@ hdiutil detach "$MNT" """ % basename(self.file)
         file_data = self.getFileData()
         self.logger.debug("File data: %s" % file_data)
 
-        if "PE32 executable" in file_data[self.file]:
+        if re.search(r"PE32\+? executable", file_data[self.file]):
             # Not an MSI file, maybe InnoSetup or NSIS
             self.logger.debug("%s is a PE32 executable" % self.file)
             installer = None
