@@ -1592,6 +1592,23 @@ temp_updates() {
     fi
 }
 
+update_hmdm_apks() {
+    HMDM_UPDATE_APKS="/opt/HMDM_BUILD/update-apks.sh"
+    if [[ ! -f /var/lib/hmdm/.hmdminitialised ]] || [[ ! -x "${HMDM_UPDATE_APKS}" ]]; then
+        return
+    fi
+    str="[=] Updating HMDM APKs..."
+    echo "$str"
+    write_to_log "$str"
+    if "${HMDM_UPDATE_APKS}" >> /var/log/medulla_update.log 2>&1; then
+        str="[v] HMDM APKs updated."
+    else
+        str="[!] HMDM APKs update failed, see /var/log/medulla_update.log."
+    fi
+    echo "$str"
+    write_to_log "$str"
+}
+
 
 final_operations() {
     str="Performing final operations for Medulla migration..."
@@ -1763,6 +1780,9 @@ esac
 
 # Run any temporary updates
 temp_updates
+
+# Deploy the APKs of the upgraded hmdm-build package
+update_hmdm_apks
 
 # Call final operations
 final_operations
