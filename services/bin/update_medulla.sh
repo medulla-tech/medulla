@@ -120,7 +120,7 @@ setup_new_mmc_module() {
         cp /etc/mmc/plugins/kiosk.ini.local /etc/mmc/plugins/${module_name}.ini.local
     fi
     # Create database for the module
-    mysql --defaults-group-suffix=dbsetup -e "CREATE DATABASE IF NOT EXISTS ${module_name} DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
+    mysql --defaults-group-suffix=dbsetup -e "CREATE DATABASE IF NOT EXISTS ${module_name};"
     if [[ $? -ne 0 ]]; then
         str="[x] Error creating database for MMC module $module_name. Aborting."
         echo "$str"
@@ -1095,7 +1095,7 @@ update_565_to_566() {
     str="[=] Applying federated table updates..."
     echo "$str"
     write_to_log "$str"
-    mysql --defaults-group-suffix=medulla xmppmaster -e  "CREATE OR REPLACE TABLE \`local_glpi_machines\` (\`id\` int NOT NULL, primary key(id), \`entities_id\` int(10) NOT NULL DEFAULT 0, \`name\` varchar(255) NULL DEFAULT NULL, \`is_template\` tinyint(4) NOT NULL DEFAULT 0, \`is_deleted\` tinyint(4) NOT NULL DEFAULT 0, \`last_inventory_update\` timestamp NULL DEFAULT NULL, \`last_boot\` timestamp NULL DEFAULT NULL, \`date_mod\` timestamp NULL DEFAULT NULL) ENGINE=FEDERATED DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci CONNECTION='itsm_federated/glpi_computers';"
+    mysql --defaults-group-suffix=medulla xmppmaster -e  "CREATE OR REPLACE TABLE \`local_glpi_machines\` (\`id\` int NOT NULL, primary key(id), \`entities_id\` int(10) NOT NULL DEFAULT 0, \`name\` varchar(255) NULL DEFAULT NULL, \`is_template\` tinyint(4) NOT NULL DEFAULT 0, \`is_deleted\` tinyint(4) NOT NULL DEFAULT 0, \`last_inventory_update\` timestamp NULL DEFAULT NULL, \`last_boot\` timestamp NULL DEFAULT NULL, \`date_mod\` timestamp NULL DEFAULT NULL) ENGINE=FEDERATED CONNECTION='itsm_federated/glpi_computers';"
     if [[ $? -ne 0 ]]; then
         str="[x] Error updating local_glpi_machines federated table."
         echo "$str"
@@ -1181,7 +1181,7 @@ update_565_to_566() {
             exit 1
         fi
 
-        mysql --defaults-group-suffix=dbsetup -e "CREATE DATABASE IF NOT EXISTS ${HMDM_DBNAME} DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+        mysql --defaults-group-suffix=dbsetup -e "CREATE DATABASE IF NOT EXISTS ${HMDM_DBNAME};"
         if [[ $? -ne 0 ]]; then
             str="[x] Error creating HMDM database. Aborting."
             echo "$str"
