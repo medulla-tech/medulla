@@ -1335,12 +1335,6 @@ mkdir -p %buildroot%_sysconfdir/httpd/conf.d/
 cp -fv %buildroot%_datadir/mmc/conf/apache/pulse.conf %buildroot%_sysconfdir/httpd/conf.d/
 
 
-rm -f %buildroot%python3_sitelib/pulse2/apis/clients/mirror.py
-mv %buildroot%python3_sitelib/pulse2/apis/clients/mirror1.py %buildroot%python3_sitelib/pulse2/apis/clients/mirror.py
-
-rm -f %buildroot%python3_sitelib/pulse2/apis/clients/mirror_api.py
-mv %buildroot%python3_sitelib/pulse2/apis/clients/mirror_api1.py %buildroot%python3_sitelib/pulse2/apis/clients/mirror_api.py
-
 # install log rotation stuff
 mkdir -p %{buildroot}%{_sysconfdir}/logrotate.d
 cat > %{buildroot}%{_sysconfdir}/logrotate.d/mmc-agent << EOF
