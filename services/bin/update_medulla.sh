@@ -1597,7 +1597,9 @@ temp_updates() {
     write_to_log "$str"
     PARAMETERS_DIR=/etc/medulla/parameters
     PARAMETERS_ROOT=/var/lib/pulse2/clients/parameters-root.crt
+    PARAMETERS_SERVICE=https://updates.medulla-tech.io/certificates
     AGENT_CONF=/var/lib/pulse2/clients/config/agentconf.ini
+    LOADUPDATES_CONF=/etc/pulse-xmpp-agent-substitute/loadupdates.ini.local
     PARAMETERS_SERVER=$(crudini --get ${AGENT_CONF}.local configuration_server confserver 2> /dev/null \
         || crudini --get ${AGENT_CONF} configuration_server confserver 2> /dev/null)
     if [[ ! "${PARAMETERS_SERVER}" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ ]]; then
@@ -1608,28 +1610,96 @@ temp_updates() {
         if [ ! -f ${PARAMETERS_DIR}/server.key ]; then
             (umask 077; openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out ${PARAMETERS_DIR}/server.key) &> /dev/null
         fi
-        if [ ! -f ${PARAMETERS_DIR}/server.key ]; then
-            str="[x] Error creating the signing key ${PARAMETERS_DIR}/server.key."
-        elif [ ! -f ${PARAMETERS_DIR}/server.crt ]; then
+        PARAMETERS_REQUEST=""
+        if [ -f ${PARAMETERS_DIR}/server.key ] \
+            && ! { openssl verify -CAfile ${PARAMETERS_ROOT} -untrusted ${PARAMETERS_DIR}/server.crt ${PARAMETERS_DIR}/server.crt &> /dev/null \
+                && openssl x509 -in ${PARAMETERS_DIR}/server.crt -noout -checkend 2592000 &> /dev/null; }; then
             if [ ! -f ${PARAMETERS_DIR}/server.csr ]; then
                 openssl req -new -key ${PARAMETERS_DIR}/server.key -subj "/CN=${PARAMETERS_SERVER}" -out ${PARAMETERS_DIR}/server.csr &> /dev/null \
                     && chmod 644 ${PARAMETERS_DIR}/server.csr
             fi
+            PARAMETERS_ID=$(crudini --get ${LOADUPDATES_CONF} parameters server_id 2> /dev/null)
+            PARAMETERS_KEY=$(crudini --get ${LOADUPDATES_CONF} parameters key 2> /dev/null)
             if [ ! -f ${PARAMETERS_DIR}/server.csr ]; then
-                str="[x] Error creating the certificate request ${PARAMETERS_DIR}/server.csr."
+                PARAMETERS_REQUEST="error creating ${PARAMETERS_DIR}/server.csr"
+            elif [ -z "${PARAMETERS_ID}" ] || [ -z "${PARAMETERS_KEY}" ]; then
+                PARAMETERS_REQUEST="no server_id or key in ${LOADUPDATES_CONF}"
             else
-                str="[!] Send ${PARAMETERS_DIR}/server.csr to the Medulla support. Then copy server.crt, revocations.json and revocations.sig into ${PARAMETERS_DIR} and run: /usr/sbin/generate_medulla_agent.sh all force"
+                str="[=] Requesting the certificate of ${PARAMETERS_SERVER} from the Medulla certificates service..."
+                echo "$str"
+                write_to_log "$str"
+                PARAMETERS_WORK=$(mktemp -d)
+                # The service answers within a few minutes: med-sign1 signs the requests every minute
+                for attempt in $(seq 1 12); do
+                    PARAMETERS_TIME=$(date +%s)
+                    PARAMETERS_SIGNATURE=$(printf '%s\n%s\n%s\n%s\n%s' "${PARAMETERS_ID}" POST /v1/certificate "${PARAMETERS_TIME}" \
+                        "$(sha256sum ${PARAMETERS_DIR}/server.csr | cut -d' ' -f1)" \
+                        | openssl dgst -sha256 -hmac "${PARAMETERS_KEY}" | awk '{print $NF}')
+                    curl -s --max-time 30 -o ${PARAMETERS_WORK}/answer.json -X POST --data-binary @${PARAMETERS_DIR}/server.csr \
+                        -H "X-Medulla-Server: ${PARAMETERS_ID}" -H "X-Medulla-Timestamp: ${PARAMETERS_TIME}" \
+                        -H "X-Medulla-Signature: ${PARAMETERS_SIGNATURE}" ${PARAMETERS_SERVICE}/v1/certificate
+                    PARAMETERS_REQUEST=$(python3 - ${PARAMETERS_WORK} <<'PYTHON'
+import base64, json, os, sys
+work = sys.argv[1]
+try:
+    with open(os.path.join(work, "answer.json")) as content:
+        answer = json.load(content)
+except (OSError, ValueError):
+    print("no answer from the service")
+    sys.exit()
+if answer.get("status") != "signed":
+    print(answer.get("status", "unknown answer") + (": " + answer["error"] if answer.get("error") else ""))
+    sys.exit()
+with open(os.path.join(work, "server.crt"), "w") as content:
+    content.write(answer["certificate"])
+with open(os.path.join(work, "revocations.json"), "w") as content:
+    content.write(answer["revocations"])
+with open(os.path.join(work, "revocations.sig"), "wb") as content:
+    content.write(base64.b64decode(answer["revocations_signature"]))
+print("signed")
+PYTHON
+)
+                    [ "${PARAMETERS_REQUEST}" = "pending" ] || break
+                    sleep 20
+                done
+                if [ "${PARAMETERS_REQUEST}" = "signed" ]; then
+                    openssl x509 -in ${PARAMETERS_ROOT} -noout -pubkey > ${PARAMETERS_WORK}/root.pem
+                    if [ "$(openssl x509 -in ${PARAMETERS_WORK}/server.crt -noout -pubkey 2> /dev/null)" != "$(openssl pkey -in ${PARAMETERS_DIR}/server.key -pubout 2> /dev/null)" ] \
+                        || ! openssl verify -CAfile ${PARAMETERS_ROOT} -untrusted ${PARAMETERS_WORK}/server.crt ${PARAMETERS_WORK}/server.crt &> /dev/null \
+                        || ! openssl dgst -sha256 -verify ${PARAMETERS_WORK}/root.pem -signature ${PARAMETERS_WORK}/revocations.sig ${PARAMETERS_WORK}/revocations.json &> /dev/null; then
+                        PARAMETERS_REQUEST="the certificate or the revocation list received is not valid"
+                    else
+                        chmod 644 ${PARAMETERS_WORK}/server.crt ${PARAMETERS_WORK}/revocations.json ${PARAMETERS_WORK}/revocations.sig
+                        mv -f ${PARAMETERS_WORK}/server.crt ${PARAMETERS_WORK}/revocations.json ${PARAMETERS_WORK}/revocations.sig ${PARAMETERS_DIR}/
+                        PARAMETERS_REQUEST=""
+                    fi
+                fi
+                rm -rf ${PARAMETERS_WORK}
             fi
+        fi
+        if [ ! -f ${PARAMETERS_DIR}/server.key ]; then
+            str="[x] Error creating the signing key ${PARAMETERS_DIR}/server.key."
+        elif [ ! -f ${PARAMETERS_DIR}/server.crt ]; then
+            str="[!] No certificate for ${PARAMETERS_SERVER} (${PARAMETERS_REQUEST}). Run this update again later, or send ${PARAMETERS_DIR}/server.csr to the Medulla support."
         elif [ "$(openssl x509 -in ${PARAMETERS_DIR}/server.crt -noout -pubkey 2> /dev/null)" != "$(openssl pkey -in ${PARAMETERS_DIR}/server.key -pubout 2> /dev/null)" ]; then
             str="[x] ${PARAMETERS_DIR}/server.crt does not match ${PARAMETERS_DIR}/server.key. Client parameters not signed."
         elif ! openssl verify -CAfile ${PARAMETERS_ROOT} -untrusted ${PARAMETERS_DIR}/server.crt ${PARAMETERS_DIR}/server.crt &> /dev/null; then
             str="[x] ${PARAMETERS_DIR}/server.crt is not signed by the Medulla parameters root or has expired. Client parameters not signed."
         elif [ ! -f ${PARAMETERS_DIR}/revocations.json ] || [ ! -f ${PARAMETERS_DIR}/revocations.sig ]; then
             str="[x] The revocation list is missing in ${PARAMETERS_DIR}. Client parameters not signed."
-        elif /usr/sbin/generate_medulla_agent.sh all force &>> /var/log/mmc/medulla-agent-generation.log; then
-            str="[v] Client parameters signed for ${PARAMETERS_SERVER}."
+        elif PARAMETERS_START=$(mktemp) && /usr/sbin/generate_medulla_agent.sh all force &>> /var/log/mmc/medulla-agent-generation.log; then
+            if find /var/lib/pulse2/medulla_agent -name parameters.tar -newer ${PARAMETERS_START} | grep -q .; then
+                str="[v] Client parameters signed for ${PARAMETERS_SERVER}."
+            else
+                str="[x] Agents generated, but no client parameters signed. Check that pulse-agent-installers is up to date."
+            fi
         else
             str="[x] Error generating the agents. See /var/log/mmc/medulla-agent-generation.log."
+        fi
+        rm -f ${PARAMETERS_START}
+        if [ -n "${PARAMETERS_REQUEST}" ] && [ -f ${PARAMETERS_DIR}/server.crt ]; then
+            echo "[!] Certificate of ${PARAMETERS_SERVER} not renewed: ${PARAMETERS_REQUEST}."
+            write_to_log "[!] Certificate of ${PARAMETERS_SERVER} not renewed: ${PARAMETERS_REQUEST}."
         fi
     fi
     echo "$str"
