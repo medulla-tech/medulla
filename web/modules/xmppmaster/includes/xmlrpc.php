@@ -396,6 +396,11 @@ function xmlrpc_getRemoteControlToken($uuid, $cux_type)
     return xmlCall("xmppmaster.getRemoteControlToken", array($uuid, $cux_type));
 }
 
+function xmlrpc_setRemoteControlMode($uuid, $mode)
+{
+    return xmlCall("xmppmaster.setRemoteControlMode", array($uuid, $mode));
+}
+
 function xmlrpc_getRemoteScreenLayout($uuid)
 {
     return xmlCall("xmppmaster.getRemoteScreenLayout", array($uuid));

@@ -164,6 +164,12 @@ body.remote-control {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-success) 25%, transparent);
 }
 
+/* VNC: the control taken reads at a glance */
+.remote-control-state[data-state="connected"][data-mode="control"] .remote-control-state-text {
+  color: var(--color-text-white);
+  font-weight: bold;
+}
+
 .remote-control-clipboard {
   overflow: hidden;
   margin-left: 6px;
@@ -219,8 +225,20 @@ body.remote-control {
 }
 
 .remote-control-action-retry,
-.remote-control-action-submit {
+.remote-control-action-submit,
+.remote-control-action-mode {
   border-color: var(--remote-control-line);
+}
+
+/* Observation or control of a VNC session: first of the actions, the others keep their place */
+.remote-control-action-mode {
+  margin-right: 6px;
+}
+
+.remote-control-action:disabled {
+  opacity: 0.5;
+  cursor: default;
+  pointer-events: none;
 }
 
 .remote-control-action-leave {

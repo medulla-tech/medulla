@@ -21,6 +21,7 @@
  * Remote control of a computer, on guacamole-common-js. Included by vnc_client.php, one mode per request:
  *   vnctype=guacamole          protocol choice, content of the popup of the console
  *   vnctype=remote&screens=1   screen layout of the computer, as JSON
+ *   vnctype=remote&mode=1      POST: observation, control or end of a VNC session, as JSON
  *   vnctype=remote&pending=1   window, waiting page shown while the relay prepares the computer
  *   vnctype=remote             window, with the session
  * Behaviour in graph/js/remote_control.js, style in graph/css/remote_control.css.
@@ -30,6 +31,9 @@ if (isset($_GET['vnctype']) && $_GET['vnctype'] == "guacamole") {
     remote_control_choice();
     return;
 }
+if (!empty($_GET['mode'])) {
+    remote_control_mode();
+}
 if (!empty($_GET['screens'])) {
     remote_control_screens();
 }
@@ -38,6 +42,18 @@ remote_control_window();
 function remote_control_json($value)
 {
     return json_encode($value, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+}
+
+// Answer to a request of the window: nothing but the JSON
+function remote_control_answer($value)
+{
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+    header('Content-Type: application/json');
+    header('Cache-Control: no-store');
+    echo remote_control_json($value);
+    exit;
 }
 
 // Computer and protocol asked by the window: uuid, cn, cux type, allowed
@@ -69,11 +85,21 @@ function remote_control_choice()
     $hostname = !empty($_GET['hostname']) ? htmlentities($_GET['hostname']) : "";
     $_GET['cn'] = !empty($_GET['cn']) ? htmlentities($_GET['cn']) : $hostname;
 
-    if(isset($_GET['cn'])) {
-        $zz = xmlrpc_getGuacamoleRelayServerMachineHostnameProto($_GET['cn']);
-        $dd = $zz['machine'];
-        $ee = $zz['proto'];
-        foreach ($ee as $k) {
+    $zz = xmlrpc_getGuacamoleRelayServerMachineHostnameProto($_GET['cn']);
+    // Not an array: the user has no access to this computer, nothing of it is shown
+    if (!is_array($zz) || !isset($zz['machine'], $zz['proto']) || !is_array($zz['machine']) || !is_array($zz['proto'])) {
+?>
+<link rel="stylesheet" href="modules/msc/graph/css/remote_control.css?v=<?php echo filemtime(__DIR__ . "/../graph/css/remote_control.css"); ?>" type="text/css" />
+<div class="remote-popup">
+    <h1><?php echo _T("Remote", "msc"); ?></h1>
+    <p><?php echo htmlspecialchars(_T("Remote control of this computer is not allowed.", "msc"), ENT_QUOTES, 'UTF-8'); ?></p>
+</div>
+<?php
+        return;
+    }
+    $dd = $zz['machine'];
+    foreach ($zz['proto'] as $k) {
+        if (is_array($k) && isset($k[0], $k[1])) {
             $cux[$k[0]] = $k[1];
         }
     }
@@ -95,6 +121,8 @@ function remote_control_choice()
         "cn" => $cnRaw,
         "authToken" => $_SESSION['auth_token'] ?? '',
         "connections" => array_intersect_key($cux, array_flip(array('SSH', 'RDP', 'VNC'))),
+        // null: system unknown
+        "windows" => trim($os_up_case) === '' ? null : $isWindows,
         "failed" => _T("Connection failed", "msc"),
         "blocked" => _T("The browser blocked the window.", "msc"),
     );
@@ -203,14 +231,33 @@ function remote_control_screens()
             }
         }
     }
-    // Nothing but the JSON in the answer
-    while (ob_get_level() > 0) {
-        ob_end_clean();
+    remote_control_answer(array("screens" => $layout));
+}
+
+/*
+ * Observation, control or end of a VNC session, asked by the window: the token goes to the session through its tunnel
+ */
+function remote_control_mode()
+{
+    list($uuid, , $cuxType, $allowed) = remote_control_request();
+
+    $answer = array("granted" => false, "token" => "");
+    // Compared here and not by verifyCSRFToken(), which ends the session of the user on a stale token
+    $expected = isset($_SESSION['auth_token']) ? (string) $_SESSION['auth_token'] : '';
+    $posted = isset($_POST['auth_token']) && is_string($_POST['auth_token']) ? $_POST['auth_token'] : '';
+    $mode = isset($_POST['mode']) && is_string($_POST['mode']) ? $_POST['mode'] : '';
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && $expected !== '' && hash_equals($expected, $posted)
+        && $allowed && $cuxType == 'VNC' && in_array($mode, array('observe', 'control', 'end'), true)) {
+        require_once('modules/xmppmaster/includes/xmlrpc.php');
+        session_write_close();
+        $found = xmlrpc_setRemoteControlMode($uuid, $mode);
+        // No token for a mode: the session stays in observation, so it is a refusal
+        if (is_array($found) && isset($found['token']) && is_string($found['token'])
+            && ($mode === 'end' || $found['token'] !== '')) {
+            $answer = array("granted" => true, "token" => $found['token']);
+        }
     }
-    header('Content-Type: application/json');
-    header('Cache-Control: no-store');
-    echo remote_control_json(array("screens" => $layout));
-    exit;
+    remote_control_answer($answer);
 }
 
 /*
@@ -243,11 +290,15 @@ function remote_control_window()
         $access = false;
         $notice = _T("Remote control is not available for this computer.", "msc");
         $legacy = xmlrpc_getGuacamoleRelayServerMachineHostnameProto($cn);
-        if (is_array($legacy) && !empty($legacy['machine']['urlguacamole']) && !empty($legacy['proto'])) {
+        if (!is_array($legacy)) {
+            // No access to this computer
+            $notice = _T("Remote control of this computer is not allowed.", "msc");
+        } elseif (isset($legacy['machine'], $legacy['proto']) && is_array($legacy['machine']) && is_array($legacy['proto'])
+            && !empty($legacy['machine']['urlguacamole'])) {
             // Current connection of the protocol; the last one listed, as in the popup
             $legacyCux = null;
             foreach ($legacy['proto'] as $proto) {
-                if ($proto[0] == $cuxType) {
+                if (is_array($proto) && isset($proto[0], $proto[1]) && $proto[0] == $cuxType) {
                     $legacyCux = $proto[1];
                 }
             }
@@ -289,12 +340,18 @@ function remote_control_window()
         </div>
 <?php if ($access !== false): ?>
         <div class="remote-control-actions" id="remote-control-actions" hidden>
+<?php if ($cuxType == 'VNC'): ?>
+            <button type="button" class="remote-control-action remote-control-action-mode" id="remote-control-mode" data-action="mode">
+                <svg class="remote-control-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5l9 4.5-3.8 1.4L7.3 12.5z" /></svg>
+                <span id="remote-control-mode-label"><?php echo $safe(_T("Take control", "msc")); ?></span>
+            </button>
+<?php endif; ?>
             <button type="button" class="remote-control-action" data-action="fullscreen">
                 <svg class="remote-control-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" /></svg>
                 <span id="remote-control-fullscreen-label"><?php echo $safe(_T("Full screen", "msc")); ?></span>
             </button>
 <?php if ($cuxType != 'SSH'): ?>
-            <button type="button" class="remote-control-action" data-action="ctrlaltdel">
+            <button type="button" class="remote-control-action" data-action="ctrlaltdel"<?php echo $cuxType == 'VNC' ? ' hidden' : ''; ?>>
                 <svg class="remote-control-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="4" width="13" height="8" rx="1.5" /><path d="M4.5 7h.01M8 7h.01M11.5 7h.01M5 9.5h6" /></svg>
                 <span><?php echo $safe(_T("Ctrl+Alt+Del", "msc")); ?></span>
             </button>
@@ -337,6 +394,10 @@ function remote_control_window()
         "tunnel" => (string) $access['tunnel'],
         "protocol" => $cuxType,
         "approval" => $approval,
+        // False on a computer known not to run Windows: no domain asked
+        "windows" => !isset($_GET['windows']) || $_GET['windows'] !== '0',
+        // VNC opens in observation; the window asks for the control with this token
+        "authToken" => $cuxType == 'VNC' ? (string) ($_SESSION['auth_token'] ?? '') : '',
         "messages" => array(
             "preparing" => _T("Preparing the connection…", "msc"),
             "connected" => _T("Connected", "msc"),
@@ -355,6 +416,11 @@ function remote_control_window()
             "exitFullscreen" => _T("Exit full screen", "msc"),
             "clipboard" => _T("Clipboard: paste with %s", "msc"),
             "screen" => _T("Screen %s", "msc"),
+            "observation" => _T("Observation", "msc"),
+            "control" => _T("Control", "msc"),
+            "takeControl" => _T("Take control", "msc"),
+            "releaseControl" => _T("Release control", "msc"),
+            "modeRefused" => _T("The mode change was refused.", "msc"),
         ),
         "fields" => array(
             "username" => _T("Username", "msc"),

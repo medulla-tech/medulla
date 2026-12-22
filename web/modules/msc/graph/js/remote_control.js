@@ -38,6 +38,9 @@
         if (approval && type === 'VNC') {
             params.approval = 1;
         }
+        if (type === 'RDP' && remoteControl.windows === false) {
+            params.windows = 0;
+        }
         var page = 'main.php?module=base&submod=computers&action=vnc_client&vnctype=remote&' + jQuery.param(params);
         return new URL(page, window.location.href).href;
     }
@@ -246,8 +249,21 @@
     var metaUsed = false;
     var skippedKeyUp = null;
 
+    // VNC opens in observation: mouse, keyboard and clipboard go to the computer only once the control is taken
+    var watchable = config.protocol === 'VNC';
+    var control = !watchable;
+    var modeBusy = false;
+    var endSent = false;
+    var noticeTimer = null;
+    var modeButton = document.getElementById('remote-control-mode');
+    var modeLabel = document.getElementById('remote-control-mode-label');
+    var ctrlAltDelButton = document.querySelector('.remote-control-action[data-action="ctrlaltdel"]');
+    var authToken = config.authToken;
+    delete config.authToken;
+
     // Stays hidden under the credentials form
     function showStatus(text, final) {
+        window.clearTimeout(noticeTimer);
         statusMessage.textContent = text;
         statusSpinner.hidden = final;
         retryButton.hidden = !final;
@@ -255,7 +271,19 @@
     }
 
     function hideStatus() {
+        window.clearTimeout(noticeTimer);
         statusBox.hidden = true;
+    }
+
+    // Short message over the screen, which goes away by itself
+    function showNotice(text) {
+        showStatus(text, true);
+        retryButton.hidden = true;
+        noticeTimer = window.setTimeout(function () {
+            if (!ended) {
+                hideStatus();
+            }
+        }, 4000);
     }
 
     // Toolbar state; the actions exist only while the session is up
@@ -268,7 +296,94 @@
 
     // Shown only when the local clipboard cannot be read without the paste shortcut
     function showClipboardHint() {
-        clipboardHint.hidden = !clipboardManual || stateBox.getAttribute('data-state') !== 'connected';
+        clipboardHint.hidden = !clipboardManual || !control || stateBox.getAttribute('data-state') !== 'connected';
+    }
+
+    // Toolbar of a VNC session: state, button and Ctrl+Alt+Del follow the mode
+    function showMode() {
+        if (!watchable) {
+            return;
+        }
+        stateBox.setAttribute('data-mode', control ? 'control' : 'observe');
+        modeLabel.textContent = control ? messages.releaseControl : messages.takeControl;
+        if (ctrlAltDelButton) {
+            ctrlAltDelButton.hidden = !control;
+        }
+    }
+
+    function modeUrl() {
+        var url = new URL(window.location.href);
+        url.searchParams.set('mode', '1');
+        url.hash = '';
+        return url.toString();
+    }
+
+    function modeBody(mode) {
+        return new URLSearchParams({mode: mode, auth_token: authToken});
+    }
+
+    // The input follows the mode only once its token left in the tunnel; a refusal changes nothing
+    function switchMode() {
+        if (!watchable || modeBusy || ended || !sessionUp || !window.fetch) {
+            return;
+        }
+        var wanted = !control;
+        var refused = function () {
+            if (!ended) {
+                showNotice(messages.modeRefused);
+            }
+        };
+        modeBusy = true;
+        modeButton.disabled = true;
+        fetch(modeUrl(), {
+            method: 'POST',
+            credentials: 'same-origin',
+            cache: 'no-store',
+            body: modeBody(wanted ? 'control' : 'observe')
+        }).then(function (response) {
+            if (!response.ok) {
+                throw new Error('mode');
+            }
+            return response.json();
+        }).then(function (data) {
+            if (ended) {
+                return;
+            }
+            // No token: the computer would stay in observation, so it is a refusal
+            if (!data || data.granted !== true || typeof data.token !== 'string' || !data.token) {
+                refused();
+                return;
+            }
+            if (!wanted) {
+                // Held keys are released while the computer still takes them
+                metaUsed = true;
+                keyboard.reset();
+            }
+            tunnel.sendMessage('medulla-mode', data.token);
+            control = wanted;
+            showMode();
+            showSession();
+        }).catch(refused).then(function () {
+            modeBusy = false;
+            modeButton.disabled = false;
+        });
+    }
+
+    // Told once to the server, by a request that outlives the window; never for a session that did not start
+    function sendEnd() {
+        if (!watchable || !sessionUp || endSent) {
+            return;
+        }
+        endSent = true;
+        try {
+            if (navigator.sendBeacon && navigator.sendBeacon(modeUrl(), modeBody('end'))) {
+                return;
+            }
+            fetch(modeUrl(), {method: 'POST', credentials: 'same-origin', keepalive: true, body: modeBody('end')})
+                .catch(function () {});
+        } catch (error) {
+            // Left to the server, which ends the session with its tunnel
+        }
     }
 
     function sendClipboard(text) {
@@ -433,8 +548,8 @@
             setState('required', messages.required);
         } else if (sessionUp && !layoutWait) {
             hideStatus();
-            setState('connected', messages.connected);
-            captureKeyboard(true);
+            setState('connected', !watchable ? messages.connected : control ? messages.control : messages.observation);
+            captureKeyboard(control);
             readClipboard();
         } else {
             showStatus(messages.waiting, false);
@@ -466,13 +581,37 @@
             input.autocomplete = 'off';
             input.spellcheck = false;
             input.setAttribute('autocapitalize', 'off');
+            // No domain outside Windows: not shown, sent empty with the others
+            if (name === 'domain' && config.windows === false) {
+                input.type = 'hidden';
+                credentialsFields.appendChild(input);
+                return;
+            }
             field.appendChild(label);
             field.appendChild(input);
             credentialsFields.appendChild(field);
         });
+        var first = credentialsFields.querySelector('input:not([type="hidden"])');
+        if (!first) {
+            sendCredentials();
+            return;
+        }
         credentialsForm.hidden = false;
         showSession();
-        credentialsFields.querySelector('input').focus();
+        first.focus();
+    }
+
+    function sendCredentials() {
+        Array.prototype.forEach.call(credentialsFields.querySelectorAll('input'), function (input) {
+            var stream = guac.createArgumentValueStream('text/plain', input.name);
+            var writer = new Guacamole.StringWriter(stream);
+            writer.sendText(input.value);
+            writer.sendEnd();
+        });
+        closeCredentials();
+        if (!ended) {
+            showSession();
+        }
     }
 
     function closeCredentials() {
@@ -486,6 +625,7 @@
             return;
         }
         ended = true;
+        sendEnd();
         if (keepAlive) {
             keepAlive.terminate();
             keepAlive = null;
@@ -495,6 +635,10 @@
         closeCredentials();
         captureKeyboard(false);
         watchThumbs();
+        // The actions bar goes away with the session, and the way out of full screen with it
+        if (document.fullscreenElement) {
+            document.exitFullscreen().catch(function () {});
+        }
         setState('disconnected', messages.disconnected);
         showStatus(text, true);
     }
@@ -843,21 +987,12 @@
 
     credentialsForm.addEventListener('submit', function (e) {
         e.preventDefault();
-        Array.prototype.forEach.call(credentialsFields.querySelectorAll('input'), function (input) {
-            var stream = guac.createArgumentValueStream('text/plain', input.name);
-            var writer = new Guacamole.StringWriter(stream);
-            writer.sendText(input.value);
-            writer.sendEnd();
-        });
-        closeCredentials();
-        if (!ended) {
-            showSession();
-        }
+        sendCredentials();
     });
 
     // Text copied on the computer; a stream of another type is left unread and ends by itself
     guac.onclipboard = function (stream, mimetype) {
-        if (!/^text\//.test(mimetype)) {
+        if (!control || !/^text\//.test(mimetype)) {
             return;
         }
         // Decoded here: Guacamole.StringReader loses the characters outside the basic plane
@@ -950,7 +1085,9 @@
     };
 
     mouse.onEach(['mousedown', 'mousemove', 'mouseup'], function (e) {
-        guac.sendMouseState(e.state, true);
+        if (control) {
+            guac.sendMouseState(e.state, true);
+        }
     });
 
     window.addEventListener('resize', function () {
@@ -971,6 +1108,7 @@
     });
 
     window.addEventListener('pagehide', function () {
+        sendEnd();
         guac.disconnect();
     });
 
@@ -983,7 +1121,11 @@
                 document.documentElement.requestFullscreen();
             }
         },
+        mode: switchMode,
         ctrlaltdel: function () {
+            if (!control) {
+                return;
+            }
             var keysyms = [0xFFE3, 0xFFE9, 0xFFFF];
             keysyms.forEach(function (keysym) {
                 guac.sendKeyEvent(1, keysym);
@@ -1021,6 +1163,7 @@
     screenElement.classList.add('remote-control-screen');
     stage.appendChild(screenElement);
     showScreens();
+    showMode();
 
     // The token goes in the request body and is not kept
     var token = config.token;

@@ -44,6 +44,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
 
 verifyCSRFToken($_POST);
 
+// Same right as the remote control itself; the approval setting is 0 or 1 only
+if (!hasCorrectAcl('base', 'computers', 'vnc_client')
+    || !isset($_POST['askpermission'])
+    || !in_array($_POST['askpermission'], array('0', '1'), true)) {
+    http_response_code(403);
+    echo json_encode(array("status" => "denied"));
+    exit;
+}
+
 switch($_POST['action']){
     case "deployquick":
         // work for one machine

@@ -13,6 +13,8 @@ import configparser
 
 logger = logging.getLogger()
 
+REMOTE_TOKEN_SECRET_MIN_LENGTH = 32
+
 
 class xmppMasterConfig(PluginConfig, XmppMasterDatabaseConfig):
     def __init__(self, name="xmppmaster", conffile=None, backend="ini"):
@@ -115,7 +117,14 @@ class xmppMasterConfig(PluginConfig, XmppMasterDatabaseConfig):
 
         self.remote_token_secret = ""
         if self.has_option("remote", "token_secret"):
-            self.remote_token_secret = self.get("remote", "token_secret").strip()
+            secret = self.get("remote", "token_secret").strip()
+            if len(secret) >= REMOTE_TOKEN_SECRET_MIN_LENGTH:
+                self.remote_token_secret = secret
+            elif secret:
+                logger.error(
+                    "Plugin xmppmaster: [remote] token_secret is refused, it is "
+                    "too short; the remote control window is not enabled"
+                )
 
         ###################Chatroom for dynamic configuration of agents#######################
         # Dynamic configuration information
