@@ -45,6 +45,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
 
 verifyCSRFToken($_POST);
 
+if (!hasCorrectAcl('base', 'computers', 'vnc_client')) {
+    http_response_code(403);
+    echo json_encode(array("status" => "denied"));
+    exit;
+}
+
 // Identifiant de journal : le relais y écrit GUACAMOLE_TUNNEL_READY dès que
 // le tunnel inverse écoute (plugin guacamole du relais >= 1.23).
 $waitid = "guacwait" . bin2hex(random_bytes(8));

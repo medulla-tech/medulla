@@ -47,10 +47,6 @@ function xmppmaster_qa_shipped_labels()
         _T("Show services List", "xmppmaster"),
         _T("View free disk space", "xmppmaster"),
         _T("View task list", "xmppmaster"),
-        _T("VNC view all screen", "xmppmaster"),
-        _T("VNC view primary screen", "xmppmaster"),
-        _T("VNC view secondary screen", "xmppmaster"),
-        _T("VNC view third screen", "xmppmaster"),
         _T("Deploy updatebackupclient.ini file", "xmppmaster"),
         _T("Add pulseuser account to Administrators group", "xmppmaster"),
         _T("Remove pulseuser account from Administrators group", "xmppmaster"),
@@ -74,10 +70,6 @@ function xmppmaster_qa_shipped_labels()
         _T("Get list of services from WMI", "xmppmaster"),
         _T("Get free disk space", "xmppmaster"),
         _T("Get list of tasks", "xmppmaster"),
-        _T("Display all screens", "xmppmaster"),
-        _T("Display primary screen", "xmppmaster"),
-        _T("Display secondary screen", "xmppmaster"),
-        _T("Display third screen", "xmppmaster"),
     );
 }
 

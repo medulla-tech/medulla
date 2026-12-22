@@ -1,0 +1,509 @@
+/*
+ * Remote control (modules/msc/msc/remote_control.php): protocol choice popup, then the window
+ */
+
+/* Protocol choice popup: on top of the .remote-popup rules of graph/css/popups.css */
+
+/* The tiles and the approval question share the frame: its layout moves to .remote-items */
+div.remote-popup .remote-actions {
+  display: block;
+  padding: 0;
+}
+
+.remote-popup .remote-items {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  padding: 20px;
+}
+
+.remote-popup .remote-ask-label {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--color-text-dark);
+}
+
+/* Approval question shown in place of the tiles */
+.remote-popup .remote-ask,
+.remote-popup.is-asking .remote-items {
+  display: none;
+}
+
+.remote-popup.is-asking .remote-ask {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.remote-popup .remote-ask-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.remote-popup .remote-ask-buttons .btn {
+  min-width: 140px;
+}
+
+.remote-popup .remote-ask .btn {
+  margin: 0;
+}
+
+.remote-popup .remote-ask-back:hover {
+  border-color: transparent;
+}
+
+.remote-popup.is-pending .remote-ask {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Remote control window */
+
+.remote-control {
+  --remote-control-bg: color-mix(in srgb, var(--color-primary-dark) 28%, #000);
+  --remote-control-bar: var(--color-primary-dark);
+  --remote-control-line: rgba(255, 255, 255, 0.14);
+  --remote-control-text: rgba(255, 255, 255, 0.92);
+  --remote-control-muted: rgba(255, 255, 255, 0.62);
+  --remote-control-hover: rgba(255, 255, 255, 0.08);
+  --remote-control-veil: color-mix(in srgb, var(--remote-control-bg) 90%, transparent);
+  --remote-control-screen-shadow: 0 12px 48px rgba(0, 0, 0, 0.55);
+  --remote-control-thumb-width: 180px;
+  --remote-control-thumb-gap: 16px;
+}
+
+body.remote-control {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background-color: var(--remote-control-bg);
+  color: var(--remote-control-text);
+}
+
+.remote-control [hidden] {
+  display: none;
+}
+
+/* Toolbar: identity and state on the left, actions on the right */
+.remote-control-toolbar {
+  display: flex;
+  flex: 0 0 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 12px 0 16px;
+  border-bottom: 1px solid var(--remote-control-line);
+  background-color: var(--remote-control-bar);
+}
+
+.remote-control-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.remote-control-machine {
+  overflow: hidden;
+  color: var(--color-text-white);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.remote-control-protocol {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border: 1px solid var(--color-primary-light);
+  border-radius: 3px;
+  color: var(--remote-control-text);
+  font-size: var(--text-sm);
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.remote-control-state {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  margin-left: 6px;
+  color: var(--remote-control-muted);
+  font-size: var(--text-base);
+}
+
+.remote-control-state-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--remote-control-muted);
+}
+
+.remote-control-state[data-state="connecting"] .remote-control-state-dot {
+  background-color: var(--color-primary-light);
+  animation: remote-control-pulse 1.4s ease-in-out infinite;
+}
+
+.remote-control-state[data-state="required"] .remote-control-state-dot {
+  background-color: var(--color-primary-light);
+}
+
+.remote-control-state[data-state="connected"] .remote-control-state-dot {
+  background-color: var(--color-success);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-success) 25%, transparent);
+}
+
+.remote-control-clipboard {
+  overflow: hidden;
+  margin-left: 6px;
+  color: var(--remote-control-muted);
+  font-size: var(--text-base);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.remote-control-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 4px;
+}
+
+/* Flat buttons, in the toolbar and under an end message */
+.remote-control-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--remote-control-text);
+  font-size: var(--text-md);
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.remote-control-action:hover {
+  background-color: var(--remote-control-hover);
+  color: var(--color-text-white);
+}
+
+.remote-control-action:focus-visible {
+  border-color: var(--color-primary-light);
+  outline: none;
+}
+
+.remote-control-icon {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.remote-control-action-retry,
+.remote-control-action-submit {
+  border-color: var(--remote-control-line);
+}
+
+.remote-control-action-leave {
+  position: relative;
+  margin-left: 17px;
+}
+
+.remote-control-action-leave::before {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: -10px;
+  width: 1px;
+  background-color: var(--remote-control-line);
+  content: "";
+}
+
+.remote-control-action-leave:hover {
+  border-color: var(--color-error);
+  background-color: var(--color-error);
+}
+
+/* Screen of the computer, centred in what the toolbar leaves */
+.remote-control-stage {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.remote-control-screen {
+  box-shadow: var(--remote-control-screen-shadow);
+}
+
+/* Several screens: the active one clipped in the centre, the others as thumbnails next to it */
+.remote-control-stage-screens {
+  gap: var(--remote-control-thumb-gap);
+  padding: var(--remote-control-thumb-gap);
+}
+
+.remote-control-stage-narrow {
+  --remote-control-thumb-width: 120px;
+  flex-direction: column;
+}
+
+/* No border here: the pointer position is computed from the offsets of these boxes */
+.remote-control-viewport {
+  position: relative;
+  flex: 0 0 auto;
+  overflow: hidden;
+  box-shadow: var(--remote-control-screen-shadow);
+}
+
+.remote-control-screen-moving {
+  transition: left 0.18s ease, top 0.18s ease;
+}
+
+.remote-control-thumbs {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--remote-control-thumb-gap);
+}
+
+.remote-control-stage-narrow .remote-control-thumbs {
+  flex-direction: row;
+}
+
+.remote-control-thumb {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: var(--remote-control-thumb-size, var(--remote-control-thumb-width));
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--remote-control-line);
+  border-radius: var(--radius-md);
+  background-color: var(--remote-control-hover);
+  opacity: 0.7;
+  cursor: pointer;
+  transition: opacity 0.15s, border-color 0.15s;
+}
+
+.remote-control-thumb:hover,
+.remote-control-thumb:focus-visible {
+  border-color: var(--color-primary-light);
+  outline: none;
+  opacity: 1;
+}
+
+.remote-control-thumb-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.remote-control-thumb-number {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  box-sizing: border-box;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background-color: var(--remote-control-bar);
+  color: var(--remote-control-text);
+  font-size: var(--text-sm);
+  font-weight: bold;
+  line-height: 18px;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .remote-control-screen-moving,
+  .remote-control-thumb {
+    transition: none;
+  }
+}
+
+/* State of the session: straight on the background, over the screen once it exists */
+.remote-control-status,
+.remote-control-credentials {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  background-color: var(--remote-control-veil);
+  text-align: center;
+}
+
+.remote-control-spinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--remote-control-line);
+  border-top-color: var(--color-primary-light);
+  border-radius: 50%;
+  animation: remote-control-spin 0.9s linear infinite;
+}
+
+.remote-control-info {
+  width: 30px;
+  height: 30px;
+  color: var(--color-primary-light);
+}
+
+.remote-control-message {
+  max-width: 520px;
+  color: var(--remote-control-text);
+  font-size: var(--text-xl);
+  line-height: 1.4;
+}
+
+/* Credentials asked by the computer, over the state and the screen */
+.remote-control-credentials {
+  z-index: 11;
+}
+
+.remote-control-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 280px;
+  max-width: 100%;
+}
+
+.remote-control-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+}
+
+.remote-control-label {
+  color: var(--remote-control-muted);
+  font-size: var(--text-base);
+}
+
+.remote-control-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 34px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--remote-control-line);
+  border-radius: var(--radius-md);
+  background-color: var(--remote-control-hover);
+  color: var(--color-text-white);
+  font-size: var(--text-md);
+  transition: border-color 0.15s;
+}
+
+.remote-control-input:focus {
+  border-color: var(--color-primary-light);
+  outline: none;
+}
+
+@keyframes remote-control-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes remote-control-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Credentials form: the global form rules are more specific than one class */
+.remote-control form.remote-control-credentials {
+  gap: 16px;
+  margin: 0;
+}
+
+.remote-control-credentials .remote-control-message,
+.remote-control-credentials .remote-control-fields,
+.remote-control-credentials .remote-control-action-submit {
+  box-sizing: border-box;
+  width: 300px;
+  max-width: 100%;
+  margin: 0;
+}
+
+.remote-control-credentials .remote-control-message {
+  font-size: var(--text-lg, 16px);
+  font-weight: bold;
+  text-align: left;
+}
+
+.remote-control-credentials label.remote-control-label {
+  display: block;
+  margin: 0;
+  padding: 0;
+  color: var(--remote-control-muted);
+  font-weight: normal;
+}
+
+.remote-control-credentials input.remote-control-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 38px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--remote-control-line);
+  border-radius: var(--radius-md);
+  background-color: var(--remote-control-hover);
+  box-shadow: none;
+  color: var(--color-text-white);
+  font-size: var(--text-md);
+}
+
+.remote-control-credentials input.remote-control-input:focus {
+  border-color: var(--color-primary-light);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary-light) 35%, transparent);
+  outline: none;
+}
+
+.remote-control-credentials .remote-control-action-submit {
+  justify-content: center;
+  height: 38px;
+  margin-top: 4px;
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
+  color: var(--color-text-white);
+}
+
+.remote-control-credentials .remote-control-action-submit:hover {
+  border-color: var(--color-primary-light);
+  background-color: var(--color-primary-light);
+}
+

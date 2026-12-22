@@ -2061,6 +2061,6 @@ msgstr ""
 msgid "Hide update packages"
 msgstr ""
 
-#: modules/msc/msc/vnc_guacamole.php
+#: modules/msc/msc/remote_control.php
 msgid "Opening the session…"
 msgstr ""

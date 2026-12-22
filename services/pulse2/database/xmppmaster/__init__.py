@@ -8990,6 +8990,35 @@ class XmppMasterDatabase(DatabaseHelper):
             return False
 
     @DatabaseHelper._sessionm
+    def getGuacamoleConnectionMachine(self, session, uuid, protocol):
+        """
+        Return the id, groupdeploy and guacamole connection id of the machine
+        uuid for this protocol, else an empty dict. The most recent
+        connection wins if several exist.
+        """
+        machine = (
+            session.query(
+                Machines.id, Machines.groupdeploy, Has_guacamole.idguacamole
+            )
+            .join(Has_guacamole, Has_guacamole.machine_id == Machines.id)
+            .filter(
+                and_(
+                    Machines.uuid_inventorymachine == uuid,
+                    func.lower(Has_guacamole.protocol) == protocol.lower(),
+                )
+            )
+            .order_by(Has_guacamole.id.desc())
+            .first()
+        )
+        if machine:
+            return {
+                "id": machine[0],
+                "groupdeploy": machine[1] or "",
+                "idguacamole": machine[2],
+            }
+        return {}
+
+    @DatabaseHelper._sessionm
     def isMachineExistPresentTFN(self, session, jid):
         """
         This function is used to determine if a machine exist and is online.

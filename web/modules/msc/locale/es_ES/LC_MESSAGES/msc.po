@@ -2026,6 +2026,134 @@ msgstr "Ningún paquete coincide con la búsqueda"
 msgid "Hide update packages"
 msgstr "Ocultar los paquetes de actualización"
 
-#: modules/msc/msc/vnc_guacamole.php
+#: modules/msc/msc/remote_control.php
 msgid "Opening the session…"
 msgstr "Abriendo la sesión…"
+
+#: modules/msc/msc/remote_control.php
+msgid "Remote control"
+msgstr "Control remoto"
+
+#: modules/msc/msc/remote_control.php
+msgid "Full screen"
+msgstr "Pantalla completa"
+
+#: modules/msc/msc/remote_control.php
+msgid "Ctrl+Alt+Del"
+msgstr "Ctrl+Alt+Supr"
+
+#: modules/msc/msc/remote_control.php
+msgid "Disconnect"
+msgstr "Desconectar"
+
+#: modules/msc/msc/remote_control.php
+msgid "Reconnect"
+msgstr "Reconectar"
+
+#: modules/msc/msc/remote_control.php
+msgid "Connecting…"
+msgstr "Conectando…"
+
+#: modules/msc/msc/remote_control.php
+msgid "Preparing the connection…"
+msgstr "Preparando la conexión…"
+
+#: modules/msc/msc/remote_control.php
+msgid "Waiting for the computer…"
+msgstr "Esperando al ordenador…"
+
+#: modules/msc/msc/remote_control.php
+msgid "Disconnected"
+msgstr "Desconectado"
+
+#: modules/msc/msc/remote_control.php
+msgid "Remote control of this computer is not allowed."
+msgstr "El control remoto de este ordenador no está autorizado."
+
+#: modules/msc/msc/remote_control.php
+msgid "Remote control is not available for this computer."
+msgstr "El control remoto no está disponible para este ordenador."
+
+#: modules/msc/msc/remote_control.php
+msgid "The computer does not answer."
+msgstr "El ordenador no responde."
+
+#: modules/msc/msc/remote_control.php
+msgid "The computer closed the connection."
+msgstr "El ordenador ha cerrado la conexión."
+
+#: modules/msc/msc/remote_control.php
+msgid "The connection was refused."
+msgstr "La conexión ha sido rechazada."
+
+#: modules/msc/msc/remote_control.php
+msgid "The relay server is busy."
+msgstr "El relé está ocupado."
+
+#: modules/msc/msc/remote_control.php
+msgid "The session was taken over by another connection."
+msgstr "Otra conexión ha tomado la sesión."
+
+#: modules/msc/msc/remote_control.php
+msgid "The session ended after a period of inactivity."
+msgstr "La sesión ha terminado tras un periodo de inactividad."
+
+#: modules/msc/msc/remote_control.php
+msgid "Identification required"
+msgstr "Identificación requerida"
+
+#: modules/msc/msc/remote_control.php
+msgid "Username"
+msgstr "Usuario"
+
+#: modules/msc/msc/remote_control.php
+msgid "Password"
+msgstr "Contraseña"
+
+#: modules/msc/msc/remote_control.php
+msgid "Domain"
+msgstr "Dominio"
+
+#: modules/msc/msc/remote_control.php
+msgid "Log in"
+msgstr "Iniciar sesión"
+
+#: modules/msc/msc/remote_control.php
+msgid "The browser blocked the window."
+msgstr "El navegador ha bloqueado la ventana."
+
+#: modules/msc/msc/remote_control.php
+msgid "Exit full screen"
+msgstr "Salir de pantalla completa"
+
+#: modules/msc/msc/remote_control.php
+msgid "Screen %s"
+msgstr "Pantalla %s"
+
+#: modules/msc/msc/remote_control.php
+msgid "The user did not approve the remote control."
+msgstr "El usuario del equipo no dio su aprobación."
+
+#: modules/msc/msc/remote_control.php
+msgid "Domain (optional)"
+msgstr "Dominio (opcional)"
+
+#: modules/msc/msc/remote_control.php
+msgid "Clipboard: paste with %s"
+msgstr "Portapapeles: pegar con %s"
+
+#: modules/msc/msc/remote_control.php
+msgid "VNC: user approval"
+msgstr "VNC: aprobación del usuario"
+
+#: modules/msc/msc/remote_control.php
+msgid "With approval"
+msgstr "Con aprobación"
+
+#: modules/msc/msc/remote_control.php
+msgid "Without approval"
+msgstr "Sin aprobación"
+
+#: modules/msc/msc/remote_control.php
+msgid "Back"
+msgstr "Volver"

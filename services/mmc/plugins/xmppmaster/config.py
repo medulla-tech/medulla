@@ -113,6 +113,10 @@ class xmppMasterConfig(PluginConfig, XmppMasterDatabaseConfig):
         if self.has_option("pkgs", "movepackage"):
             self.movepackage = self.getboolean("pkgs", "movepackage")
 
+        self.remote_token_secret = ""
+        if self.has_option("remote", "token_secret"):
+            self.remote_token_secret = self.get("remote", "token_secret").strip()
+
         ###################Chatroom for dynamic configuration of agents#######################
         # Dynamic configuration information
         self.confjidchatroom = "%s@%s" % (

@@ -30,14 +30,6 @@ msgstr "Cliquer ici pour redémarrer la machine distante"
 msgid "Click here to refresh the inventory for the remote machine:"
 msgstr "Cliquer ici pour demander un inventaire sur la machine distante"
 
-#: modules/xmppmaster/xmppmaster/deployquick.php:69
-msgid ""
-"Click here to change the settings for the VNC connection to the remote "
-"machine:"
-msgstr ""
-"Cliquer ici pour modifier les paramètres de la connexion VNC sur la machine "
-"distante"
-
 #: modules/xmppmaster/xmppmaster/deployquick.php:70
 msgid "Click here to install an SSH key on the remote machine:"
 msgstr ""
@@ -2246,18 +2238,6 @@ msgstr "Afficher l'espace disque libre"
 msgid "View task list"
 msgstr "Afficher la liste des tâches"
 
-msgid "VNC view all screen"
-msgstr "VNC : afficher tous les écrans"
-
-msgid "VNC view primary screen"
-msgstr "VNC : afficher l'écran principal"
-
-msgid "VNC view secondary screen"
-msgstr "VNC : afficher le deuxième écran"
-
-msgid "VNC view third screen"
-msgstr "VNC : afficher le troisième écran"
-
 msgid "Deploy updatebackupclient.ini file"
 msgstr "Déployer le fichier updatebackupclient.ini"
 
@@ -2327,18 +2307,6 @@ msgstr "Obtenir l'espace disque libre"
 msgid "Get list of tasks"
 msgstr "Obtenir la liste des tâches"
 
-msgid "Display all screens"
-msgstr "Afficher tous les écrans"
-
-msgid "Display primary screen"
-msgstr "Afficher l'écran principal"
-
-msgid "Display secondary screen"
-msgstr "Afficher le deuxième écran"
-
-msgid "Display third screen"
-msgstr "Afficher le troisième écran"
-
 msgid "Quick Actions"
 msgstr "Actions rapides"
 
@@ -2356,12 +2324,6 @@ msgstr "Redémarrer"
 
 msgid "Run inventory"
 msgstr "Inventaire"
-
-msgid "Change VNC settings"
-msgstr "Paramètres VNC"
-
-msgid "Ask user approval"
-msgstr "Accord de l'utilisateur"
 
 msgid "Install ARS key"
 msgstr "Installer la clé ARS"
@@ -2402,9 +2364,6 @@ msgstr "Redémarrer toutes les machines en ligne"
 msgid "Run inventory on all online machines"
 msgstr "Lancer l'inventaire sur toutes les machines en ligne"
 
-msgid "Change VNC settings on all online machines"
-msgstr "Modifier les paramètres VNC de toutes les machines en ligne"
-
 msgid "Install ARS key on all online machines"
 msgstr "Installer la clé ARS sur toutes les machines en ligne"
 
@@ -2419,9 +2378,6 @@ msgstr "Redémarrage envoyé à :"
 
 msgid "Shutdown sent to:"
 msgstr "Arrêt envoyé à :"
-
-msgid "VNC settings changed for:"
-msgstr "Paramètres VNC modifiés pour :"
 
 msgid "SSH key installed on:"
 msgstr "Clé SSH installée sur :"
@@ -2443,12 +2399,6 @@ msgstr "Toutes les machines sont éteintes\nL'arrêt n'est possible que sur des 
 
 msgid "shutdown on the following machines in progress"
 msgstr "Arrêt en cours sur les machines suivantes"
-
-msgid "All machines are off\nVNC settings change available only on running machines"
-msgstr "Toutes les machines sont éteintes\nLa modification des paramètres VNC n'est possible que sur des machines allumées"
-
-msgid "VNC settings change on the following machines in progress"
-msgstr "Modification des paramètres VNC en cours sur les machines suivantes"
 
 msgid "No machines are running\nARS key installation possible only on running machine"
 msgstr "Aucune machine n'est allumée\nL'installation de la clé ARS n'est possible que sur une machine allumée"

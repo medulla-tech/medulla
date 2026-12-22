@@ -62,53 +62,5 @@ switch($_POST['action']){
         $result = $_POST;
         echo json_encode($result);
         break;
-    case "deployquickgroup":
-        // work for all machines on group
-        header('Content-type: application/json');
-        $uuid = array();
-        $cn = array();
-        $presence = array();
-        $machine_already_present = array();
-        $machine_not_present     = array();
-        $result = array();
-        $list = getRestrictedComputersList(0, -1, array('gid' => $_POST['gid']), False);
-        xmlrpc_setfromxmppmasterlogxmpp("QA : user ".$_SESSION['login']." requests VNC permissions change on Group : ".$_POST['groupname'],
-                                        "QA",
-                                        '' ,
-                                        0,
-                                        'Grp : '.$_POST['groupname'],
-                                        'Manuel',
-                                        '',
-                                        '',
-                                        '',
-                                        "session user ".$_SESSION["login"],
-                                        'QuickAction | VNC permissions change');
-        foreach($list as $key =>$value){
-            $cn[] = $value[1]['cn'][0];
-            $uuid[] = $key;
-            if( xmlrpc_getPresenceuuid($key) == 0 ){
-                $presence[] = 0;
-                $machine_not_present[] = $value[1]['cn'][0];
-            }
-            else{
-                $presence[] = 1;
-                $machine_already_present[] =  $value[1]['cn'][0];
-                xmlrpc_callvncchangeperms($key, $_POST['askpermission']);
-                xmlrpc_setfromxmppmasterlogxmpp("QA : user ".$_SESSION['login']." requests VNC permissions change on machine : ".$value[1]['cn'][0],
-                                            "QA",
-                                            '',
-                                            0,
-                                            $value[1]['cn'][0] ,
-                                            'Manuel',
-                                            '',
-                                            '',
-                                            '',
-                                            "session user ".$_SESSION["login"],
-                                            'QuickAction | VNC permissions change');
-            };
-            $result = array($uuid, $cn, $presence,$machine_already_present, $machine_not_present );
-        }
-        echo json_encode($result);
-    break;
 }
 ?>

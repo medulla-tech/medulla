@@ -2792,12 +2792,12 @@ class Itsmng14(DyngroupDatabaseHelper):
         if locations:
             inloc = []
             for location in locations:
-                inloc.append(location.name)
+                inloc.append(location.id)
             session = create_session()
             q = (
                 session.query(User)
                 .select_from(self.user.join(self.userprofile).join(self.entities))
-                .filter(self.entities.c.name.in_(inloc))
+                .filter(self.entities.c.id.in_(inloc))
                 .filter(self.user.c.name != userid)
                 .distinct()
                 .all()
@@ -2919,9 +2919,9 @@ class Itsmng14(DyngroupDatabaseHelper):
         if ctx.userid == "root":
             query = self.filterOnUUID(query, a_machine_uuid)
         else:
-            a_locations = [loc.name for loc in ctx.locations]
+            a_locations = [loc.id for loc in ctx.locations]
             query = query.select_from(self.machine.join(self.entities))
-            query = query.filter(self.entities.c.name.in_(a_locations))
+            query = query.filter(self.entities.c.id.in_(a_locations))
             query = self.filterOnUUID(query, a_machine_uuid)
         ret = query.group_by(self.machine.c.id).all()
         # get the number of computers that had not been deleted

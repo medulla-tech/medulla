@@ -391,6 +391,16 @@ function xmlrpc_runXmppReverseSSHforGuacamole($uuid, $cux_id, $cux_type, $waitid
     return xmlCall("xmppmaster.CallXmppPlugin", array("guacamole", $data));
 }
 
+function xmlrpc_getRemoteControlToken($uuid, $cux_type)
+{
+    return xmlCall("xmppmaster.getRemoteControlToken", array($uuid, $cux_type));
+}
+
+function xmlrpc_getRemoteScreenLayout($uuid)
+{
+    return xmlCall("xmppmaster.getRemoteScreenLayout", array($uuid));
+}
+
 function xmlrpc_get_deploy_for_machine($uuidinventory, $state, $duree, $min, $max, $filt, $typedeploy = "command")
 {
     return xmlCall("xmppmaster.get_deploy_for_machine", array($uuidinventory, $state, $duree, $min , $max, $filt, $typedeploy));
