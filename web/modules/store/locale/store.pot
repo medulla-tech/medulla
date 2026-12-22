@@ -254,20 +254,8 @@ msgstr ""
 msgid "selected"
 msgstr ""
 
-#: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/subscribe.php:194
-msgid "Deployed"
-msgstr ""
-
-#: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/subscribe.php:196
-msgid "Pending sync"
-msgstr ""
-
 #: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/subscribe.php:215
 msgid "Subscribers"
-msgstr ""
-
-#: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/subscribe.php:216
-msgid "Status"
 msgstr ""
 
 #: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/subscribe.php:234

@@ -404,6 +404,16 @@ label.store-software-cell {
     gap: 4px 10px;
 }
 
+.listinfos .store-versions.store-sizes {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.listinfos .store-sizes .store-version-item {
+    width: 6em;
+}
+
 .listinfos .store-version-item {
     display: inline-flex;
     align-items: center;

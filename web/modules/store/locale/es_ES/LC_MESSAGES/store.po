@@ -254,21 +254,9 @@ msgstr "Invertir selección"
 msgid "selected"
 msgstr "seleccionados"
 
-#: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/subscribe.php:194
-msgid "Deployed"
-msgstr "Desplegado"
-
-#: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/subscribe.php:196
-msgid "Pending sync"
-msgstr "Sincronización pendiente"
-
 #: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/subscribe.php:215
 msgid "Subscribers"
 msgstr "Abonados"
-
-#: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/subscribe.php:216
-msgid "Status"
-msgstr "Estado"
 
 #: /Users/xdrien/medulla/GIT/medulla/web/modules/store/store/subscribe.php:234
 msgid "Save Subscriptions"
