@@ -26,7 +26,6 @@ pythonmodules = plugins plugins.dyngroup plugins.dyngroup.querymanager \
 	plugins.glpi plugins.glpi.querymanager plugins.guacamole plugins.imaging \
 	plugins.msc plugins.msc.client \
 	plugins.pkgs plugins.medulla_server \
-	plugins.medulla_server.medulla-update-manager \
 	plugins.support plugins.kiosk plugins.admin plugins.updates plugins.urbackup\
 	plugins.mastering plugins.mobile plugins.security plugins.store plugins.reflex \
 	plugins.xmppmaster plugins.xmppmaster.master plugins.xmppmaster.master.lib \

@@ -1,4 +1,0 @@
-title=Wake on Lan
-titlefr=Réveil réseau
-titlede=Wake on LAN
-command=@@do_wol@@

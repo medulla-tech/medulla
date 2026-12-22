@@ -133,9 +133,6 @@ class MscConfig(PluginConfig, MscDatabaseConfig):
     check_db_enable = False
     check_db_interval = 300
 
-    # Windows Update command
-    wu_command = "/usr/share/medulla-update-manager/medulla-update-manager"
-
     def __init__(self, name="msc", conffile=None, backend="ini"):
         if not hasattr(self, "initdone"):
             PluginConfig.__init__(self, name, conffile, backend=backend, db_table="msc_conf")
@@ -204,9 +201,6 @@ class MscConfig(PluginConfig, MscDatabaseConfig):
         # convergence_reschedule
         if self.has_option("msc", "convergence_reschedule"):
             self.convergence_reschedule = self.get("msc", "convergence_reschedule")
-
-        if self.has_option("msc", "wu_command"):
-            self.wu_command = self.get("msc", "wu_command")
 
         for section in self.sections():
             if re.compile("^scheduler_[0-9]+$").match(section):
