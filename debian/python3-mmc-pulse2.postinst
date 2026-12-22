@@ -1,10 +1,11 @@
 #!/bin/sh
 set -e
 
-chmod 644 /usr/share/medulla-update-manager/*
-chmod 755 /usr/share/medulla-update-manager/medulla-update-manager.py
-if [ ! -L "/usr/share/medulla-update-manager/medulla-update-manager" ]; then
-    ln -s /usr/share/medulla-update-manager/medulla-update-manager.py /usr/share/medulla-update-manager/medulla-update-manager 
+if [ "$1" = configure ] &&
+   [ -L /usr/share/medulla-update-manager/medulla-update-manager ] &&
+   [ "$(readlink /usr/share/medulla-update-manager/medulla-update-manager)" = /usr/share/medulla-update-manager/medulla-update-manager.py ]; then
+    rm /usr/share/medulla-update-manager/medulla-update-manager
+    rmdir --ignore-fail-on-non-empty /usr/share/medulla-update-manager
 fi
 
 #DEBHELPER#
