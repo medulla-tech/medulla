@@ -1680,6 +1680,7 @@ final_operations() {
         /usr/sbin/restart-pulse-services &> /dev/null
         sleep 30
         /var/lib/pulse2/clients/generate-pulse-agent.sh &> /dev/null
+        /var/lib/pulse2/clients/generate-agent-package.py
         echo "$(date "+%Y-%m-%d %H:%M:%S") - [v] Agents generated successfully." >> /var/log/medulla_update.log
     ' &> /dev/null &
 }
