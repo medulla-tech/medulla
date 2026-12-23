@@ -26,6 +26,8 @@ class xmppMasterConfig(PluginConfig, XmppMasterDatabaseConfig):
         Config = configparser.ConfigParser()
         Config.optionxform = str
         Config.read(namefile)
+        if os.path.isfile(namefile + ".local"):
+            Config.read(namefile + ".local")
         return Config.items("parameters")
 
     def setDefault(self):
