@@ -45,20 +45,6 @@ if (!function_exists('store_os_label')) {
         return $img;
     }
 
-    function store_os_badges($osArr, $allOs, $hrefs = array())
-    {
-        $present = array_map('strtolower', $osArr);
-        $out = '';
-        foreach ($allOs as $o) {
-            if (in_array($o, $present)) {
-                $out .= store_os_badge($o, isset($hrefs[$o]) ? $hrefs[$o] : null);
-            } else {
-                $out .= '<span style="display:inline-block;width:24px;"></span>';
-            }
-        }
-        return $out !== '' ? $out : '-';
-    }
-
     function store_group_by_product($builds, $subscribedIds = array())
     {
         $products = array();
@@ -73,9 +59,9 @@ if (!function_exists('store_os_label')) {
                     'os'         => array(),
                     'build_ids'  => array(),
                     'versions'   => array(),
+                    'sizes'      => array(),
                     'uuids'      => array(),
                     'subscribed' => 0,
-                    'deployed'   => false,
                     'builds'     => array(),
                 );
             }
@@ -84,8 +70,8 @@ if (!function_exists('store_os_label')) {
             $products[$key]['build_ids'][] = intval($b['id']);
             if (!empty($b['version']))      { $products[$key]['versions'][$os] = $b['version']; }
             if (!empty($b['package_uuid'])) { $products[$key]['uuids'][$os] = $b['package_uuid']; }
+            if (isset($b['file_size_mb']) && is_numeric($b['file_size_mb'])) { $products[$key]['sizes'][$os] = (int) $b['file_size_mb']; }
             if (in_array($b['id'], $subscribedIds)) { $products[$key]['subscribed']++; }
-            if (!empty($b['deployed_at']))  { $products[$key]['deployed'] = true; }
             $products[$key]['builds'][] = $b;
         }
         return array_values($products);
@@ -141,6 +127,34 @@ if (!function_exists('store_os_label')) {
             $out .= '<span class="store-version-item">';
             foreach ($osArr as $os) { $out .= store_os_badge($os); }
             $out .= store_version_pill($version) . '</span>';
+        }
+        return $out . '</span>';
+    }
+
+    function store_size_text($mb)
+    {
+        // Taille connue au Mo pres : pas de decimale nulle.
+        $prefix = $mb < 1 ? '&lt; ' : '';
+        return $prefix . str_replace('.0 ', ' ', ByteSize::text(max(1, $mb) * 1024 * 1024));
+    }
+
+    // Une taille par groupe d'OS, toujours avec l'icone de l'OS. $allOs : ordre d'affichage (store_catalog_os).
+    function store_product_size($prod, $allOs = array())
+    {
+        $sizes = $prod['sizes'];
+        $bySize = array();
+        foreach (array_unique(array_merge($allOs, $prod['os'])) as $os) {
+            if (!in_array($os, $prod['os'])) { continue; }
+            $bySize[isset($sizes[$os]) ? store_size_text($sizes[$os]) : '-'][] = $os;
+        }
+        if (count($bySize) === 0) {
+            return '-';
+        }
+        $out = '<span class="store-versions store-sizes">';
+        foreach ($bySize as $text => $osArr) {
+            $out .= '<span class="store-version-item">';
+            foreach ($osArr as $os) { $out .= store_os_badge($os); }
+            $out .= $text . '</span>';
         }
         return $out . '</span>';
     }

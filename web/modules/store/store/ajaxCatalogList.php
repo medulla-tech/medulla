@@ -75,8 +75,7 @@ $vendors = array();
 $categoriesList = array();
 $descriptions = array();
 $versions = array();
-$osList = array();
-$statusList = array();
+$sizes = array();
 
 foreach ($pageProducts as $prod) {
     $total = count($prod['build_ids']);
@@ -92,25 +91,16 @@ foreach ($pageProducts as $prod) {
     $categoriesList[] = htmlspecialchars($prod['category'] !== '' ? $prod['category'] : '-');
     $descriptions[] = htmlspecialchars($prod['short_desc'] !== '' ? $prod['short_desc'] : '-');
     $versions[] = store_product_version($prod, $catalogOs);
-    $osList[] = store_os_badges($prod['os'], $catalogOs);
-
-    if ($fullySubscribed && $prod['deployed']) {
-        $statusList[] = '<span style="background:#28a745;color:#fff;padding:3px 8px;border-radius:3px;font-size:11px;font-weight:bold;text-transform:uppercase;">' . _T('Deployed', 'store') . '</span>';
-    } elseif ($subCount > 0) {
-        $statusList[] = '<span style="background:#ffc107;color:#fff;padding:3px 8px;border-radius:3px;font-size:11px;font-weight:bold;text-transform:uppercase;">' . _T('Pending sync', 'store') . '</span>';
-    } else {
-        $statusList[] = '-';
-    }
+    $sizes[] = store_product_size($prod, $catalogOs);
 }
 
 $n = new OptimizedListInfos($names, _T("Software", "store"));
 $n->disableFirstColumnActionLink();
 $n->addExtraInfo($categoriesList, _T("Category", "store"));
 $n->addExtraInfoCentered($versions, _T("Version", "store"));
-$n->addExtraInfoCentered($osList, _T("OS", "store"));
+$n->addExtraInfoCentered($sizes, _T("Size", "store"));
 $n->addExtraInfo($vendors, _T("Vendor", "store"));
 $n->addExtraInfo($descriptions, _T("Description", "store"));
-$n->addExtraInfo($statusList, _T("Status", "store"));
 $n->setItemCount($totalCount);
 $n->setNavBar(new AjaxNavBar($totalCount, $search, "storeReloadParam", $maxperpage));
 $n->setResizable();

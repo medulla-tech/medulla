@@ -70,7 +70,7 @@ $vendors = array();
 $descriptions = array();
 $categories = array();
 $versions = array();
-$osList = array();
+$sizes = array();
 $dates = array();
 $params = array();
 $deployActions = array();
@@ -85,7 +85,7 @@ foreach ($pageProducts as $prod) {
     $categories[] = htmlspecialchars($prod['category'] !== '' ? $prod['category'] : '-');
     $versions[] = store_product_version($prod, $catalogOs);
 
-    $osList[] = store_os_badges($prod['os'], $catalogOs);
+    $sizes[] = store_product_size($prod, $catalogOs);
 
     $maxDate = '';
     foreach ($prod['builds'] as $bb) {
@@ -110,7 +110,7 @@ $n = new OptimizedListInfos($names, _T("Software", "store"));
 $n->disableFirstColumnActionLink();
 $n->addExtraInfo($categories, _T("Category", "store"));
 $n->addExtraInfoCentered($versions, _T("Version", "store"));
-$n->addExtraInfoCentered($osList, _T("OS", "store"));
+$n->addExtraInfoCentered($sizes, _T("Size", "store"));
 $n->addExtraInfo($vendors, _T("Vendor", "store"));
 $n->addExtraInfo($descriptions, _T("Description", "store"));
 $n->addExtraInfo($dates, _T("Updated", "store"));
