@@ -22,7 +22,6 @@ from pulse2.package_server.mirror_api import MirrorApi
 from pulse2.package_server.scheduler_api import SchedulerApi
 from pulse2.package_server.mirror import Mirror
 from pulse2.package_server.package_api_get import PackageApiGet
-from pulse2.package_server.package_api_put import PackageApiPut
 from pulse2.package_server.user_package_api import UserPackageApi
 from pulse2.package_server.imaging.api import ImagingApi
 from pulse2.package_server.imaging.pxe.server import PXEProxy
@@ -125,10 +124,11 @@ def initialize(config):
 
     if len(config.package_api_put) > 0:
         for mirror_params in config.package_api_put:
-            p_api = PackageApiPut(
-                mirror_params["mount_point"],
-                mirror_params["mount_point"],
-                mirror_params["tmp_input_dir"],
+            # The package write API is no longer used: packages are created and
+            # edited by the mmc-agent pkgs plugin. The mount point stays available
+            # read-only, as it is also used by the msc and dyngroup plugins.
+            p_api = PackageApiGet(
+                mirror_params["mount_point"], mirror_params["mount_point"]
             )
             server.register(p_api, mirror_params["mount_point"])
             services.append(
