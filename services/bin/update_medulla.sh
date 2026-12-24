@@ -1595,42 +1595,28 @@ temp_updates() {
     str="[=] Setting up the signing of the agent client parameters..."
     echo "$str"
     write_to_log "$str"
-    PARAMETERS_DIR=/etc/medulla/parameters
-    PARAMETERS_ROOT=/var/lib/pulse2/clients/parameters-root.crt
-    AGENT_CONF=/var/lib/pulse2/clients/config/agentconf.ini
-    PARAMETERS_SERVER=$(crudini --get ${AGENT_CONF}.local configuration_server confserver 2> /dev/null \
-        || crudini --get ${AGENT_CONF} configuration_server confserver 2> /dev/null)
-    if [[ ! "${PARAMETERS_SERVER}" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ ]]; then
-        str="[x] Cannot read the server name in ${AGENT_CONF}. Signing of the client parameters not set up."
+    PARAMETERS_CERTIFICATE=/usr/sbin/medulla-parameters-certificate.sh
+    if [ ! -x ${PARAMETERS_CERTIFICATE} ]; then
+        str="[x] ${PARAMETERS_CERTIFICATE} is missing. Check that pulse2-common is up to date."
     else
-        mkdir -p ${PARAMETERS_DIR}
-        chmod 700 ${PARAMETERS_DIR}
-        if [ ! -f ${PARAMETERS_DIR}/server.key ]; then
-            (umask 077; openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out ${PARAMETERS_DIR}/server.key) &> /dev/null
-        fi
-        if [ ! -f ${PARAMETERS_DIR}/server.key ]; then
-            str="[x] Error creating the signing key ${PARAMETERS_DIR}/server.key."
-        elif [ ! -f ${PARAMETERS_DIR}/server.crt ]; then
-            if [ ! -f ${PARAMETERS_DIR}/server.csr ]; then
-                openssl req -new -key ${PARAMETERS_DIR}/server.key -subj "/CN=${PARAMETERS_SERVER}" -out ${PARAMETERS_DIR}/server.csr &> /dev/null \
-                    && chmod 644 ${PARAMETERS_DIR}/server.csr
-            fi
-            if [ ! -f ${PARAMETERS_DIR}/server.csr ]; then
-                str="[x] Error creating the certificate request ${PARAMETERS_DIR}/server.csr."
+        PARAMETERS_OUTPUT=$(${PARAMETERS_CERTIFICATE})
+        PARAMETERS_STATUS=$?
+        while IFS= read -r line; do
+            echo "$line"
+            write_to_log "$line"
+        done <<< "${PARAMETERS_OUTPUT}"
+        if [ ${PARAMETERS_STATUS} -ne 0 ]; then
+            str="[!] Client parameters not signed."
+        elif PARAMETERS_START=$(mktemp) && /usr/sbin/generate_medulla_agent.sh all force &>> /var/log/mmc/medulla-agent-generation.log; then
+            if find /var/lib/pulse2/medulla_agent -name parameters.tar -newer ${PARAMETERS_START} | grep -q .; then
+                str="[v] Client parameters signed."
             else
-                str="[!] Send ${PARAMETERS_DIR}/server.csr to the Medulla support. Then copy server.crt, revocations.json and revocations.sig into ${PARAMETERS_DIR} and run: /usr/sbin/generate_medulla_agent.sh all force"
+                str="[x] Agents generated, but no client parameters signed. Check that pulse-agent-installers is up to date."
             fi
-        elif [ "$(openssl x509 -in ${PARAMETERS_DIR}/server.crt -noout -pubkey 2> /dev/null)" != "$(openssl pkey -in ${PARAMETERS_DIR}/server.key -pubout 2> /dev/null)" ]; then
-            str="[x] ${PARAMETERS_DIR}/server.crt does not match ${PARAMETERS_DIR}/server.key. Client parameters not signed."
-        elif ! openssl verify -CAfile ${PARAMETERS_ROOT} -untrusted ${PARAMETERS_DIR}/server.crt ${PARAMETERS_DIR}/server.crt &> /dev/null; then
-            str="[x] ${PARAMETERS_DIR}/server.crt is not signed by the Medulla parameters root or has expired. Client parameters not signed."
-        elif [ ! -f ${PARAMETERS_DIR}/revocations.json ] || [ ! -f ${PARAMETERS_DIR}/revocations.sig ]; then
-            str="[x] The revocation list is missing in ${PARAMETERS_DIR}. Client parameters not signed."
-        elif /usr/sbin/generate_medulla_agent.sh all force &>> /var/log/mmc/medulla-agent-generation.log; then
-            str="[v] Client parameters signed for ${PARAMETERS_SERVER}."
         else
             str="[x] Error generating the agents. See /var/log/mmc/medulla-agent-generation.log."
         fi
+        rm -f ${PARAMETERS_START}
     fi
     echo "$str"
     write_to_log "$str"
