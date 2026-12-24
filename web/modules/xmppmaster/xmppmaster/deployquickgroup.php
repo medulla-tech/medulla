@@ -86,13 +86,6 @@ $nbr_absent = $count - $nbr_presense;
                 <img src="img/actions/inventory.svg" alt="<?php echo _T("Run inventory", "xmppmaster"); ?>">
                 <span id="inventory"><?php echo _T("Run inventory", "xmppmaster"); ?></span>
             </div>
-            <div class="action-item" id="vncchangeperms0" title="<?php echo _T("Change VNC settings on all online machines", "xmppmaster"); ?>">
-                <img src="img/actions/control.svg" alt="<?php echo _T("Change VNC settings", "xmppmaster"); ?>">
-                <span id="vncchangeperms"><?php echo _T("Change VNC settings", "xmppmaster"); ?></span>
-                <label class="action-option" onclick="event.stopPropagation();">
-                    <input type="checkbox" id="checkboxvncchangeperms" checked> <?php echo _T("Ask user approval", "xmppmaster"); ?>
-                </label>
-            </div>
             <div class="action-item" id="installkey0" title="<?php echo _T("Install ARS key on all online machines", "xmppmaster"); ?>">
                 <img src="img/actions/key.svg" alt="<?php echo _T("Install ARS key", "xmppmaster"); ?>">
                 <span id="installkey"><?php echo _T("Install ARS key", "xmppmaster"); ?></span>
@@ -271,23 +264,6 @@ function shutdownfunction(data) {
     }
 }
 
-function vncchangepermsfunction(data) {
-    uuid = data[0];
-    cn = data[1];
-    presence = data[2];
-    machine_already_present = data[3];
-    machine_not_present = data[4];
-    if (machine_already_present.length == 0) {
-        alert(<?php echo json_encode(_T("All machines are off\nVNC settings change available only on running machines", "xmppmaster")); ?>);
-    } else {
-        text = "";
-        for (var i = 0; i < machine_already_present.length; i++) {
-            text = text + machine_already_present[i] + ", ";
-        }
-        alert(<?php echo json_encode(_T("VNC settings change on the following machines in progress", "xmppmaster")); ?> + "\n" + text, "", "alert-info");
-    }
-}
-
 function installkey(data) {
     uuid = data[0];
     cn = data[1];
@@ -340,18 +316,6 @@ jQuery('#shutdown,#shutdown0').on('click', function() {
     jQuery.post("modules/xmppmaster/xmppmaster/actionshutdown.php", groupinfo)
         .done(function(data) {
             shutdownfunction(data);
-        });
-});
-
-jQuery('#vncchangeperms,#vncchangeperms0').on('click', function() {
-    if (jQuery('#checkboxvncchangeperms').is(":checked")) {
-        groupinfo['askpermission'] = 1;
-    } else {
-        groupinfo['askpermission'] = 0;
-    }
-    jQuery.post("modules/xmppmaster/xmppmaster/actionvncchangeperms.php", groupinfo)
-        .done(function(data) {
-            vncchangepermsfunction(data);
         });
 });
 </script>

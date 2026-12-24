@@ -24,9 +24,14 @@
 require_once('modules/msc/includes/scheduler_xmlrpc.php');
 require_once('modules/msc/includes/mscoptions_xmlrpc.php');
 
- if (isset($_GET['vnctype']) && $_GET['vnctype'] == "guacamole"){
+ if (isset($_GET['vnctype']) && $_GET['vnctype'] == "remote"){
+    // Remote control window: a whole document, which ends the request itself
+    include dirname(__FILE__) . '/remote_control.php';
+
+ }elseif (isset($_GET['vnctype']) && $_GET['vnctype'] == "guacamole"){
+    // Protocol choice, in the popup
     require_once('modules/xmppmaster/includes/xmlrpc.php');
-    include dirname(__FILE__) . '/vnc_guacamole.php';
+    include dirname(__FILE__) . '/remote_control.php';
 
  }else
  {

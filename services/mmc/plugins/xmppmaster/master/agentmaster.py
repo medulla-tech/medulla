@@ -63,6 +63,18 @@ def calllistremotefileedit(jidmachine):
     )
 
 
+def callscreenlayout(jidmachine):
+    return ObjectXmpp().iqsendpulse(
+        jidmachine, {"action": "screenlayout", "data": ""}, 10
+    )
+
+
+def callremotecontrolnotify(jidmachine, event):
+    return ObjectXmpp().iqsendpulse(
+        jidmachine, {"action": "remotecontrolnotify", "data": {"event": event}}, 5
+    )
+
+
 def callremotefileeditaction(jidmachine, data, timeout=10):
     return ObjectXmpp().iqsendpulse(
         jidmachine, {"action": "remotefileeditaction", "data": data}, timeout

@@ -422,7 +422,7 @@ foreach ($featureDefs as $fkey => $fdef) {
 
     // Manage-profiles popup uses Medulla's native popup system (PopupWindow,
     // displayConfirmationPopup, closePopup) so the style matches the rest of
-    // the app (e.g. the Remote popup in msc/vnc_guacamole.php).
+    // the app (e.g. the Remote popup in msc/remote_control.php).
     // After an add/delete action the server redirects without a modal=open
     // flag, so the page reloads with the modal closed and the new state
     // (extra/missing column) visible directly in the ACL matrix.

@@ -2061,6 +2061,26 @@ msgstr ""
 msgid "Hide update packages"
 msgstr ""
 
-#: modules/msc/msc/vnc_guacamole.php
+#: modules/msc/msc/remote_control.php
 msgid "Opening the session…"
+msgstr ""
+
+#: modules/msc/msc/remote_control.php
+msgid "Observation"
+msgstr ""
+
+#: modules/msc/msc/remote_control.php
+msgid "Control"
+msgstr ""
+
+#: modules/msc/msc/remote_control.php
+msgid "Take control"
+msgstr ""
+
+#: modules/msc/msc/remote_control.php
+msgid "Release control"
+msgstr ""
+
+#: modules/msc/msc/remote_control.php
+msgid "The mode change was refused."
 msgstr ""

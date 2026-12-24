@@ -14,7 +14,11 @@ from mmc.plugins.xmppmaster.config import xmppMasterConfig
 from .master.lib.managepackage import apimanagepackagemsc
 from mmc.core.version import getMedullaVersion as getVersion, getMedullaRevision as getRevision
 import hashlib
+import hmac
 import json
+import secrets
+import time
+from urllib.parse import urlencode
 # gestion context.
 from mmc.support.mmctools import (RpcProxyI,
                                   ContextMakerI,
@@ -56,6 +60,8 @@ from mmc.plugins.xmppmaster.master.agentmaster import (
     callInstallKey,
     callremotecommandshell,
     calllistremotefileedit,
+    callscreenlayout,
+    callremotecontrolnotify,
     callremotefileeditaction,
     callremoteXmppMonitoring,
 )
@@ -69,6 +75,10 @@ APIVERSION = "4:1:3"
 logger = logging.getLogger()
 
 JID_MACHINE_RE = re.compile(r"[A-Za-z0-9._-]+@[A-Za-z0-9._-]+(/[^\s/@]+)?")
+
+REMOTE_TOKEN_LIFETIME = 60
+REMOTE_SCREEN_MAX_COUNT = 16
+REMOTE_SCREEN_MAX_SIZE = 16384
 
 
 def _has_machine_access(ctx, uuidmachine="", jid=""):
@@ -93,6 +103,109 @@ def _has_machine_access(ctx, uuidmachine="", jid=""):
     except Exception as e:
         logger.error("Unable to verify machine access: %s", e)
         return False
+
+
+def _normalize_machine_uuid(uuid):
+    target_uuid = str(uuid).strip()
+    if target_uuid[:4].upper() == "UUID":
+        return "UUID" + target_uuid[4:]
+    return "UUID" + target_uuid
+
+
+def _sign_remote_payload(secret, fields):
+    payload = {
+        "exp": int(time.time()) + REMOTE_TOKEN_LIFETIME,
+        "jti": secrets.token_hex(16),
+    }
+    payload.update(fields)
+    b = base64.urlsafe_b64encode(urlencode(payload).encode("utf-8")).decode()
+    sig = base64.urlsafe_b64encode(
+        hmac.new(secret.encode("utf-8"), b.encode("ascii"), hashlib.sha256).digest()
+    ).decode()
+    return b + "." + sig
+
+
+def _sign_remote_token(secret, cid, proto, mid, user, relay):
+    return _sign_remote_payload(
+        secret,
+        {"cid": cid, "proto": proto, "mid": mid, "user": user, "relay": relay},
+    )
+
+
+def _sign_remote_mode_token(secret, mid, user, mode, relay):
+    return _sign_remote_payload(
+        secret, {"mid": mid, "user": user, "mode": mode, "relay": relay}
+    )
+
+
+def _relay_jid_parts(groupdeploy):
+    """XMPP domain and resource of the relay of a machine, None if unreadable."""
+    found = re.fullmatch(
+        r"[^@/]+@([A-Za-z0-9._-]+)(?:/(.*))?", str(groupdeploy or "")
+    )
+    if found is None:
+        return None
+    return found.group(1), found.group(2)
+
+
+def _guacamole_machine_for_hostname(ctx, hostname):
+    """Machine of this hostname if the user may access it, None otherwise."""
+    if not isinstance(hostname, str) or not hostname:
+        return None
+    machine = XmppMasterDatabase().getGuacamoleRelayServerMachineHostname(hostname)
+    if not _has_machine_access(
+        ctx, uuidmachine=machine.get("uuid_inventorymachine")
+    ):
+        return None
+    return machine
+
+
+def _notify_remote_control(target_uuid, event):
+    """Tells the machine about a remote control event, never raises."""
+    try:
+        if re.fullmatch(r"UUID[0-9]+", target_uuid) is None:
+            return
+        jid = XmppMasterDatabase().getjidMachinefromuuid(target_uuid)
+        if not jid:
+            logger.debug("No jid to notify remote control on %s", target_uuid)
+            return
+        callremotecontrolnotify(jid, event)
+    except Exception as e:
+        logger.debug(
+            "Remote control notification %s failed for %s: %s", event, target_uuid, e
+        )
+
+
+def _parse_screen_layout(raw):
+    """Liste d'ecrans validee a partir de la reponse brute de l'agent, [] sinon."""
+    if not raw or not isinstance(raw, (str, bytes)):
+        return []
+    try:
+        answer = json.loads(raw)
+    except ValueError:
+        return []
+    if not isinstance(answer, dict) or "error" in answer:
+        return []
+    data = answer.get("data")
+    if not isinstance(data, dict):
+        return []
+    screens = data.get("screens")
+    if not isinstance(screens, list) or len(screens) > REMOTE_SCREEN_MAX_COUNT:
+        return []
+    result = []
+    for screen in screens:
+        if not isinstance(screen, dict):
+            return []
+        values = [screen.get(key) for key in ("x", "y", "width", "height")]
+        if any(type(value) is not int for value in values):
+            return []
+        x, y, width, height = values
+        if x < 0 or y < 0:
+            return []
+        if not (1 <= width <= REMOTE_SCREEN_MAX_SIZE and 1 <= height <= REMOTE_SCREEN_MAX_SIZE):
+            return []
+        result.append({"x": x, "y": y, "width": width, "height": height})
+    return result
 
 
 # #############################################################
@@ -643,23 +756,127 @@ class RpcProxy(RpcProxyI):
         return XmppMasterDatabase().getGuacamoleRelayServerMachineUuid(uuid)
 
 
-    def getGuacamoleRelayServerMachineHostnameProto(self, hostname):
+    @with_optional_xmpp_context
+    def getRemoteControlToken(self, uuid, cux_type, ctx=None):
+        if not _has_machine_access(ctx, uuidmachine=uuid):
+            return False
+        secret = xmppMasterConfig("xmppmaster").remote_token_secret
+        if not secret:
+            return {"token": "", "tunnel": ""}
+        proto = str(cux_type or "").strip().lower()
+        if proto not in ("vnc", "rdp", "ssh"):
+            return False
+        target_uuid = _normalize_machine_uuid(uuid)
+        machine = XmppMasterDatabase().getGuacamoleConnectionMachine(
+            target_uuid, proto
+        )
+        if not machine:
+            return False
+        try:
+            cid = int(machine["idguacamole"])
+        except (TypeError, ValueError):
+            return False
+        relay = _relay_jid_parts(machine["groupdeploy"])
+        if relay is None:
+            return False
+        token = _sign_remote_token(
+            secret, cid, proto, machine["id"], ctx.userid, relay[0]
+        )
+        logger.info(
+            "Remote control token issued to %s for machine %s (%s)",
+            ctx.userid,
+            target_uuid,
+            proto,
+        )
+        if proto == "vnc":
+            _notify_remote_control(target_uuid, "observe")
+        if relay[1] == "mainrelay":
+            return {"token": token, "tunnel": "/medulla-remote/tunnel"}
+        return {"token": token, "tunnel": "/medulla-remote-%s/tunnel" % relay[0]}
+
+
+    @with_optional_xmpp_context
+    def setRemoteControlMode(self, uuid, mode, ctx=None):
+        if mode not in ("observe", "control", "end"):
+            return False
+        if not _has_machine_access(ctx, uuidmachine=uuid):
+            return False
+        target_uuid = _normalize_machine_uuid(uuid)
+        machine = XmppMasterDatabase().getGuacamoleConnectionMachine(
+            target_uuid, "vnc"
+        )
+        if not machine:
+            return False
+        secret = xmppMasterConfig("xmppmaster").remote_token_secret
+        signed = mode != "end" and bool(secret)
+        relay = _relay_jid_parts(machine["groupdeploy"])
+        if signed and relay is None:
+            return False
+        _notify_remote_control(target_uuid, mode)
+        logger.info(
+            "Remote control mode %s set by %s for machine %s",
+            mode,
+            ctx.userid,
+            target_uuid,
+        )
+        if not signed:
+            return {"token": ""}
+        return {
+            "token": _sign_remote_mode_token(
+                secret, machine["id"], ctx.userid, mode, relay[0]
+            )
+        }
+
+
+    @with_optional_xmpp_context
+    def getRemoteScreenLayout(self, uuid, ctx=None):
+        if not _has_machine_access(ctx, uuidmachine=uuid):
+            return []
+        target_uuid = _normalize_machine_uuid(uuid)
+        if re.fullmatch(r"UUID[0-9]+", target_uuid) is None:
+            return []
+        jid = XmppMasterDatabase().getjidMachinefromuuid(target_uuid)
+        if not jid:
+            return []
+        try:
+            answer = callscreenlayout(jid)
+        except Exception as e:
+            logger.debug("Screen layout request failed for %s: %s", target_uuid, e)
+            return []
+        screens = _parse_screen_layout(answer)
+        if not screens:
+            logger.debug("No screen layout from machine %s", target_uuid)
+        return screens
+
+
+    @with_optional_xmpp_context
+    def getGuacamoleRelayServerMachineHostnameProto(self, hostname, ctx=None):
+        machine = _guacamole_machine_for_hostname(ctx, hostname)
+        if machine is None:
+            return False
         result = {
-            "machine": self.getGuacamoleRelayServerMachineHostname(hostname),
-            "proto": self.getGuacamoleIdForHostname(hostname),
+            "machine": machine,
+            "proto": XmppMasterDatabase().getGuacamoleIdForHostname(hostname),
         }
         return result
 
 
-    def getGuacamoleRelayServerMachineHostname(self, hostname):
-        return XmppMasterDatabase().getGuacamoleRelayServerMachineHostname(hostname)
+    @with_optional_xmpp_context
+    def getGuacamoleRelayServerMachineHostname(self, hostname, ctx=None):
+        machine = _guacamole_machine_for_hostname(ctx, hostname)
+        if machine is None:
+            return False
+        return machine
 
 
     def getGuacamoleidforUuid(self, uuid):
         return XmppMasterDatabase().getGuacamoleidforUuid(uuid)
 
 
-    def getGuacamoleIdForHostname(self, hostname):
+    @with_optional_xmpp_context
+    def getGuacamoleIdForHostname(self, hostname, ctx=None):
+        if _guacamole_machine_for_hostname(ctx, hostname) is None:
+            return False
         return XmppMasterDatabase().getGuacamoleIdForHostname(hostname)
 
 
@@ -1348,6 +1565,24 @@ class RpcProxy(RpcProxyI):
                     ctx, uuidmachine=machine.get("uuid_inventorymachine")
                 ):
                     return False
+        if args and args[0] == "guacamole":
+            data = args[1] if len(args) > 1 else kwargs.get("data", {})
+            if not isinstance(data, dict) or not _has_machine_access(
+                ctx, uuidmachine=data.get("uuid")
+            ):
+                return False
+            # The connection is the one of the machine, never the one sent by the browser
+            target_uuid = str(data.get("uuid")).strip()
+            if target_uuid[:4].upper() == "UUID":
+                target_uuid = "UUID" + target_uuid[4:]
+            else:
+                target_uuid = "UUID" + target_uuid
+            machine = XmppMasterDatabase().getGuacamoleConnectionMachine(
+                target_uuid, str(data.get("cux_type") or "").strip().lower()
+            )
+            if not machine or machine["idguacamole"] is None:
+                return False
+            data["cux_id"] = machine["idguacamole"]
         return callXmppPlugin(*args, **kwargs)
 
 
@@ -1403,9 +1638,17 @@ class RpcProxy(RpcProxyI):
     def callvncchangeperms(self, uuid, askpermission, ctx=None):
         if not _has_machine_access(ctx, uuidmachine=uuid):
             return "access denied"
+        if (
+            isinstance(askpermission, bool)
+            or not isinstance(askpermission, (int, str))
+            or str(askpermission) not in ("0", "1")
+        ):
+            return "access denied"
+        askpermission = int(askpermission)
         jid = XmppMasterDatabase().getjidMachinefromuuid(uuid)
         if jid != "":
-            callvncchangepermsbymaster(jid, askpermission)
+            # The agent reads this setting as a string
+            callvncchangepermsbymaster(jid, str(askpermission))
             return jid
         logging.getLogger().error(
             "callvncchangepermsbymaster for machine %s : jid xmpp missing" % uuid

@@ -29,12 +29,6 @@ msgstr ""
 msgid "Click here to refresh the inventory for the remote machine:"
 msgstr ""
 
-#: modules/xmppmaster/xmppmaster/deployquick.php:69
-msgid ""
-"Click here to change the settings for the VNC connection to the remote "
-"machine:"
-msgstr ""
-
 #: modules/xmppmaster/xmppmaster/deployquick.php:70
 msgid "Click here to install an SSH key on the remote machine:"
 msgstr ""

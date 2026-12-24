@@ -74,13 +74,6 @@ $presencemachinexmpp = $_GET['presencemachinexmpp'] ?? false;
                     <img src="img/actions/inventory.svg" alt="<?php echo _T("Run inventory", "xmppmaster"); ?>">
                     <span id="inventory"><?php echo _T("Run inventory", "xmppmaster"); ?></span>
                 </div>
-                <div class="action-item" id="vncchangeperms0" title="<?php echo _T("Click here to change the settings for the VNC connection to the remote machine:", "xmppmaster") . " " . $cn; ?>">
-                    <img src="img/actions/control.svg" alt="<?php echo _T("Change VNC settings", "xmppmaster"); ?>">
-                    <span id="vncchangeperms"><?php echo _T("Change VNC settings", "xmppmaster"); ?></span>
-                    <label class="action-option" onclick="event.stopPropagation();">
-                        <input type="checkbox" id="checkboxvncchangeperms" checked> <?php echo _T("Ask user approval", "xmppmaster"); ?>
-                    </label>
-                </div>
                 <div class="action-item" id="installkey0" title="<?php echo _T("Click here to install an SSH key on the remote machine:", "xmppmaster") . " " . $cn; ?>">
                     <img src="img/actions/key.svg" alt="<?php echo _T("Install ARS key", "xmppmaster"); ?>">
                     <span id="installkey"><?php echo _T("Install ARS key", "xmppmaster"); ?></span>
@@ -232,14 +225,6 @@ jQuery('#shutdown, #shutdown0').on('click', function() {
     jQuery.post("modules/xmppmaster/xmppmaster/actionshutdown.php", uuid)
         .done(function(data) {
             alert(<?php echo json_encode(_T("Shutdown sent to:", "xmppmaster")); ?> + " " + uuid['cn'], "", "alert-info");
-        });
-});
-
-jQuery('#vncchangeperms, #vncchangeperms0').on('click', function() {
-    uuid['askpermission'] = jQuery('#checkboxvncchangeperms').is(":checked") ? 1 : 0;
-    jQuery.post("modules/xmppmaster/xmppmaster/actionvncchangeperms.php", uuid)
-        .done(function(data) {
-            alert(<?php echo json_encode(_T("VNC settings changed for:", "xmppmaster")); ?> + " " + uuid['cn'], "", "alert-info");
         });
 });
 

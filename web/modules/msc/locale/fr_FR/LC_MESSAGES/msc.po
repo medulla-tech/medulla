@@ -2083,6 +2083,154 @@ msgstr "Aucun paquet"
 msgid "No package matches the search"
 msgstr "Aucun paquet ne correspond à la recherche"
 
-#: modules/msc/msc/vnc_guacamole.php
+#: modules/msc/msc/remote_control.php
 msgid "Opening the session…"
 msgstr "Ouverture de la session…"
+
+#: modules/msc/msc/remote_control.php
+msgid "Remote control"
+msgstr "Prise en main"
+
+#: modules/msc/msc/remote_control.php
+msgid "Full screen"
+msgstr "Plein écran"
+
+#: modules/msc/msc/remote_control.php
+msgid "Ctrl+Alt+Del"
+msgstr "Ctrl+Alt+Suppr"
+
+#: modules/msc/msc/remote_control.php
+msgid "Disconnect"
+msgstr "Déconnecter"
+
+#: modules/msc/msc/remote_control.php
+msgid "Reconnect"
+msgstr "Relancer"
+
+#: modules/msc/msc/remote_control.php
+msgid "Connecting…"
+msgstr "Connexion en cours…"
+
+#: modules/msc/msc/remote_control.php
+msgid "Preparing the connection…"
+msgstr "Préparation de la connexion…"
+
+#: modules/msc/msc/remote_control.php
+msgid "Waiting for the computer…"
+msgstr "En attente du poste…"
+
+#: modules/msc/msc/remote_control.php
+msgid "Disconnected"
+msgstr "Déconnecté"
+
+#: modules/msc/msc/remote_control.php
+msgid "Remote control of this computer is not allowed."
+msgstr "La prise en main de ce poste n'est pas autorisée."
+
+#: modules/msc/msc/remote_control.php
+msgid "Remote control is not available for this computer."
+msgstr "La prise en main n'est pas disponible pour ce poste."
+
+#: modules/msc/msc/remote_control.php
+msgid "The computer does not answer."
+msgstr "Le poste ne répond pas."
+
+#: modules/msc/msc/remote_control.php
+msgid "The computer closed the connection."
+msgstr "Le poste a fermé la connexion."
+
+#: modules/msc/msc/remote_control.php
+msgid "The connection was refused."
+msgstr "La connexion a été refusée."
+
+#: modules/msc/msc/remote_control.php
+msgid "The relay server is busy."
+msgstr "Le serveur relais est occupé."
+
+#: modules/msc/msc/remote_control.php
+msgid "The session was taken over by another connection."
+msgstr "La session a été reprise par une autre connexion."
+
+#: modules/msc/msc/remote_control.php
+msgid "The session ended after a period of inactivity."
+msgstr "La session s'est terminée après une période d'inactivité."
+
+#: modules/msc/msc/remote_control.php
+msgid "Identification required"
+msgstr "Identification requise"
+
+#: modules/msc/msc/remote_control.php
+msgid "Username"
+msgstr "Identifiant"
+
+#: modules/msc/msc/remote_control.php
+msgid "Password"
+msgstr "Mot de passe"
+
+#: modules/msc/msc/remote_control.php
+msgid "Domain"
+msgstr "Domaine"
+
+#: modules/msc/msc/remote_control.php
+msgid "Log in"
+msgstr "Se connecter"
+
+#: modules/msc/msc/remote_control.php
+msgid "The browser blocked the window."
+msgstr "Le navigateur a bloqué la fenêtre."
+
+#: modules/msc/msc/remote_control.php
+msgid "Exit full screen"
+msgstr "Quitter le plein écran"
+
+#: modules/msc/msc/remote_control.php
+msgid "Screen %s"
+msgstr "Écran %s"
+
+#: modules/msc/msc/remote_control.php
+msgid "The user did not approve the remote control."
+msgstr "L'utilisateur du poste n'a pas donné son accord."
+
+#: modules/msc/msc/remote_control.php
+msgid "Domain (optional)"
+msgstr "Domaine (facultatif)"
+
+#: modules/msc/msc/remote_control.php
+msgid "Clipboard: paste with %s"
+msgstr "Presse-papiers : coller avec %s"
+
+#: modules/msc/msc/remote_control.php
+msgid "VNC: user approval"
+msgstr "VNC : accord de l'utilisateur"
+
+#: modules/msc/msc/remote_control.php
+msgid "With approval"
+msgstr "Avec accord"
+
+#: modules/msc/msc/remote_control.php
+msgid "Without approval"
+msgstr "Sans accord"
+
+#: modules/msc/msc/remote_control.php
+msgid "Back"
+msgstr "Retour"
+
+#: modules/msc/msc/remote_control.php
+msgid "Observation"
+msgstr "Observation"
+
+#: modules/msc/msc/remote_control.php
+msgid "Control"
+msgstr "Contrôle"
+
+#: modules/msc/msc/remote_control.php
+msgid "Take control"
+msgstr "Prendre le contrôle"
+
+#: modules/msc/msc/remote_control.php
+msgid "Release control"
+msgstr "Rendre le contrôle"
+
+#: modules/msc/msc/remote_control.php
+msgid "The mode change was refused."
+msgstr "Le changement de mode a été refusé."
