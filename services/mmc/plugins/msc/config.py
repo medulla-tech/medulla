@@ -26,7 +26,6 @@ class MscConfig(PluginConfig, MscDatabaseConfig):
     disable = True
 
     # default folder values
-    qactionspath = "/var/lib/pulse2/qactions"
     repopath = "/var/lib/pulse2/packages"
     download_directory_path = "/var/lib/pulse2/downloads"
 
@@ -163,8 +162,6 @@ class MscConfig(PluginConfig, MscDatabaseConfig):
         is_login_and_pass = isTwistedEnoughForLoginPass()
 
         # folders
-        if self.has_option("msc", "qactionspath"):
-            self.qactionspath = self.get("msc", "qactionspath")
         if self.has_option("msc", "repopath"):
             self.repopath = self.get("msc", "repopath")
 

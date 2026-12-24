@@ -82,13 +82,6 @@ def activate():
         logger.warning("Plugin msc: disabled by configuration.")
         return False
 
-    if not os.path.isdir(config.qactionspath):
-        logger.error(
-            "Quick Actions config is invalid: %s is not a directory. Please check msc.ini."
-            % config.qactionspath
-        )
-        return False
-
     if not MscDatabase().activate(config):
         return False
 

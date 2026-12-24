@@ -16,15 +16,6 @@
 # along with this software.  If not, see <http://www.gnu.org/licenses/>.
 
 contribdir = $(datadir)/doc/pulse2/contrib
-qactionsdir = $(localstatedir)/lib/pulse2/qactions
-dist_qactions_DATA = msc/qactions/001reboot.msc \
-	msc/qactions/002shutdown.msc \
-	msc/qactions/006run_inventory_win32.msc \
-	msc/qactions/007wake_on_lan.msc \
-	msc/qactions/008remote_desktop_without_approval.msc \
-	msc/qactions/009remote_desktop_with_approval.msc \
-	msc/qactions/010wol_with_imaging.msc \
-	msc/qactions/011windows_update.msc
 
 nobase_dist_contrib_DATA = dyngroup/sql/clean-db.sql \
 	admin/sql/schema-001.sql \
@@ -157,10 +148,6 @@ nobase_dist_contrib_DATA = dyngroup/sql/clean-db.sql \
 	msc/sql/schema-030.sql \
 	msc/sql/schema-031.sql \
 	msc/sql/schema-032.sql \
-	msc/qactions/101mdv_test_utf8.msc \
-	msc/qactions/102mdv_test_blocking.msc \
-	msc/qactions/103mdv_test_demux.msc \
-	msc/qactions/104mdv_test_sleep_1minute.msc \
 	package-server/tests/pserver-max-dl \
 	package-server/tests/pserver-max-tcp-conn \
 	package-server/tests/pserver-plist \

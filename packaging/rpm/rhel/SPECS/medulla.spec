@@ -203,7 +203,6 @@ process.
 %files -n python3-mmc-msc
 %attr(0640,root,root) %config(noreplace) %{_sysconfdir}/mmc/plugins/msc.ini
 %python3_sitelib/mmc/plugins/msc
-%{_var}/lib/pulse2/qactions
 %_sbindir/pulse2-msc-clean-database
 %_mandir/man1/pulse2-msc-clean-database.1.*
 
