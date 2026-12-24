@@ -1,7 +1,6 @@
 <?php
 require_once('modules/msc/includes/widgets.inc.php');
 require_once('modules/msc/includes/utilities.php');
-require_once('modules/msc/includes/qactions.inc.php');
 require_once('modules/msc/includes/mirror_api.php');
 require_once('modules/msc/includes/commands_xmlrpc.inc.php');
 require_once('modules/msc/includes/package_api.php');
