@@ -58,9 +58,12 @@ if ($_SESSION["login"]=='root') {
 
 ?>
 </ul>
-<a id="navbar-logout" title="<?php echo _("logout") . ' ' . $_SESSION['login']; ?>" href="<?php echo $root; ?>logout/index.php" onclick="showPopup(event,'<?php echo $root; ?>logout/index.php'); event.returnValue=false; return false;">
-    <img src="img/other/logout.svg" alt="Logout" />
-</a>
+<form class="navbar-logout-form" method="post" action="<?php echo htmlspecialchars($root, ENT_QUOTES, 'UTF-8'); ?>logout/index.php">
+    <input type="hidden" name="auth_token" value="<?php echo htmlspecialchars($_SESSION['auth_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" />
+    <button type="submit" name="delog" value="1" id="navbar-logout" title="<?php echo htmlspecialchars(_("logout") . ' ' . $_SESSION['login'], ENT_QUOTES, 'UTF-8'); ?>">
+        <img src="img/other/logout.svg" alt="<?php echo htmlspecialchars(_("Logout"), ENT_QUOTES, 'UTF-8'); ?>" />
+    </button>
+</form>
 </div>
 <!--navbar-->
 

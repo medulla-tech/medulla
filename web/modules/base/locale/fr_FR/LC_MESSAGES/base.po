@@ -75,6 +75,19 @@ msgstr "Veuillez entrer une adresse email valide pour recevoir un lien magique."
 msgid "Login failed. Please make sure that you entered the right username and password. Both fields are case sensitive."
 msgstr "Echec d'authentification. Veuillez vous assurer que les bons nom d'utilisateur et mot de passe ont été entrés. Les deux champs sont sensibles à la casse."
 
+#: index.php
+msgid "Unable to log in at the moment. Please contact your administrator."
+msgstr "Connexion impossible pour le moment. Contactez votre administrateur."
+
+#: index.php
+msgid "or"
+msgstr "ou"
+
+#: index.php
+#, php-format
+msgid "Sign in with %s"
+msgstr "Se connecter avec %s"
+
 #: index.php:174
 msgid "You have been logged out because the session between the MMC web interface and the MMC agent expired."
 msgstr "Vous avez été déconnecté parce que la session entre l'interface web MMC et l'agent MMC a expiré."

@@ -262,11 +262,19 @@ p {
   margin-right: 2px;
 }
 
+/* The form is invisible to the layout: the button stays a navbar item */
+.navbar-logout-form {
+  display: contents;
+}
+
 #navbar-logout {
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 8px;
+  border: 0;
+  background: none;
+  cursor: pointer;
   margin-left: auto;
   margin-right: 15px;
 }

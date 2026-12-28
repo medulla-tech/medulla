@@ -36,17 +36,42 @@
 }
 
 body {
+    position: relative;
     margin: 0;
     min-height: 100vh;
     font-family: Arial, Verdana, Lucida, Geneva, Helvetica, sans-serif;
-    font-size: 13px;
+    font-size: var(--text-lg);
     line-height: 1.5;
     color: var(--color-text-dark);
-    background: var(--gray-100);
+    /* The upper part stays plain primary: the logo file carries its own
+       background in that colour. Depth comes from below. */
+    background-color: var(--color-primary-dark);
+    background-image: linear-gradient(to bottom, var(--color-primary) 42%, var(--color-primary-dark) 100%);
+    background-image:
+        radial-gradient(ellipse 60% 50% at 100% 100%, color-mix(in srgb, var(--color-primary-light) 55%, transparent), transparent 70%),
+        radial-gradient(ellipse 55% 45% at 0% 100%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 70%),
+        linear-gradient(to bottom, var(--color-primary) max(42%, 190px), color-mix(in srgb, var(--color-primary-dark) 80%, var(--color-bg-dark)) 100%);
+    background-attachment: fixed;
+    /* Room for the language selector above the logo */
+    padding: 72px 16px 32px;
+    /* global.css forces a scrollbar; here it shows only when needed */
+    overflow-x: hidden;
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+}
+
+/* Centers the content, slightly above the middle, and lets the page
+   scroll from the top when the screen is too low */
+body::before,
+body::after {
+    content: '';
+    flex: 2 0 0;
+}
+
+body::after {
+    flex-grow: 3;
 }
 
 a {
@@ -65,39 +90,46 @@ a:hover {
 
 #loginBox {
     width: 100%;
-    max-width: 400px;
-    padding: 20px;
+    max-width: 440px;
 }
 
 /* ---------------------------------------- */
-/* Header (Logo)                            */
+/* Header (Logo, on the page background)    */
 /* ---------------------------------------- */
 
 #header {
-    background: var(--color-primary);
-    padding: 20px 32px;
+    position: static;
+    min-height: 0;
+    margin: 0 0 36px;
+    padding: 0;
+    border: 0;
+    background: none;
     text-align: center;
 }
 
 #header img {
-    display: inline-block;
-    max-width: 180px;
+    display: block;
+    width: 300px;
+    max-width: 75%;
     height: auto;
+    margin: 0 auto;
 }
 
 /* ---------------------------------------- */
-/* Interface (Form container)               */
+/* Interface (Card)                         */
 /* ---------------------------------------- */
 
 #interface {
     background: var(--color-bg-white);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-lg);
-    overflow: hidden;
+    box-shadow: 0 20px 50px color-mix(in srgb, var(--color-bg-dark) 40%, transparent);
 }
 
 #content {
-    padding: 20px 32px 24px;
+    margin: 0;
+    padding: 40px;
+    background: none;
 }
 
 #login {
@@ -110,21 +142,22 @@ a:hover {
 /* ---------------------------------------- */
 
 .form-inline .control-group {
-    margin: 0 0 16px;
+    margin: 0 0 20px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
 }
 
 .form-inline .control-label {
-    font-size: var(--text-sm);
+    margin: 0;
+    font-size: var(--text-md);
+    line-height: 1.4;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--color-text-dark);
+    color: var(--gray-700);
 }
 
 .form-inline .controls {
+    position: relative;
     width: 100%;
 }
 
@@ -132,46 +165,65 @@ a:hover {
 .form-inline .controls input:not([type="submit"]),
 .form-inline .controls select {
     width: 100%;
-    height: var(--input-height);
-    padding: 8px 12px;
+    height: 46px;
+    margin: 0;
+    padding: 10px 14px;
     border: 1px solid var(--color-border-medium);
     border-radius: var(--radius-md);
     background: var(--color-bg-white);
-    font-size: var(--text-md);
+    font-size: var(--text-xl);
+    line-height: 1.4;
     color: var(--color-text-dark);
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: none;
+    transition: border-color 0.15s ease;
 }
 
 .form-inline .controls input:not([type="submit"]):hover,
 .form-inline .controls select:hover {
-    border-color: var(--color-primary);
+    border-color: var(--gray-500);
 }
 
 .form-inline .controls input:not([type="submit"]):focus,
 .form-inline .controls select:focus {
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px rgba(37, 96, 125, 0.15);
-    outline: none;
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+    box-shadow: none;
 }
 
-/* Select styling */
-#login select {
+/* Selects: native arrow replaced by a chevron drawn on the wrapper */
+.select-control select,
+.login-lang select {
     min-width: 0;
-    height: var(--input-height);
-    line-height: 1.4;
-    background-color: var(--color-bg-white);
-    color: var(--color-text-dark);
     appearance: none;
     -webkit-appearance: none;
     -moz-appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10.59 1L6 5.58L1.41 1L0 2.41L6 8.41L12 2.41L10.59 1Z' fill='%2364748b'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 12px center;
-    background-size: 12px;
-    padding-right: 36px;
+    background-image: none;
+    padding-right: 38px;
+    cursor: pointer;
 }
 
-#login select option {
+.select-control::after,
+.login-lang::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    width: 8px;
+    height: 8px;
+    margin-top: -7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    pointer-events: none;
+}
+
+.select-control {
+    color: var(--gray-500);
+}
+
+.select-control select option,
+.login-lang select option {
     color: var(--color-text-dark);
     background: var(--color-bg-white);
 }
@@ -180,57 +232,41 @@ a:hover {
 /* Buttons                                  */
 /* ---------------------------------------- */
 
+.form-inline .login-submit {
+    margin: 28px 0 0;
+}
+
 #login .controls .btn {
     width: 100%;
-    height: var(--input-height);
+    height: 48px;
     margin: 0;
-    font-size: var(--text-md);
+    font-size: var(--text-xl);
+    font-weight: 600;
+    cursor: pointer;
 }
 
-#login .controls .btn + .btn {
-    margin-top: 10px;
-}
-
-/* Primary button - blue background, white on hover */
-#login .controls .btn.btn-primary,
-#login .controls .btn.btnPrimary {
+#login .controls .btn.btn-primary {
     background: var(--color-primary);
     border-color: var(--color-primary);
     color: var(--color-text-white);
 }
 
 #login .controls .btn.btn-primary:hover,
-#login .controls .btn.btnPrimary:hover {
-    background: var(--color-bg-white);
-    border-color: var(--color-primary);
-    color: var(--color-primary);
-}
-
-#login .controls .btn.btn-primary:active,
-#login .controls .btn.btnPrimary:active {
-    background: var(--gray-100);
+#login .controls .btn.btn-primary:active {
+    background: var(--color-primary-dark);
     border-color: var(--color-primary-dark);
-    color: var(--color-primary-dark);
+    color: var(--color-text-white);
 }
 
-/* ---------------------------------------- */
-/* Links                                    */
-/* ---------------------------------------- */
+#login .controls .btn:focus-visible,
+.provider-btn:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
 
 #login p {
     margin: 16px 0 0;
     text-align: center;
-}
-
-#login p a {
-    color: var(--color-primary);
-    font-weight: 600;
-    font-size: var(--text-sm);
-}
-
-#login p a:hover {
-    color: var(--color-primary-dark);
-    text-decoration: underline;
 }
 
 /* ---------------------------------------- */
@@ -238,10 +274,14 @@ a:hover {
 /* ---------------------------------------- */
 
 #loginFormProvider .provider-group {
-    margin: 16px 0 0;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+    margin: 24px 0 0;
+    display: grid;
+    grid-template-columns: 1fr auto auto 1fr;
+    row-gap: 12px;
+}
+
+#loginFormProvider .provider-group > .divider {
+    grid-column: 1 / -1;
 }
 
 /* Divider "or" */
@@ -249,7 +289,7 @@ a:hover {
     display: flex;
     align-items: center;
     text-align: center;
-    margin: 4px 0;
+    margin: 0 0 8px;
 }
 
 .divider::before,
@@ -260,81 +300,200 @@ a:hover {
 }
 
 .divider span {
-    padding: 0 12px;
-    font-size: var(--text-sm);
-    color: var(--color-text-light);
-    text-transform: uppercase;
+    padding: 0 14px;
+    font-size: var(--text-lg);
+    color: var(--color-text-medium);
 }
 
 .provider-btn {
-    display: flex;
+    /* Shared columns: icons and labels line up from one button to the next */
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
     align-items: center;
-    justify-content: center;
-    gap: 10px;
+    width: 100%;
+    min-height: 48px;
     padding: 10px 16px;
     border-radius: var(--radius-md);
     border: 1px solid var(--color-border-medium);
-    background: var(--color-bg-light);
-    font-size: var(--text-base);
+    background: var(--color-bg-white);
+    font-family: inherit;
+    font-size: var(--text-lg);
     font-weight: 600;
     color: var(--color-text-dark);
     cursor: pointer;
-    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .provider-btn img {
-    height: 20px;
-    width: auto;
+    grid-column: 2;
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+}
+
+.provider-btn span {
+    grid-column: 3;
+    font-size: inherit;
+    margin-left: 12px;
+    text-align: left;
 }
 
 .provider-btn:hover {
-    background: var(--color-bg-white);
+    background: var(--gray-50);
     border-color: var(--color-primary);
-    transform: translateY(-1px);
 }
 
 /* ---------------------------------------- */
-/* Alert / Error message                    */
+/* Messages                                 */
 /* ---------------------------------------- */
 
-#alert {
-    margin-bottom: 20px;
-    padding: 12px 16px;
+#alert,
+#info {
+    margin: 0 0 24px;
+    padding: 14px 16px;
     color: var(--alert-error-text);
     background: var(--alert-error-bg);
     border: 1px solid var(--alert-error-border);
     border-radius: var(--radius-md);
-    font-size: var(--text-base);
+    font-size: var(--text-lg);
+}
+
+#alert.is-success,
+#info {
+    color: var(--alert-success-text);
+    background: var(--alert-success-bg);
+    border-color: var(--alert-success-border);
 }
 
 /* ---------------------------------------- */
-/* Licence badge                            */
+/* Language (top right of the page)         */
+/* ---------------------------------------- */
+
+.login-lang {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    color: var(--color-text-white);
+}
+
+.login-lang label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.login-lang select {
+    width: auto;
+    height: 40px;
+    margin: 0;
+    padding: 6px 38px 6px 14px;
+    border: 1px solid transparent;
+    border-color: color-mix(in srgb, var(--color-text-white) 40%, transparent);
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    box-shadow: none;
+    font-size: var(--text-lg);
+    line-height: 1.4;
+    color: var(--color-text-white);
+    transition: border-color 0.15s ease;
+}
+
+.login-lang select:hover,
+.login-lang select:focus {
+    border-color: var(--color-text-white);
+}
+
+.login-lang select:focus-visible {
+    outline: 2px solid var(--color-text-white);
+    outline-offset: 2px;
+}
+
+/* ---------------------------------------- */
+/* Licence / demo notice                    */
 /* ---------------------------------------- */
 
 #licence {
-    margin: 24px auto 0;
-    font-size: var(--text-sm);
-    text-decoration: none;
-    padding: 6px 12px;
+    width: 100%;
+    max-width: 440px;
+    margin: 24px 0 0;
+    padding: 12px 16px;
+    font-size: var(--text-base);
     color: var(--color-text-white);
-    display: inline-block;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     background: var(--btn-danger-bg);
 }
 
+#licence p {
+    margin: 0 0 6px;
+}
+
+#licence p:last-child {
+    margin-bottom: 0;
+}
+
 #licence a {
-    font-size: var(--text-sm);
+    font-size: var(--text-base);
     color: var(--color-text-white);
     font-weight: 600;
+    text-decoration: underline;
 }
 
 /* ---------------------------------------- */
-/* Footer (hidden)                          */
+/* forgotpassword.php (table layout)        */
 /* ---------------------------------------- */
 
-#footer,
-#footerLeft,
-#footerRight {
+body > table,
+body > table table {
+    width: 100%;
+    max-width: 440px;
+    height: auto;
+    margin: 0;
+    border: 0;
+    border-collapse: collapse;
+    background: none;
+    box-shadow: none;
+}
+
+body > table td {
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+#header .lock {
+    height: 98px;
+    margin: 0;
+    background: url('../../img/logo/medulla.svg') center / contain no-repeat;
+}
+
+#login > img {
+    display: none;
+}
+
+#lostPasswordForm input[type="text"] {
+    width: 100%;
+    height: 46px;
+    margin: 8px 0 0;
+    padding: 10px 14px;
+    border: 1px solid var(--color-border-medium);
+    border-radius: var(--radius-md);
+    font-size: 16px;
+}
+
+#lostPasswordForm input[type="submit"] {
+    width: 100%;
+    height: 48px;
+    margin: 0 0 10px;
+    font-size: var(--text-xl);
+    cursor: pointer;
+}
+
+#footer {
     display: none;
 }
 
@@ -343,15 +502,16 @@ a:hover {
 /* ---------------------------------------- */
 
 @media (max-width: 480px) {
-    #loginBox {
-        padding: 16px;
-    }
-
     #header {
-        padding: 20px 24px;
+        margin-bottom: 28px;
     }
 
     #content {
-        padding: 24px 20px 28px;
+        padding: 28px 20px;
+    }
+
+    .login-lang {
+        top: 12px;
+        right: 12px;
     }
 }
